@@ -58,6 +58,16 @@ describe('progress', () => {
     expect(byId.a2.done).toBe(false);
     expect(byId.b1).toMatchObject({ done: true, manual: true });
     expect(byId.x1).toBeUndefined();
+    // Twins share their rides, so the count is ambiguous; an ordinary class's count isn't.
+    expect(byId.a1).toMatchObject({ rides: 1, ambiguous: true });
+    expect(byId.a2).toMatchObject({ rides: 1, ambiguous: true });
+    expect(byId.b1).toMatchObject({ rides: 0, ambiguous: false });
+  });
+
+  it('counts every ride of a class, in or out of the window', async () => {
+    const p = await apiProgress(e.RPZ_DB, ME, 'P29', false, true);
+    expect(p.classes.find((x) => x.id === 'p1')).toMatchObject({ rides: 1, ambiguous: false });
+    expect(p.classes.find((x) => x.id === 'p2')).toMatchObject({ rides: 1 });   // outside the window still counts
   });
 
   it('shows retired classes only when done and asked for', async () => {

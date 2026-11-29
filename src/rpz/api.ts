@@ -271,9 +271,12 @@ function buildProgress(rows: unknown[][], includeRetired: boolean, includeProgra
 
   const out: Array<{ id: string; title: string; len: number; type: string; air: number; done: boolean; retired: boolean;
     program: boolean; instructor: string; manual: boolean; week: number | null; slot: string; rodeAt: number;
-    otherAt: number }> = [];
+    otherAt: number; rides: number; ambiguous: boolean }> = [];
   groupByKey(classes).forEach((members, k) => {
     const times = (byKey.get(k) || []).slice(), others = (outside.get(k) || []).slice();
+    // Every ride of this title / length / air slot, in or out of the window. A rider's file can't say which
+    // class a ride was when another class shares the slot (twins, Peloton program rides), so that count is ambiguous.
+    const rides = times.length + others.length;
     for (const m of members) {
       // Twins share a key: each takes the next ride, oldest first. A class with no twin gets its latest ride.
       const rodeAt = !times.length ? 0 : members.length === 1 ? times[times.length - 1] : times.shift()!;
@@ -286,6 +289,7 @@ function buildProgress(rows: unknown[][], includeRetired: boolean, includeProgra
         id: m.peloton_class_id, title: m.title, len: m.length_min, type: m.type, air: m.air_epoch,
         done: ridden || man, retired: !!m.retired, program: m.source === 'Program', instructor: m.instructor || '',
         manual: man, week: m.week ?? null, slot: m.slot || '', rodeAt, otherAt,
+        rides, ambiguous: members.length > 1 || m.source === 'Program',
       });
     }
   });
