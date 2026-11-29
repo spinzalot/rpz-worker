@@ -67,7 +67,8 @@ describe('progress', () => {
   it('counts every ride of a class, in or out of the window', async () => {
     const p = await apiProgress(e.RPZ_DB, ME, 'P29', false, true);
     expect(p.classes.find((x) => x.id === 'p1')).toMatchObject({ rides: 1, ambiguous: false });
-    expect(p.classes.find((x) => x.id === 'p2')).toMatchObject({ rides: 1 });   // outside the window still counts
+    expect(p.classes.find((x) => x.id === 'p2')).toMatchObject({ rides: 1, times: [1761000000] });   // outside the window still counts
+    expect(p.classes.find((x) => x.id === 'p1')).toMatchObject({ times: [1794000000] });
   });
 
   it('shows retired classes only when done and asked for', async () => {
