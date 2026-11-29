@@ -28,7 +28,7 @@ export type Verify = (token: unknown, clientId: string) => Promise<GoogleUser>;
 
 const ACTIONS = new Set(['signin', 'link', 'unlink', 'boot', 'me', 'progress', 'buddies', 'sync', 'join', 'settings', 'challengeView',
   'toggleManual', 'friendSearch', 'friendAdd', 'friendRemove', 'image', 'stravaConnect', 'stravaDisconnect', 'power',
-  'groupRide', 'groupRsvp']);
+  'groupRide', 'groupRsvp', 'adminStrava']);
 const CLASS_RE = /^[0-9a-f]{32}$/;
 const MAX_CSV = 8 * 1024 * 1024;   // a full Peloton history is about 1 MB
 const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
@@ -141,16 +141,17 @@ export function meQuery(riderId: string, user: User): Part<ReturnType<typeof bui
       qb.selectFrom('type_rules').select(['type', 'grid_order']).where('grid_order', 'is not', null).orderBy('grid_order').limit(50),
       stravaLinkQuery(riderId),
       qb.selectFrom('identities').select(['provider', 'name']).where('rider_id', '=', riderId).limit(10),
+      adminQuery(riderId),
     ],
     build: (rows) => buildMe(rows, user),
   };
 }
 
 function buildMe(rows: unknown[][], user: User) {
-  const [riders, last, friends, challenges, weeks, rules, strava, ids] = rows as [
+  const [riders, last, friends, challenges, weeks, rules, strava, ids, admin] = rows as [
     RiderRow[], { last: number | null }[],
     FriendListRow[], ChallengeRow[], { challenge_id: string; weeks: number | null }[], { type: string }[], StravaLink[],
-    { provider: string; name: string }[]];
+    { provider: string; name: string }[], { admin: number }[]];
   const r = riders[0];
   checkActive(r);
   const weekOf = new Map(weeks.map((w) => [w.challenge_id, Number(w.weeks) || 0]));
@@ -177,7 +178,29 @@ function buildMe(rows: unknown[][], user: User) {
       };
     }),
     typeOrder: rules.map((t) => t.type),
+    admin: !!(r && Number(admin[0]?.admin)),
   };
+}
+
+// ---------- admin ----------
+
+/** Whether this rider is an admin: listed by rider, or (older table) by a non-empty email. */
+const adminQuery = (riderId: string) => qb.selectNoFrom(sql<number>`(
+  exists (select 1 from admin_riders a where a.rider_id = ${riderId})
+  or exists (select 1 from riders r join admins m on m.email = r.email where r.rider_id = ${riderId} and r.email != ''))`.as('admin'));
+
+/** Admins only: Peloton usernames of riders who have connected Strava (no Strava names or tokens). */
+export async function apiAdminStrava(db: D1Database, riderId: string) {
+  const [[riders], [admin], [links]] = await run(db, [
+    { queries: [riderQuery(riderId)], build: (rows) => rows as [RiderRow[]] },
+    { queries: [adminQuery(riderId)], build: (rows) => rows as [{ admin: number }[]] },
+    { queries: [qb.selectFrom('strava_links as s').innerJoin('riders as r', 'r.rider_id', 's.rider_id')
+        .select('r.peloton_username').orderBy(sql`r.peloton_username collate nocase`).limit(1000)],
+      build: (rows) => rows as [{ peloton_username: string }[]] },
+  ] as const);
+  requireRider(riders[0]);
+  if (!Number(admin[0]?.admin)) throw new UserError('Admins only.');
+  return { strava: links.map((l) => l.peloton_username) };
 }
 
 // ---------- progress ----------
@@ -899,6 +922,7 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
         case 'image': data = await apiImage(String(req.id)); break;
         case 'groupRide': data = await apiGroupRide(db, riderId, String(req.key || 'sat')); break;
         case 'groupRsvp': data = await apiGroupRsvp(db, riderId, String(req.key || 'sat'), String(req.eventId || ''), String(req.status || '')); break;
+        case 'adminStrava': data = await apiAdminStrava(db, riderId); break;
         case 'stravaConnect': {
           if (typeof req.code !== 'string' || !/^[A-Za-z0-9]{10,100}$/.test(req.code)) throw new UserError('Missing Strava code.');
           await requireRiderById(db, riderId);
