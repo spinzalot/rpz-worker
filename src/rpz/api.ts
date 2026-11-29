@@ -5,7 +5,8 @@
 // boot (profile + progress + buddies) is a single round trip like the others.
 import { Hono } from 'hono';
 import { sql, type Compilable } from 'kysely';
-import { qb, type RiderRow, type ChallengeRow, type ClassRow } from './db';
+import type { SelectQueryBuilder } from 'kysely';
+import { qb, type RpzDatabase, type RiderRow, type ChallengeRow, type ClassRow } from './db';
 import { verifyGoogleIdToken, type GoogleUser } from './auth';
 import { signSession, verifySession, discordIdentity, PROVIDERS, type Provider, type Who } from './session';
 import { countWindow, inWindow, programWeek1, dayStart, addDays, tzOffset, RPZ_TZ } from './dates';
@@ -28,7 +29,7 @@ export type Verify = (token: unknown, clientId: string) => Promise<GoogleUser>;
 
 const ACTIONS = new Set(['signin', 'link', 'unlink', 'boot', 'me', 'progress', 'buddies', 'sync', 'join', 'settings', 'challengeView',
   'toggleManual', 'friendSearch', 'friendAdd', 'friendRemove', 'image', 'stravaConnect', 'stravaDisconnect', 'power',
-  'groupRide', 'groupRsvp', 'adminStrava']);
+  'groupRide', 'groupRsvp', 'adminList']);
 const CLASS_RE = /^[0-9a-f]{32}$/;
 const MAX_CSV = 8 * 1024 * 1024;   // a full Peloton history is about 1 MB
 const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
@@ -189,18 +190,38 @@ const adminQuery = (riderId: string) => qb.selectNoFrom(sql<number>`(
   exists (select 1 from admin_riders a where a.rider_id = ${riderId})
   or exists (select 1 from riders r join admins m on m.email = r.email where r.rider_id = ${riderId} and r.email != ''))`.as('admin'));
 
-/** Admins only: Peloton usernames of riders who have connected Strava (no Strava names or tokens). */
-export async function apiAdminStrava(db: D1Database, riderId: string) {
-  const [[riders], [admin], [links]] = await run(db, [
-    { queries: [riderQuery(riderId)], build: (rows) => rows as [RiderRow[]] },
-    { queries: [adminQuery(riderId)], build: (rows) => rows as [{ admin: number }[]] },
-    { queries: [qb.selectFrom('strava_links as s').innerJoin('riders as r', 'r.rider_id', 's.rider_id')
-        .select('r.peloton_username').orderBy(sql`r.peloton_username collate nocase`).limit(1000)],
-      build: (rows) => rows as [{ peloton_username: string }[]] },
+/** Admins only. Counts for each list, and either the 10 newest riders on one list or up to 25 whose
+ *  Peloton username contains q (any case). Peloton usernames and dates only: no Strava names or tokens. */
+export const ADMIN_LISTS = ['strava', 'discord', 'google', 'reddit'] as const;
+export async function apiAdminList(db: D1Database, riderId: string, list: string, q: unknown) {
+  if (!(ADMIN_LISTS as readonly string[]).includes(list)) throw new UserError('Unknown list.');
+  const text = typeof q === 'string' ? q.trim().slice(0, 40) : '';
+  const like = '%' + text.replace(/[\\%_]/g, (ch) => '\\' + ch) + '%';
+  // The two sources differ only in table; one shape is enough for the shared where / order below.
+  const base = (list === 'strava'
+    ? qb.selectFrom('strava_links as s').innerJoin('riders as r', 'r.rider_id', 's.rider_id')
+        .select(['r.peloton_username as u', 's.connected_on as on'])
+    : qb.selectFrom('identities as i').innerJoin('riders as r', 'r.rider_id', 'i.rider_id')
+        .select(['r.peloton_username as u', 'i.added_on as on']).where('i.provider', '=', list)
+  ) as unknown as SelectQueryBuilder<RpzDatabase & { r: RiderRow }, 'r', { u: string; on: string }>;
+  const rowsQ = text
+    ? base.where(sql<boolean>`r.peloton_username like ${like} escape '\\'`).orderBy(sql`r.peloton_username collate nocase`).limit(25)
+    : base.orderBy(sql`coalesce(nullif(${sql.ref(list === 'strava' ? 's.connected_on' : 'i.added_on')}, ''), '0') desc`)
+        .orderBy(sql`r.peloton_username collate nocase`).limit(10);
+  const [[riders], [admin], [strava, ids], [rows]] = await run(db, [
+    { queries: [riderQuery(riderId)], build: (r) => r as [RiderRow[]] },
+    { queries: [adminQuery(riderId)], build: (r) => r as [{ admin: number }[]] },
+    { queries: [
+        qb.selectFrom('strava_links').select(sql<number>`count(*)`.as('n')),
+        qb.selectFrom('identities').select(['provider', sql<number>`count(*)`.as('n')]).groupBy('provider')],
+      build: (r) => r as [{ n: number }[], { provider: string; n: number }[]] },
+    { queries: [rowsQ], build: (r) => r as [{ u: string; on: string }[]] },
   ] as const);
   requireRider(riders[0]);
   if (!Number(admin[0]?.admin)) throw new UserError('Admins only.');
-  return { strava: links.map((l) => l.peloton_username) };
+  const counts: Record<string, number> = { strava: Number(strava[0]?.n) || 0, discord: 0, google: 0, reddit: 0 };
+  for (const i of ids) if (i.provider in counts) counts[i.provider] = Number(i.n) || 0;
+  return { counts, list, q: text, rows: rows.map((r) => ({ username: r.u, on: r.on || '' })) };
 }
 
 // ---------- progress ----------
@@ -922,7 +943,7 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
         case 'image': data = await apiImage(String(req.id)); break;
         case 'groupRide': data = await apiGroupRide(db, riderId, String(req.key || 'sat')); break;
         case 'groupRsvp': data = await apiGroupRsvp(db, riderId, String(req.key || 'sat'), String(req.eventId || ''), String(req.status || '')); break;
-        case 'adminStrava': data = await apiAdminStrava(db, riderId); break;
+        case 'adminList': data = await apiAdminList(db, riderId, String(req.list || 'strava'), req.q); break;
         case 'stravaConnect': {
           if (typeof req.code !== 'string' || !/^[A-Za-z0-9]{10,100}$/.test(req.code)) throw new UserError('Missing Strava code.');
           await requireRiderById(db, riderId);

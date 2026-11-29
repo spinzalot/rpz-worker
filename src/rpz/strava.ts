@@ -33,7 +33,7 @@ export async function stravaConnect(db: D1Database, env: StravaEnv, riderId: str
   } catch { /* keep 0 */ }
   const row = { rider_id: riderId, athlete_id: a.id || null, name: [a.firstname, a.lastname].filter(Boolean).join(' '), ftp,
     access: t.access_token, refresh: t.refresh_token, expires_at: Number(t.expires_at) };
-  const c = qb.insertInto('strava_links').values(row)
+  const c = qb.insertInto('strava_links').values({ ...row, connected_on: new Date().toISOString() })   // reconnecting keeps the date
     .onConflict((oc) => oc.column('rider_id').doUpdateSet(row)).compile();
   await db.batch([db.prepare(c.sql).bind(...(c.parameters as unknown[]))]);
 }
