@@ -193,7 +193,7 @@ const adminQuery = (riderId: string) => qb.selectNoFrom(sql<number>`(
 /** Admins only. Counts for each list, and either the 10 newest riders on one list or up to 25 whose
  *  Peloton username contains q (any case). Peloton usernames and dates only: no Strava names or tokens. */
 export const ADMIN_LISTS = ['strava', 'discord', 'google', 'reddit'] as const;
-export async function apiAdminList(db: D1Database, riderId: string, list: string, q: unknown) {
+export async function apiAdminList(db: D1Database, riderId: string, list: string, q: unknown, sort = 'date') {
   if (!(ADMIN_LISTS as readonly string[]).includes(list)) throw new UserError('Unknown list.');
   const text = typeof q === 'string' ? q.trim().slice(0, 40) : '';
   const like = '%' + text.replace(/[\\%_]/g, (ch) => '\\' + ch) + '%';
@@ -204,10 +204,14 @@ export async function apiAdminList(db: D1Database, riderId: string, list: string
     : qb.selectFrom('identities as i').innerJoin('riders as r', 'r.rider_id', 'i.rider_id')
         .select(['r.peloton_username as u', 'i.added_on as on']).where('i.provider', '=', list)
   ) as unknown as SelectQueryBuilder<RpzDatabase & { r: RiderRow }, 'r', { u: string; on: string }>;
+  // Which riders: the newest 10, or up to 25 matches (newest or A–Z first, by sort). Shown newest first
+  // when sort is 'date' (the page's 📅 is on), otherwise A–Z.
+  const byDate = sort === 'date';
+  const newest = sql`coalesce(nullif(${sql.ref(list === 'strava' ? 's.connected_on' : 'i.added_on')}, ''), '0') desc`;
+  const az = sql`r.peloton_username collate nocase`;
   const rowsQ = text
-    ? base.where(sql<boolean>`r.peloton_username like ${like} escape '\\'`).orderBy(sql`r.peloton_username collate nocase`).limit(25)
-    : base.orderBy(sql`coalesce(nullif(${sql.ref(list === 'strava' ? 's.connected_on' : 'i.added_on')}, ''), '0') desc`)
-        .orderBy(sql`r.peloton_username collate nocase`).limit(10);
+    ? base.where(sql<boolean>`r.peloton_username like ${like} escape '\\'`).orderBy(byDate ? newest : az).orderBy(az).limit(25)
+    : base.orderBy(newest).orderBy(az).limit(10);
   const [[riders], [admin], [strava, ids], [rows]] = await run(db, [
     { queries: [riderQuery(riderId)], build: (r) => r as [RiderRow[]] },
     { queries: [adminQuery(riderId)], build: (r) => r as [{ admin: number }[]] },
@@ -221,7 +225,9 @@ export async function apiAdminList(db: D1Database, riderId: string, list: string
   if (!Number(admin[0]?.admin)) throw new UserError('Admins only.');
   const counts: Record<string, number> = { strava: Number(strava[0]?.n) || 0, discord: 0, google: 0, reddit: 0 };
   for (const i of ids) if (i.provider in counts) counts[i.provider] = Number(i.n) || 0;
-  return { counts, list, q: text, rows: rows.map((r) => ({ username: r.u, on: r.on || '' })) };
+  const out = rows.map((r) => ({ username: r.u, on: r.on || '' }));
+  if (!byDate) out.sort((a, b) => a.username.localeCompare(b.username, undefined, { sensitivity: 'base' }));
+  return { counts, list, q: text, sort: byDate ? 'date' : 'name', rows: out };
 }
 
 // ---------- progress ----------
@@ -943,7 +949,7 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
         case 'image': data = await apiImage(String(req.id)); break;
         case 'groupRide': data = await apiGroupRide(db, riderId, String(req.key || 'sat')); break;
         case 'groupRsvp': data = await apiGroupRsvp(db, riderId, String(req.key || 'sat'), String(req.eventId || ''), String(req.status || '')); break;
-        case 'adminList': data = await apiAdminList(db, riderId, String(req.list || 'strava'), req.q); break;
+        case 'adminList': data = await apiAdminList(db, riderId, String(req.list || 'strava'), req.q, req.sort === 'name' ? 'name' : 'date'); break;
         case 'stravaConnect': {
           if (typeof req.code !== 'string' || !/^[A-Za-z0-9]{10,100}$/.test(req.code)) throw new UserError('Missing Strava code.');
           await requireRiderById(db, riderId);

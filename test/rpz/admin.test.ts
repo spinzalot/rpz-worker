@@ -29,6 +29,7 @@ describe('admin', () => {
     const r = await apiAdminList(e.RPZ_DB, ME, 'strava', '');
     expect(r.rows.map((x) => x.username)).toEqual(['TheFinder', 'spinzalot']);   // newest first
     expect(r.rows[0].on).toBe('2026-11-20T00:00:00.000Z');
+    expect((await apiAdminList(e.RPZ_DB, ME, 'strava', '', 'name')).rows.map((x) => x.username)).toEqual(['spinzalot', 'TheFinder']);   // A–Z
     expect(r.counts).toEqual({ strava: 3, discord: 1, google: 2, reddit: 0 });
     expect(JSON.stringify(r)).not.toMatch(/Jim S|Ryan F|"A"/);
   });
