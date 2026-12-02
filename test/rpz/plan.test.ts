@@ -12,7 +12,7 @@ it('reads classes and completions by index, never by full scan', async () => {
     const v = (t as any)[k]; return typeof v === 'function' ? v.bind(t) : v; } });
   const user = { sub: '111', email: 'me@example.com', name: 'Jim' };
   await apiBoot(spy, ME, user, 'P29'); await apiProgress(spy, ME, 'P29', false, true); await apiProgress(spy, ME, 'CW-PZ', false, true);
-  await apiBuddies(spy, ME, 'P29', [BUDDY], false, true).catch(() => {}); await apiGroupRide(spy, ME, 'P29').catch(() => {});
+  await apiBuddies(spy, ME, 'P29', [BUDDY], true).catch(() => {}); await apiGroupRide(spy, ME, 'P29').catch(() => {});
   await apiFriendSearch(spy, ME, 'fi'); await apiRecentRides(spy, ME, [{ id: 1, name: 'x', start: 1794000000, secs: 60, sport: '', power: true, hr: true }]);
   const out: string[] = [];
   for (const q of [...new Set(seen)]) {

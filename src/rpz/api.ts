@@ -350,27 +350,86 @@ function buildProgress(rows: unknown[][], includeRetired: boolean, includeProgra
  * With riders selected, only classes that all of them (and I) still need are returned.
  * A rider shares with me if their visibility is Everyone, or Friends and I'm on their list.
  */
-export function buddiesQuery(riderId: string, challengeId: string, selected: string[], includePrograms: boolean) {
-  return {
-    queries: [
-      // Active riders: one short table (hundreds of rows), read once.
-      qb.selectFrom('riders').select(['rider_id', 'peloton_username', 'discord_name', 'visibility', 'buddy_opt_in', 'status'])
-        .where('status', '=', 'Active').limit(5000),
-      challengeQuery(challengeId),
-      qb.selectFrom('classes').selectAll().where('challenge_id', '=', challengeId).where('type', '!=', 'Other')
-        .where('retired', '=', 0).orderBy('seq').limit(5000),
-      // Everyone's rides of this challenge's keys, via the (class_key, rider_id) index. This is the
-      // read that grows with riders x classes; see README for the arithmetic.
-      qb.selectFrom('completions').select(['rider_id', 'class_key', 'ridden_at'])
-        .where('class_key', 'in', qb.selectFrom('classes').select('class_key').where('challenge_id', '=', challengeId))
-        .limit(200000),
-      qb.selectFrom('manual').select(['rider_id', 'peloton_class_id']).where('challenge_id', '=', challengeId).limit(50000),
-      // Friends rows that touch me: my list, and the lists I'm on.
-      qb.selectFrom('friends').select(['rider_id', 'friend_id'])
-        .where((eb) => eb.or([eb('rider_id', '=', riderId), eb('friend_id', '=', riderId)])).limit(10000),
-    ],
-    build: (rows: unknown[][]) => buildBuddies(rows, riderId, selected, includePrograms),
-  } satisfies Part<unknown>;
+// The buddies read that grows with riders x classes (everyone's rides of a challenge's classes) is the same for every
+// rider, so it's kept for 5 minutes: in this Worker's memory, and in Cloudflare's cache for other Worker instances
+// at the same location. Who shares with whom (riders' visibility, friends) and my own rides and manual marks are
+// always read fresh, so privacy changes and my sync show at once; only buddies' new rides can lag up to 5 minutes.
+const SHARED_TTL_MS = 5 * 60 * 1000;
+const sharedMem = new Map<string, { at: number; rows: unknown[][] }>();
+const sharedUrl = (challengeId: string) => 'https://rpz-cache.internal/buddies/' + encodeURIComponent(challengeId);
+export async function loadBuddiesShared(challengeId: string): Promise<unknown[][] | null> {
+  const m = sharedMem.get(challengeId);
+  if (m && Date.now() - m.at < SHARED_TTL_MS) return m.rows;
+  try {
+    const hit = await caches.default.match(sharedUrl(challengeId));
+    if (hit) { const rows = await hit.json<unknown[][]>(); sharedMem.set(challengeId, { at: Date.now(), rows }); return rows; }
+  } catch { /* no cache here (tests, previews): read from D1 */ }
+  return null;
+}
+export async function saveBuddiesShared(challengeId: string, rows: unknown[][]) {
+  sharedMem.set(challengeId, { at: Date.now(), rows });
+  try {
+    await caches.default.put(sharedUrl(challengeId), new Response(JSON.stringify(rows),
+      { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=300' } }));
+  } catch { /* memory copy still helps */ }
+}
+export async function clearBuddiesShared(challengeIds: string[] = []) {   // tests
+  const ids = challengeIds.length ? challengeIds : [...sharedMem.keys()];
+  sharedMem.clear();
+  for (const id of ids) { try { await caches.default.delete(sharedUrl(id)); } catch { /* none */ } }
+}
+
+type BuddiesPart = Part<ReturnType<typeof buildBuddies>> & { fresh: unknown[][] | null };
+/** Buddies for a challenge. With `shared` (from the cache) only my own rows are read. */
+export function buddiesQuery(riderId: string, challengeId: string, selected: string[], includePrograms: boolean,
+                             shared: unknown[][] | null = null): BuddiesPart {
+  const keysOf = qb.selectFrom('classes').select('class_key').where('challenge_id', '=', challengeId);
+  const sharedQueries = [
+    challengeQuery(challengeId),
+    qb.selectFrom('classes').selectAll().where('challenge_id', '=', challengeId).where('type', '!=', 'Other')
+      .where('retired', '=', 0).orderBy('seq').limit(5000),
+    // Everyone's rides of this challenge's keys, via the (class_key, rider_id) index. This is the
+    // read that grows with riders x classes (cached above); see README for the arithmetic.
+    qb.selectFrom('completions').select(['rider_id', 'class_key', 'ridden_at']).where('class_key', 'in', keysOf).limit(200000),
+    qb.selectFrom('manual').select(['rider_id', 'peloton_class_id']).where('challenge_id', '=', challengeId).limit(50000),
+  ];
+  const mineQueries = [
+    // Active riders, always fresh (one short table, hundreds of rows): who shares with whom must never lag.
+    qb.selectFrom('riders').select(['rider_id', 'peloton_username', 'discord_name', 'visibility', 'buddy_opt_in', 'status'])
+      .where('status', '=', 'Active').limit(5000),
+    qb.selectFrom('completions').select(['rider_id', 'class_key', 'ridden_at']).where('rider_id', '=', riderId)
+      .where('class_key', 'in', keysOf).limit(20000),
+    qb.selectFrom('manual').select(['rider_id', 'peloton_class_id']).where('challenge_id', '=', challengeId)
+      .where('rider_id', '=', riderId).limit(5000),
+    // Friends rows that touch me: my list, and the lists I'm on.
+    qb.selectFrom('friends').select(['rider_id', 'friend_id'])
+      .where((eb) => eb.or([eb('rider_id', '=', riderId), eb('friend_id', '=', riderId)])).limit(10000),
+  ];
+  const part: BuddiesPart = {
+    fresh: null,
+    queries: shared ? mineQueries : [...sharedQueries, ...mineQueries],
+    build: (rows: unknown[][]) => {
+      const sh = shared || rows.slice(0, 4), mine = rows.slice(shared ? 0 : 4);
+      if (!shared) part.fresh = sh;
+      const notMe = (r: unknown) => (r as { rider_id: string }).rider_id !== riderId;
+      return buildBuddies([
+        mine[0], sh[0], sh[1],
+        (sh[2] as unknown[]).filter(notMe).concat(mine[1]),
+        (sh[3] as unknown[]).filter(notMe).concat(mine[2]),
+        mine[3],
+      ], riderId, selected, includePrograms);
+    },
+  };
+  return part;
+}
+/** Runs a buddies part alongside other parts (one round trip), using and refreshing the shared cache. */
+async function withBuddies<const P extends readonly Part<unknown>[]>(db: D1Database, challengeId: string,
+    make: (shared: unknown[][] | null) => { parts: P; buddies: BuddiesPart }) {
+  const shared = await loadBuddiesShared(challengeId);
+  const { parts, buddies } = make(shared);
+  const out = await run(db, parts);
+  if (!shared && buddies.fresh) await saveBuddiesShared(challengeId, buddies.fresh);
+  return out;
 }
 
 function buildBuddies(rows: unknown[][], riderId: string, selected: string[], includePrograms: boolean) {
@@ -861,7 +920,10 @@ export const apiMe = (db: D1Database, riderId: string, user: User) =>
 export const apiProgress = (db: D1Database, riderId: string, challengeId: string, includeRetired: boolean, includePrograms: boolean) =>
   run(db, [progressQuery(riderId, challengeId, includeRetired, includePrograms)] as const).then(([p]) => p);
 export const apiBuddies = (db: D1Database, riderId: string, challengeId: string, selected: string[], includePrograms: boolean) =>
-  run(db, [buddiesQuery(riderId, challengeId, selected, includePrograms)] as const).then(([b]) => b);
+  withBuddies(db, challengeId, (shared) => {
+    const buddies = buddiesQuery(riderId, challengeId, selected, includePrograms, shared);
+    return { parts: [buddies] as const, buddies };
+  }).then(([b]) => b);
 
 /**
  * Startup: profile, plus progress and buddies for the challenge the page will show first, in one
@@ -871,8 +933,10 @@ export const apiBuddies = (db: D1Database, riderId: string, challengeId: string,
 export async function apiBoot(db: D1Database, riderId: string, user: User, wanted: string | null) {
   const guess = wanted && ID_RE.test(wanted) ? wanted : null;
   if (guess) {
-    const [me, progress, buddies] = await run(db, [meQuery(riderId, user),
-      softly(progressQuery(riderId, guess, true, true)), softly(buddiesQuery(riderId, guess, [], true))] as const);
+    const [me, progress, buddies] = await withBuddies(db, guess, (shared) => {
+      const b = buddiesQuery(riderId, guess, [], true, shared);
+      return { parts: [meQuery(riderId, user), softly(progressQuery(riderId, guess, true, true)), softly(b)] as const, buddies: b };
+    });
     if (!me.rider) return { me };
     if (shownIds(me).includes(guess) && progress && buddies) return { me, challengeId: guess, progress, buddies };
     return bootFor(db, riderId, me);
@@ -887,7 +951,10 @@ function shownIds(me: ReturnType<typeof buildMe>): string[] {
 async function bootFor(db: D1Database, riderId: string, me: ReturnType<typeof buildMe>) {
   const id = shownIds(me)[0];
   if (!id) return { me };
-  const [progress, buddies] = await run(db, [progressQuery(riderId, id, true, true), buddiesQuery(riderId, id, [], true)] as const);
+  const [progress, buddies] = await withBuddies(db, id, (shared) => {
+    const b = buddiesQuery(riderId, id, [], true, shared);
+    return { parts: [progressQuery(riderId, id, true, true), b] as const, buddies: b };
+  });
   return { me, challengeId: id, progress, buddies };
 }
 /** A part whose build returns null instead of throwing (e.g. a remembered challenge that's gone). */
