@@ -19,6 +19,8 @@ describe('usage', () => {
     expect(r.days[0]).toMatchObject({ day, requests: 3, errors: 1, rows_read: 300, rows_written: 2, riders: 2 });
     expect(r.actions.find((a) => a.action === 'boot')).toMatchObject({ requests: 2, rows_read: 100, ms: 80 });
     expect(r.riders30).toBe(2);
+    expect(r.since).toBe(day);
+    expect(r.ridersTotal).toBeGreaterThanOrEqual(2);
   });
 
   it('imports Cloudflare daily totals, merged by day', async () => {

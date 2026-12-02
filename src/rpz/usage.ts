@@ -48,10 +48,15 @@ export async function usageReport(db: D1Database) {
       sql<number>`sum(trips)`.as('trips'), sql<number>`sum(rows_read)`.as('rows_read'), sql<number>`sum(rows_written)`.as('rows_written'),
       sql<number>`sum(ms)`.as('ms')]).where('day', '>=', cutDay(30)).groupBy('action').orderBy(sql`sum(requests)`, 'desc').limit(60),
     qb.selectFrom('usage_riders').select(sql<number>`count(distinct rider_id)`.as('n')).where('day', '>=', cutDay(30)),
+    // Riders from the riders table itself (covers the time before usage was recorded).
+    qb.selectFrom('riders').select([sql<number>`count(*)`.as('total'),
+      sql<number>`sum(last_sync_on >= ${cutDay(30)})`.as('synced30'), sql<number>`sum(last_sync_on >= ${cutDay(7)})`.as('synced7'),
+      sql<number>`sum(joined_on >= ${cutDay(30)})`.as('joined30')]).where('status', '=', 'Active'),
+    qb.selectFrom('usage_daily').select(sql<string>`min(day)`.as('since')),
   ].map((x) => { const c = x.compile(); return db.prepare(c.sql).bind(...(c.parameters as unknown[])); });
   const res = await db.batch(q);
   type R = Record<string, number | string>;
-  const [ours, riders, cf, actions, uniq] = res.map((r) => (r.results || []) as R[]);
+  const [ours, riders, cf, actions, uniq, rt, first] = res.map((r) => (r.results || []) as R[]);
   const byDay = new Map<string, R>();
   const row = (d: string) => { if (!byDay.has(d)) byDay.set(d, { day: d }); return byDay.get(d)!; };
   for (const r of ours) Object.assign(row(String(r.day)), { requests: r.requests, errors: r.errors, rows_read: r.rows_read, rows_written: r.rows_written, ms: r.ms });
@@ -59,7 +64,10 @@ export async function usageReport(db: D1Database) {
   for (const r of cf) Object.assign(row(String(r.day)), { cf_requests: r.requests, cf_errors: r.errors, cf_read_queries: r.read_queries,
     cf_write_queries: r.write_queries, cf_rows_read: r.rows_read, cf_rows_written: r.rows_written });
   const days = [...byDay.values()].sort((a, b) => String(b.day).localeCompare(String(a.day)));
-  return { days, actions, riders30: Number(uniq[0]?.n) || 0, cfUpdated: String(cf[0]?.updated_on || '') };
+  return { days, actions, riders30: Number(uniq[0]?.n) || 0, cfUpdated: String(cf[0]?.updated_on || ''),
+    since: String(first[0]?.since || ''), today: today(),
+    ridersTotal: Number(rt[0]?.total) || 0, synced30: Number(rt[0]?.synced30) || 0, synced7: Number(rt[0]?.synced7) || 0,
+    joined30: Number(rt[0]?.joined30) || 0 };
 }
 
 /** Pull Cloudflare's daily totals for the last 30 days (Worker requests and errors; D1 queries and rows)

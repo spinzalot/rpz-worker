@@ -136,8 +136,9 @@ export function meQuery(riderId: string, user: User): Part<ReturnType<typeof bui
       qb.selectFrom('completions').select(sql<number>`max(ridden_at)`.as('last')).where('rider_id', '=', riderId),
       friendsQuery(riderId),
       qb.selectFrom('challenges').selectAll().where('status', '=', 'Active').limit(100),
-      // Weeks per active program (display only): primary-key range per program challenge.
-      qb.selectFrom('classes as c').innerJoin('challenges as ch', 'ch.id', 'c.challenge_id')
+      // Weeks per active program (display only). CROSS JOIN keeps challenges as the outer loop, so classes are read
+      // by primary-key range per program (an inner join let SQLite scan every class instead).
+      qb.selectFrom('challenges as ch').crossJoin('classes as c').whereRef('c.challenge_id', '=', 'ch.id')
         .select(['c.challenge_id', sql<number>`max(c.week)`.as('weeks')])
         .where('ch.kind', '=', 'Program').where('ch.status', '=', 'Active').groupBy('c.challenge_id'),
       qb.selectFrom('type_rules').select(['type', 'grid_order']).where('grid_order', 'is not', null).orderBy('grid_order').limit(50),
@@ -636,13 +637,13 @@ interface RsvpRow { rider_id: string; status: string; peloton_username: string }
 function groupRideParts(riderId: string, ride: ReturnType<typeof nextGroupRide>) {
   return {
     queries: [
-      // Programs whose count window covers the ride's day, with their class for that slot.
-      qb.selectFrom('classes as c').innerJoin('challenges as ch', 'ch.id', 'c.challenge_id')
+      // Programs whose count window covers the ride's day, with their class for that slot (challenges first: CROSS JOIN).
+      qb.selectFrom('challenges as ch').crossJoin('classes as c').whereRef('c.challenge_id', '=', 'ch.id')
         .select(['ch.id as challenge_id', 'ch.name', 'ch.count_to', 'c.peloton_class_id', 'c.class_key', 'c.title', 'c.instructor',
                  'c.length_min', 'c.type', 'c.week'])
         .where('ch.kind', '=', 'Program').where('ch.status', '=', 'Active')
         .where('ch.count_from', '<=', ride.date).where('ch.count_to', '>=', ride.date).where('c.slot', '=', ride.slot),
-      qb.selectFrom('classes as c').innerJoin('challenges as ch', 'ch.id', 'c.challenge_id')
+      qb.selectFrom('challenges as ch').crossJoin('classes as c').whereRef('c.challenge_id', '=', 'ch.id')
         .select(['c.challenge_id', sql<number>`max(c.week)`.as('weeks')])
         .where('ch.kind', '=', 'Program').where('ch.status', '=', 'Active')
         .where('ch.count_from', '<=', ride.date).where('ch.count_to', '>=', ride.date).groupBy('c.challenge_id'),
@@ -650,7 +651,7 @@ function groupRideParts(riderId: string, ride: ReturnType<typeof nextGroupRide>)
         .select(['g.rider_id', 'g.status', 'r.peloton_username']).where('g.event_id', '=', ride.id).orderBy('g.updated_on'),
       // Only my rides of the candidate classes (a handful of rows, not my whole history).
       qb.selectFrom('completions').select('class_key').where('rider_id', '=', riderId)
-        .where('class_key', 'in', qb.selectFrom('classes as c').innerJoin('challenges as ch', 'ch.id', 'c.challenge_id').select('c.class_key')
+        .where('class_key', 'in', qb.selectFrom('challenges as ch').crossJoin('classes as c').whereRef('c.challenge_id', '=', 'ch.id').select('c.class_key')
           .where('ch.kind', '=', 'Program').where('ch.count_from', '<=', ride.date).where('ch.count_to', '>=', ride.date)
           .where('c.slot', '=', ride.slot)),
     ],
