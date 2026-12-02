@@ -32,6 +32,9 @@ export interface RpzDatabase {
   manual: ManualRow;
   admins: { email: string };
   admin_riders: { rider_id: string };
+  usage_daily: { day: string; action: string; requests: number; errors: number; trips: number; rows_read: number; rows_written: number; ms: number };
+  usage_riders: { day: string; rider_id: string };
+  usage_cf: { day: string; requests: number; errors: number; read_queries: number; write_queries: number; rows_read: number; rows_written: number; updated_on: string };
   identities: { provider: string; subject: string; rider_id: string; name: string; added_on: string };
   group_rsvps: { event_id: string; rider_id: string; status: string; updated_on: string };
   strava_links: { rider_id: string; athlete_id: number | null; name: string; ftp: number; access: string; refresh: string; expires_at: number; connected_on?: string };

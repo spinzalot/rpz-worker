@@ -11,9 +11,10 @@ import { verifyGoogleIdToken, type GoogleUser } from './auth';
 import { signSession, verifySession, discordIdentity, PROVIDERS, type Provider, type Who } from './session';
 import { countWindow, inWindow, programWeek1, dayStart, addDays, tzOffset, RPZ_TZ } from './dates';
 import { matchRides, typeClassifier, type MatchedRide } from './match';
+import { recordUsage, usageReport, importCloudflare, type UsageEnv, type Tally } from './usage';
 import { stravaLinkQuery, stravaStatus, stravaConnect, stravaDisconnect, stravaPower, stravaRecent, stravaActivity, type StravaEnv, type StravaLink } from './strava';
 
-export interface RpzEnv extends StravaEnv {
+export interface RpzEnv extends StravaEnv, UsageEnv {
   RPZ_DB: D1Database;
   RPZ_ENABLED: string;
   GOOGLE_CLIENT_ID: string;
@@ -29,7 +30,7 @@ export type Verify = (token: unknown, clientId: string) => Promise<GoogleUser>;
 
 const ACTIONS = new Set(['signin', 'link', 'unlink', 'boot', 'me', 'progress', 'buddies', 'sync', 'join', 'settings', 'challengeView',
   'toggleManual', 'friendSearch', 'friendAdd', 'friendRemove', 'image', 'stravaConnect', 'stravaDisconnect', 'power',
-  'groupRide', 'groupRsvp', 'adminList', 'recentRides', 'rideTraces']);
+  'groupRide', 'groupRsvp', 'adminList', 'recentRides', 'rideTraces', 'adminUsage', 'adminCfImport']);
 const CLASS_RE = /^[0-9a-f]{32}$/;
 const MAX_CSV = 8 * 1024 * 1024;   // a full Peloton history is about 1 MB
 const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
@@ -211,6 +212,15 @@ export async function apiRecentRides(db: D1Database, riderId: string,
 const adminQuery = (riderId: string) => qb.selectNoFrom(sql<number>`(
   exists (select 1 from admin_riders a where a.rider_id = ${riderId})
   or exists (select 1 from riders r join admins m on m.email = r.email where r.rider_id = ${riderId} and r.email != ''))`.as('admin'));
+
+async function requireAdmin(db: D1Database, riderId: string) {
+  const [[riders], [admin]] = await run(db, [
+    { queries: [riderQuery(riderId)], build: (r) => r as [RiderRow[]] },
+    { queries: [adminQuery(riderId)], build: (r) => r as [{ admin: number }[]] },
+  ] as const);
+  requireRider(riders[0]);
+  if (!Number(admin[0]?.admin)) throw new UserError('Admins only.');
+}
 
 /** Admins only. Counts for each list, and either the 10 newest riders on one list or up to 25 whose
  *  Peloton username contains q (any case). Peloton usernames and dates only: no Strava names or tokens. */
@@ -936,10 +946,12 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
         (req.provider === 'discord' && /^[A-Za-z0-9]{10,100}$/.test(String(req.code || ''))))) {
       return c.json({ ok: false, error: 'Bad sign-in.' }, 400);
     }
+    const tally: Tally = { action, rider: '', trips: 0, read: 0, written: 0, ms: 0, error: false };
     try {
       const db = metered(c.env.RPZ_DB, meter);
       if (action === 'signin') {
         const { session, who } = await apiSignin(db, c.env, req, verify, fetcher);
+        tally.rider = who.riderId;
         const boot = await apiBoot(db, who.riderId, who, challengeId || null);
         return c.json({ ok: true, data: { session, ...boot }, ms: Date.now() - t0, d1: meter });
       }
@@ -953,6 +965,7 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
       }
       const authMs = Date.now() - t0;
       const riderId = user.riderId;
+      tally.rider = riderId;
       const programs = req.includePrograms !== false;
       let data: unknown;
       switch (action) {
@@ -992,6 +1005,19 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
           data = await apiMe(db, riderId, user);
           break;
         }
+        case 'adminUsage':
+          await requireAdmin(db, riderId);
+          data = await usageReport(c.env.RPZ_DB);
+          break;
+        case 'adminCfImport':
+          await requireAdmin(db, riderId);
+          try { await importCloudflare(c.env, fetcher); } catch (e) {
+            const m = e instanceof Error ? e.message : String(e);
+            throw new UserError(m === 'NO_TOKEN' ? 'Add the Cloudflare analytics token first (Worker secret CF_ANALYTICS_TOKEN).'
+              : 'Cloudflare analytics: ' + m.replace(/^CF_/, ''));
+          }
+          data = await usageReport(c.env.RPZ_DB);
+          break;
         case 'recentRides': {
           const [rider, link] = await riderAndStrava(db, riderId);
           requireRider(rider);
@@ -1014,9 +1040,15 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
       return c.json({ ok: true, data, ms: Date.now() - t0, authMs, d1: meter });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
+      tally.error = true;
       const known = err instanceof UserError || /^(SIGNIN_|Please sign in)/.test(msg);
       if (!known) console.error('rpz api', action, msg);   // log errors only, never successes
       return c.json({ ok: false, error: known ? msg : 'Something went wrong.', ms: Date.now() - t0 });
+    } finally {
+      // Cost report: this request's D1 work, added to today's tally after the response goes out.
+      Object.assign(tally, { trips: meter.trips, read: meter.read, written: meter.written, ms: Date.now() - t0 });
+      const p = recordUsage(c.env.RPZ_DB, tally).catch((e) => console.error('rpz usage', String(e)));
+      try { c.executionCtx.waitUntil(p); } catch { /* no execution context (tests): let it finish on its own */ }
     }
   });
 

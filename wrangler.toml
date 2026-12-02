@@ -18,6 +18,11 @@ ALLOWED_ORIGINS = "https://spinzalot.github.io"
 STRAVA_CLIENT_ID = "298650"
 DISCORD_CLIENT_ID = "1574563901864157224"
 DISCORD_REDIRECT_URI = "https://spinzalot.github.io/redditpz/"
+# Cost reports: Cloudflare analytics for this account, database and Worker (IDs, not secrets).
+# The token is a secret (read-only Account Analytics): set CF_ANALYTICS_TOKEN in the dashboard.
+CF_ACCOUNT_ID = "c8caf6165980bd3f85421db160cf5739"
+CF_D1_ID = "da700b4d-52c9-40c4-a214-c11f3d3b4ee0"
+CF_SCRIPT_NAME = "rpz-worker"
 # Secrets (Cloudflare dashboard or `npx wrangler secret put`): SESSION_SECRET, DISCORD_CLIENT_SECRET
 # STRAVA_CLIENT_SECRET is a secret: npx wrangler secret put STRAVA_CLIENT_SECRET
 
