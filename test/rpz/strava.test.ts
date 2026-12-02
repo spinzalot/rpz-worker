@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { env } from 'cloudflare:workers';
-import { stravaConnect, stravaDisconnect, stravaPower, stravaLinkQuery, type StravaLink } from '../../src/rpz/strava';
-import { apiMe, type RpzEnv } from '../../src/rpz/api';
+import { stravaConnect, stravaDisconnect, stravaPower, stravaRecent, stravaActivity, stravaLinkQuery, type StravaLink } from '../../src/rpz/strava';
+import { apiMe, apiRecentRides, type RpzEnv } from '../../src/rpz/api';
 import { seed, ME } from './fixture';
 
 const e = env as unknown as RpzEnv;
@@ -55,6 +55,31 @@ describe('strava', () => {
     await expect(stravaPower(e.RPZ_DB, senv, await link(), 1_763_000_000, 45, (async () => json({}, 401)) as unknown as typeof fetch))
       .rejects.toThrow(/Connect Strava again/);
     await expect(stravaPower(e.RPZ_DB, senv, undefined, 1, 45)).rejects.toThrow(/Connect Strava first/);
+  });
+
+  it('lists recent rides and matches them to synced classes', async () => {
+    const t = 1_794_000_000;   // P29's p1 ride in the fixture
+    const fake = (async (url: string) => {
+      expect(url).toContain('/athlete/activities?per_page=10&page=2');
+      return json([
+        { id: 11, name: '45 min PZ Ride', start_date: new Date((t + 120) * 1000).toISOString(), elapsed_time: 2700, sport_type: 'VirtualRide', device_watts: true, has_heartrate: true },
+        { id: 12, name: 'Afternoon Walk', start_date: new Date((t - 86400) * 1000).toISOString(), elapsed_time: 2000, sport_type: 'Walk' },
+      ]);
+    }) as unknown as typeof fetch;
+    const acts = await stravaRecent(e.RPZ_DB, senv, await link(), 2, fake);
+    expect(acts[0]).toMatchObject({ id: 11, start: t + 120, secs: 2700, power: true, hr: true });
+    expect(acts[1]).toMatchObject({ power: false, hr: false });
+    const r = await apiRecentRides(e.RPZ_DB, ME, acts);
+    expect(r.rides[0].classId).not.toBe('');   // matched within 10 minutes
+    expect(r.rides[1].classId).toBe('');
+  });
+
+  it('graphs only the rider\'s own activity, with or without power', async () => {
+    const mine = (async (url: string) => url.endsWith('/activities/11') ? json({ athlete: { id: 7 } })
+      : json({ time: { data: [0, 1] }, heartrate: { data: [120, 125] } })) as unknown as typeof fetch;
+    expect(await stravaActivity(e.RPZ_DB, senv, await link(), 11, 0, mine)).toMatchObject({ id: 11, watts: [], heartrate: [120, 125] });
+    const theirs = (async () => json({ athlete: { id: 99 } })) as unknown as typeof fetch;
+    await expect(stravaActivity(e.RPZ_DB, senv, await link(), 11, 0, theirs)).rejects.toThrow(/isn't one of your/);
   });
 
   it('disconnects and forgets the sign-in', async () => {

@@ -11,7 +11,7 @@ import { verifyGoogleIdToken, type GoogleUser } from './auth';
 import { signSession, verifySession, discordIdentity, PROVIDERS, type Provider, type Who } from './session';
 import { countWindow, inWindow, programWeek1, dayStart, addDays, tzOffset, RPZ_TZ } from './dates';
 import { matchRides, typeClassifier, type MatchedRide } from './match';
-import { stravaLinkQuery, stravaStatus, stravaConnect, stravaDisconnect, stravaPower, type StravaEnv, type StravaLink } from './strava';
+import { stravaLinkQuery, stravaStatus, stravaConnect, stravaDisconnect, stravaPower, stravaRecent, stravaActivity, type StravaEnv, type StravaLink } from './strava';
 
 export interface RpzEnv extends StravaEnv {
   RPZ_DB: D1Database;
@@ -29,7 +29,7 @@ export type Verify = (token: unknown, clientId: string) => Promise<GoogleUser>;
 
 const ACTIONS = new Set(['signin', 'link', 'unlink', 'boot', 'me', 'progress', 'buddies', 'sync', 'join', 'settings', 'challengeView',
   'toggleManual', 'friendSearch', 'friendAdd', 'friendRemove', 'image', 'stravaConnect', 'stravaDisconnect', 'power',
-  'groupRide', 'groupRsvp', 'adminList']);
+  'groupRide', 'groupRsvp', 'adminList', 'recentRides', 'rideTraces']);
 const CLASS_RE = /^[0-9a-f]{32}$/;
 const MAX_CSV = 8 * 1024 * 1024;   // a full Peloton history is about 1 MB
 const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
@@ -181,6 +181,28 @@ function buildMe(rows: unknown[][], user: User) {
     typeOrder: rules.map((t) => t.type),
     admin: !!(r && Number(admin[0]?.admin)),
   };
+}
+
+// ---------- recent rides ----------
+
+/** Recent Strava activities, each matched (by start time, within 10 minutes) to a class the rider has synced,
+ *  so its graph can use Sourdough's target profile. Unmatched rides get the plain zone bands. */
+export async function apiRecentRides(db: D1Database, riderId: string,
+                                     acts: { id: number; name: string; start: number; secs: number; sport: string; power: boolean; hr: boolean }[]) {
+  if (!acts.length) return { rides: [] };
+  const lo = Math.min(...acts.map((a) => a.start)) - 600, hi = Math.max(...acts.map((a) => a.start)) + 600;
+  const [[rows]] = await run(db, [
+    { queries: [qb.selectFrom('completions as k').innerJoin('classes as c', 'c.class_key', 'k.class_key')
+        .select(['k.ridden_at', 'c.peloton_class_id', 'c.title', 'c.length_min'])
+        .where('k.rider_id', '=', riderId).where('k.ridden_at', '>=', lo).where('k.ridden_at', '<=', hi)
+        .where('c.peloton_class_id', '!=', '').limit(500)],
+      build: (r) => r as [{ ridden_at: number; peloton_class_id: string; title: string; length_min: number }[]] },
+  ] as const);
+  return { rides: acts.map((a) => {
+    const m = rows.map((r) => ({ r, gap: Math.abs(r.ridden_at - a.start) })).filter((x) => x.gap <= 600)
+      .sort((x, y) => x.gap - y.gap)[0]?.r;
+    return { ...a, classId: m?.peloton_class_id || '', classTitle: m?.title || '', lengthMin: m?.length_min || 0 };
+  }) };
 }
 
 // ---------- admin ----------
@@ -968,6 +990,18 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
           requireRider(rider);
           await stravaDisconnect(db, link);
           data = await apiMe(db, riderId, user);
+          break;
+        }
+        case 'recentRides': {
+          const [rider, link] = await riderAndStrava(db, riderId);
+          requireRider(rider);
+          data = await apiRecentRides(db, riderId, await stravaRecent(db, c.env, link, Number(req.page) || 1));
+          break;
+        }
+        case 'rideTraces': {
+          const [rider, link] = await riderAndStrava(db, riderId);
+          requireRider(rider);
+          data = await stravaActivity(db, c.env, link, Number(req.id) || 0, Math.min(240, Number(req.lengthMin) || 0));
           break;
         }
         case 'power': {

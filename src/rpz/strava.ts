@@ -78,11 +78,23 @@ export async function stravaPower(db: D1Database, env: StravaEnv, link: StravaLi
     .filter((x) => x.gap <= 1800).sort((x, y) => x.gap - y.gap)[0];
   if (!best) throw new UserError('No Strava activity found at the time of this ride. Is your Peloton connected to Strava?');
   const a = best.a;
+  const tr = await activityTraces(db, env, link, a.id, lengthMin, fetcher);
+  return {
+    id: a.id, name: a.name, start: a.start_date, avgWatts: Math.round(a.average_watts || 0),
+    cadence: Math.round(a.average_cadence || 0), hr: a.has_heartrate ? Math.round(a.average_heartrate || 0) : 0,
+    ftp: link.ftp || 0, ...tr,
+  };
+}
+
+/** Power, heart rate and cadence for one activity, one value per second (traces it doesn't have come back empty). */
+async function activityTraces(db: D1Database, env: StravaEnv, link: StravaLink, id: number, lengthMin: number,
+                              fetcher: typeof fetch, needWatts = true) {
   // One request returns every trace we draw (Strava's limits count requests, not traces).
   type Stream = { data: (number | null)[] };
   const streams = await stravaGet<{ time?: Stream; watts?: Stream; heartrate?: Stream; cadence?: Stream }>(db, env, link,
-    `/activities/${a.id}/streams?keys=time,watts,heartrate,cadence&key_by_type=true`, fetcher);
-  if (!streams.watts?.data?.length || !streams.time?.data?.length) throw new UserError('That Strava activity has no power data.');
+    `/activities/${id}/streams?keys=time,watts,heartrate,cadence&key_by_type=true`, fetcher);
+  if (!streams.time?.data?.length) throw new UserError('That Strava activity has no recorded data.');
+  if (needWatts && !streams.watts?.data?.length) throw new UserError('That Strava activity has no power data.');
   const time = streams.time.data as number[];
   const secs = Math.min(4 * 3600, Math.max(time[time.length - 1] + 1, (lengthMin || 0) * 60));   // bounded: 4 h max
   // One value per second of the ride, gaps filled with the last reading. A missing trace comes back empty.
@@ -94,10 +106,30 @@ export async function stravaPower(db: D1Database, env: StravaEnv, link: StravaLi
     return out.map((v) => v ?? 0);
   };
   const watts = perSecond(streams.watts), heartrate = perSecond(streams.heartrate), cadences = perSecond(streams.cadence);
-  return {
-    id: a.id, name: a.name, start: a.start_date, avgWatts: Math.round(a.average_watts || 0),
-    cadence: Math.round(a.average_cadence || 0), hr: a.has_heartrate ? Math.round(a.average_heartrate || 0) : 0,
-    ftp: link.ftp || 0, watts, heartrate: heartrate.some((v) => v > 0) ? heartrate : [],
-    cadences: cadences.some((v) => v > 0) ? cadences : [],
-  };
+  return { watts: watts.some((v) => v > 0) ? watts : [], heartrate: heartrate.some((v) => v > 0) ? heartrate : [],
+           cadences: cadences.some((v) => v > 0) ? cadences : [] };
+}
+
+/** The rider's recent Strava activities, newest first, 10 a page (summaries only: one request). */
+export async function stravaRecent(db: D1Database, env: StravaEnv, link: StravaLink | undefined, page: number,
+                                   fetcher: typeof fetch = fetch) {
+  if (!link) throw new UserError('Connect Strava first in Settings ⚙.');
+  type Activity = { id: number; name: string; start_date: string; elapsed_time: number; sport_type?: string; type?: string;
+    device_watts?: boolean; average_watts?: number; has_heartrate?: boolean };
+  const acts = await stravaGet<Activity[]>(db, env, link, `/athlete/activities?per_page=10&page=${Math.max(1, Math.min(50, page))}`, fetcher);
+  return acts.map((a) => ({
+    id: a.id, name: a.name, start: Math.round(Date.parse(a.start_date) / 1000), secs: a.elapsed_time || 0,
+    sport: a.sport_type || a.type || '', power: !!(a.device_watts || a.average_watts), hr: !!a.has_heartrate,
+  }));
+}
+
+/** Traces for one of the rider's own activities, by Strava id (from stravaRecent). */
+export async function stravaActivity(db: D1Database, env: StravaEnv, link: StravaLink | undefined, id: number, lengthMin: number,
+                                     fetcher: typeof fetch = fetch) {
+  if (!link) throw new UserError('Connect Strava first in Settings ⚙.');
+  if (!(id > 0)) throw new UserError('Unknown activity.');
+  // Only the rider's own activities (Strava's terms: each athlete sees only their own data).
+  const a = await stravaGet<{ athlete?: { id: number } }>(db, env, link, `/activities/${id}`, fetcher);
+  if (!a.athlete || Number(a.athlete.id) !== Number(link.athlete_id)) throw new UserError('That isn\'t one of your activities.');
+  return { id, ftp: link.ftp || 0, ...(await activityTraces(db, env, link, id, lengthMin, fetcher, false)) };
 }
