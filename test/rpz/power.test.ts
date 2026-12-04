@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { env } from 'cloudflare:workers';
 import { apiMe, type RpzEnv } from '../../src/rpz/api';
-import { setPowerSave, savePower, powerTrace, cleanTraces } from '../../src/rpz/power';
+import { setPowerSave, savePower, powerTraceJson, cleanTraces } from '../../src/rpz/power';
+const powerTrace = async (db: D1Database, r: string, w: string) => JSON.parse(await powerTraceJson(db, r, w));
 import { rpzApi } from '../../src/rpz/api';
 import { seed, ME, BUDDY } from './fixture';
 
@@ -44,13 +45,24 @@ describe('saved Peloton power', () => {
     expect((await powerTrace(e.RPZ_DB, ME, hex(6))).ftp).toBe(260);
   });
 
-  it('returns a ride one value per second, like a Strava ride', async () => {
+  it('returns a ride as stored (readings every 5 s) for the browser to expand', async () => {
     const t = await powerTrace(e.RPZ_DB, ME, hex(5));
-    expect(t).toMatchObject({ workoutId: hex(5), classId: hex(1005), at: T0 + 5 * 86400, ftp: 250, source: 'peloton' });
-    expect(t.watts).toHaveLength(15);
-    expect(t.watts.slice(0, 6)).toEqual([100, 100, 100, 100, 100, 150]);
-    expect(t.heartrate[14]).toBe(140);
-    expect(t.cadences[10]).toBe(90);
+    expect(t).toEqual({ workoutId: hex(5), classId: hex(1005), at: T0 + 5 * 86400, ftp: 250, source: 'peloton', step: 5,
+      watts: [100, 150, 200], heartrate: [120, 130, 140], cadences: [80, 85, 90] });
+  });
+
+  it('sends a saved ride through the API as stored, spliced into the usual reply', async () => {
+    const app = rpzApi(async (t: unknown) => { if (t !== 'good') throw new Error('SIGNIN_EXPIRED'); return user; });
+    const r = await app.request('/', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://spinzalot.github.io' },
+      body: JSON.stringify({ token: 'good', action: 'powerTrace', workoutId: hex(5) }) }, e);
+    expect(r.headers.get('Content-Type')).toContain('application/json');
+    expect(r.headers.get('Cache-Control')).toBe('no-store');
+    const j = await r.json() as { ok: boolean; data: { step: number; watts: number[] } };
+    expect(j.ok).toBe(true);
+    expect(j.data).toMatchObject({ step: 5, watts: [100, 150, 200] });
+    const bad = await app.request('/', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: 'good', action: 'powerTrace', workoutId: hex(1) }) }, e);   // dropped earlier (only 5 kept)
+    expect(await bad.json()).toMatchObject({ ok: false, error: expect.stringMatching(/isn't saved/) });
   });
 
   it('only ever returns the rider\'s own rides', async () => {
@@ -72,16 +84,19 @@ describe('saved Peloton power', () => {
       expect(r.headers.get('Access-Control-Allow-Origin')).toBe('https://members.onepeloton.com');
       return r.json();
     };
-    expect(await ask('SpinZalot')).toEqual({ on: true });     // ME (spinzalot) has it on at this point; any letter case
+    expect(await ask('SpinZalot')).toEqual({ on: true, fresh: false });   // ME (spinzalot): on, rides saved; any letter case
     expect(await ask('TheFinder')).toEqual({ on: false });
     expect(await ask('nobody-here')).toEqual({ on: false });
     expect(await ask('bad name!')).toEqual({ on: false });
   });
 
-  it('turning saving off deletes every saved ride at once', async () => {
+  it('turning saving off deletes every saved ride at once; on again is fresh', async () => {
     await setPowerSave(e.RPZ_DB, ME, false);
     expect(await count()).toBe(0);
     expect((await apiMe(e.RPZ_DB, ME, user)).rider).toMatchObject({ powerSave: false, powerRides: [] });
     await expect(savePower(e.RPZ_DB, ME, [trace(9)])).rejects.toThrow(/off/);
+    await setPowerSave(e.RPZ_DB, ME, true);
+    const r = await rpzApi().request('/power-on?u=spinzalot', {}, e);
+    expect(await r.json()).toEqual({ on: true, fresh: true });   // nothing saved: the bookmark sends the newest 5 again
   });
 });

@@ -75,21 +75,20 @@ export async function savePower(db: D1Database, riderId: string, input: unknown,
   return { saved: savedList((res[res.length - 1].results || []) as { workout_id: string; class_id: string; ridden_at: number }[]) };
 }
 
-/** One saved ride's traces, one value per second (the same shape as a Strava ride), for the rider's own ride only. */
-export async function powerTrace(db: D1Database, riderId: string, workoutId: string) {
+/**
+ * One of the rider's own saved rides, as stored: readings every `step` seconds, which the browser expands. The
+ * traces are already JSON text in the row, so they go into the response as they are (no parsing or expanding here:
+ * a few hundred bytes of string work instead of rebuilding about 11,000 numbers per hour of ride).
+ */
+export async function powerTraceJson(db: D1Database, riderId: string, workoutId: string): Promise<string> {
   if (!HEX32.test(workoutId)) throw new UserError('Unknown ride.');
   const [res] = await db.batch([db.prepare('select * from power_traces where rider_id = ? and workout_id = ?').bind(riderId, workoutId)]);
   const t = (res.results || [])[0] as TraceRow | undefined;
   if (!t) throw new UserError('That ride isn\'t saved any more. Run Rides Sync to save your newest rides.');
-  const perSecond = (json: string) => {
-    const v = JSON.parse(json) as number[];
-    if (!v.length) return [];
-    const out = new Array(Math.min(MAX_SECS, v.length * t.step)).fill(0);
-    for (let i = 0; i < out.length; i++) out[i] = v[Math.min(v.length - 1, Math.floor(i / t.step))];
-    return out.some((x) => x > 0) ? out : [];
-  };
-  return { workoutId: t.workout_id, classId: t.class_id, at: Number(t.ridden_at), ftp: Number(t.ftp) || 0, source: 'peloton',
-    watts: perSecond(t.watts), heartrate: perSecond(t.heartrate), cadences: perSecond(t.cadence) };
+  const arr = (v: string) => (/^\[[0-9,]*\]$/.test(v) ? v : '[]');   // stored by cleanTraces: digits and commas only
+  return `{"workoutId":${JSON.stringify(t.workout_id)},"classId":${JSON.stringify(t.class_id)},"at":${Number(t.ridden_at)},` +
+    `"ftp":${Number(t.ftp) || 0},"source":"peloton","step":${Number(t.step) || 5},` +
+    `"watts":${arr(t.watts)},"heartrate":${arr(t.heartrate)},"cadences":${arr(t.cadence)}}`;
 }
 
 /**
@@ -97,8 +96,12 @@ export async function powerTrace(db: D1Database, riderId: string, workoutId: str
  * this Peloton username? Answers only yes or no (no rides, no other details), and no for unknown usernames.
  */
 export async function powerOnFor(db: D1Database, username: string) {
-  if (!/^[A-Za-z0-9_.-]{1,40}$/.test(username)) return false;
+  if (!/^[A-Za-z0-9_.-]{1,40}$/.test(username)) return { on: false };
   const [res] = await db.batch([db.prepare(
-    "select power_save from riders where peloton_username = ? collate nocase and status = 'Active' limit 1").bind(username)]);
-  return !!Number(((res.results || [])[0] as { power_save?: number } | undefined)?.power_save);
+    `select r.power_save, exists (select 1 from power_traces t where t.rider_id = r.rider_id) as has
+       from riders r where r.peloton_username = ? collate nocase and r.status = 'Active' limit 1`).bind(username)]);
+  const r = (res.results || [])[0] as { power_save?: number; has?: number } | undefined;
+  const on = !!Number(r?.power_save);
+  // fresh: on, with nothing saved yet (just turned on, or turned off and on again): send the newest 5 again.
+  return on ? { on, fresh: !Number(r?.has) } : { on };
 }
