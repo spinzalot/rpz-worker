@@ -91,3 +91,14 @@ export async function powerTrace(db: D1Database, riderId: string, workoutId: str
   return { workoutId: t.workout_id, classId: t.class_id, at: Number(t.ridden_at), ftp: Number(t.ftp) || 0, source: 'peloton',
     watts: perSecond(t.watts), heartrate: perSecond(t.heartrate), cadences: perSecond(t.cadence) };
 }
+
+/**
+ * For the Rides Sync bookmark, which runs on Peloton's site and can't see the rider's settings: is Saved power on for
+ * this Peloton username? Answers only yes or no (no rides, no other details), and no for unknown usernames.
+ */
+export async function powerOnFor(db: D1Database, username: string) {
+  if (!/^[A-Za-z0-9_.-]{1,40}$/.test(username)) return false;
+  const [res] = await db.batch([db.prepare(
+    "select power_save from riders where peloton_username = ? collate nocase and status = 'Active' limit 1").bind(username)]);
+  return !!Number(((res.results || [])[0] as { power_save?: number } | undefined)?.power_save);
+}

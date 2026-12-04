@@ -38,7 +38,7 @@ const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 const USERNAME_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 import { UserError } from './errors';
-import { setPowerSave, savePower, powerTrace, savedList, KEEP as POWER_KEEP } from './power';
+import { setPowerSave, savePower, powerTrace, savedList, powerOnFor, KEEP as POWER_KEEP } from './power';
 export { UserError };
 
 /** A call's queries plus how to turn their rows into the response. */
@@ -987,6 +987,13 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
     await next();
     c.res.headers.set('Cache-Control', 'no-store');   // per-rider data: never cached
     if (allowed) { c.res.headers.set('Access-Control-Allow-Origin', origin); c.res.headers.set('Vary', 'Origin'); }
+  });
+
+  // Rides Sync (on Peloton's own site) asks whether to read power for this Peloton username: yes or no only.
+  app.get('/power-on', async (c) => {
+    const on = await powerOnFor(c.env.RPZ_DB, String(c.req.query('u') || ''));
+    c.header('Access-Control-Allow-Origin', 'https://members.onepeloton.com');
+    return c.json({ on });
   });
 
   app.post('/', async (c) => {

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { env } from 'cloudflare:workers';
 import { apiMe, type RpzEnv } from '../../src/rpz/api';
 import { setPowerSave, savePower, powerTrace, cleanTraces } from '../../src/rpz/power';
+import { rpzApi } from '../../src/rpz/api';
 import { seed, ME, BUDDY } from './fixture';
 
 const e = env as unknown as RpzEnv;
@@ -63,6 +64,18 @@ describe('saved Peloton power', () => {
     expect(() => cleanTraces([trace(1, { at: 5 })], now)).toThrow(/damaged/);
     expect(() => cleanTraces([trace(1, { p: new Array(4000).fill(1) })], now)).toThrow(/damaged/);
     expect(cleanTraces([trace(1, { p: [-5, 99999, 'x'] })], now)[0].watts).toBe('[0,3000,0]');
+  });
+
+  it('tells Rides Sync (from Peloton\'s site) yes or no for a username, and nothing else', async () => {
+    const ask = async (u: string) => {
+      const r = await rpzApi().request('/power-on?u=' + encodeURIComponent(u), { headers: { Origin: 'https://members.onepeloton.com' } }, e);
+      expect(r.headers.get('Access-Control-Allow-Origin')).toBe('https://members.onepeloton.com');
+      return r.json();
+    };
+    expect(await ask('SpinZalot')).toEqual({ on: true });     // ME (spinzalot) has it on at this point; any letter case
+    expect(await ask('TheFinder')).toEqual({ on: false });
+    expect(await ask('nobody-here')).toEqual({ on: false });
+    expect(await ask('bad name!')).toEqual({ on: false });
   });
 
   it('turning saving off deletes every saved ride at once', async () => {
