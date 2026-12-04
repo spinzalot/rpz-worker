@@ -30,13 +30,15 @@ export type Verify = (token: unknown, clientId: string) => Promise<GoogleUser>;
 
 const ACTIONS = new Set(['signin', 'link', 'unlink', 'boot', 'me', 'progress', 'buddies', 'sync', 'join', 'settings', 'challengeView',
   'toggleManual', 'friendSearch', 'friendAdd', 'friendRemove', 'image', 'stravaConnect', 'stravaDisconnect', 'power',
-  'groupRide', 'groupRsvp', 'adminList', 'recentRides', 'rideTraces', 'adminUsage', 'adminCfImport']);
+  'groupRide', 'groupRsvp', 'adminList', 'recentRides', 'rideTraces', 'adminUsage', 'adminCfImport',
+  'powerSave', 'savePower', 'powerTrace']);
 const CLASS_RE = /^[0-9a-f]{32}$/;
 const MAX_CSV = 8 * 1024 * 1024;   // a full Peloton history is about 1 MB
 const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 const USERNAME_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 import { UserError } from './errors';
+import { setPowerSave, savePower, powerTrace, savedList, KEEP as POWER_KEEP } from './power';
 export { UserError };
 
 /** A call's queries plus how to turn their rows into the response. */
@@ -145,16 +147,19 @@ export function meQuery(riderId: string, user: User): Part<ReturnType<typeof bui
       stravaLinkQuery(riderId),
       qb.selectFrom('identities').select(['provider', 'name']).where('rider_id', '=', riderId).limit(10),
       adminQuery(riderId),
+      // Saved Peloton power: which rides (no traces), newest first. Primary key prefix: a few index entries.
+      qb.selectFrom('power_traces').select(['workout_id', 'class_id', 'ridden_at']).where('rider_id', '=', riderId)
+        .orderBy('ridden_at', 'desc').limit(POWER_KEEP),
     ],
     build: (rows) => buildMe(rows, user),
   };
 }
 
 function buildMe(rows: unknown[][], user: User) {
-  const [riders, last, friends, challenges, weeks, rules, strava, ids, admin] = rows as [
+  const [riders, last, friends, challenges, weeks, rules, strava, ids, admin, power] = rows as [
     RiderRow[], { last: number | null }[],
     FriendListRow[], ChallengeRow[], { challenge_id: string; weeks: number | null }[], { type: string }[], StravaLink[],
-    { provider: string; name: string }[], { admin: number }[]];
+    { provider: string; name: string }[], { admin: number }[], { workout_id: string; class_id: string; ridden_at: number }[]];
   const r = riders[0];
   checkActive(r);
   const weekOf = new Map(weeks.map((w) => [w.challenge_id, Number(w.weeks) || 0]));
@@ -169,6 +174,8 @@ function buildMe(rows: unknown[][], user: User) {
       pelotonUsername: r.peloton_username, discordName: r.discord_name, visibility: visibilityOf(r),
       lastSync: r.last_sync_on || '', lastRideAt: Number(last[0]?.last) || 0,
       strava: stravaStatus(strava[0]),
+      // Saved Peloton power (Settings, off by default) and which rides are saved.
+      powerSave: !!Number(r.power_save), powerRides: savedList(power || []),
     } : null,
     friends: r ? buildFriends(friends) : [],
     challenges: challenges.map((c) => {
@@ -1002,6 +1009,12 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
         String(req.q ?? req.username ?? '').length > 40) {
       return c.json({ ok: false, error: 'Too long.' }, 400);
     }
+    if (action === 'savePower' && (!Array.isArray(req.traces) || JSON.stringify(req.traces).length > 1024 * 1024)) {
+      return c.json({ ok: false, error: 'That ride data is damaged.' }, 400);
+    }
+    if (action === 'powerTrace' && !CLASS_RE.test(String(req.workoutId || ''))) {
+      return c.json({ ok: false, error: 'Unknown ride.' }, 400);
+    }
     if (action === 'sync' && (typeof req.csvText !== 'string' || req.csvText.length > MAX_CSV)) {
       return c.json({ ok: false, error: 'That file is too big or not a CSV.' }, 400);
     }
@@ -1086,6 +1099,15 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
           }
           data = await usageReport(c.env.RPZ_DB);
           break;
+        case 'powerSave': {
+          const [rider] = await riderAndStrava(db, riderId);
+          requireRider(rider);
+          await setPowerSave(db, riderId, req.on === true);
+          data = await apiMe(db, riderId, user);
+          break;
+        }
+        case 'savePower': data = await savePower(db, riderId, req.traces); break;
+        case 'powerTrace': data = await powerTrace(db, riderId, String(req.workoutId)); break;
         case 'recentRides': {
           const [rider, link] = await riderAndStrava(db, riderId);
           requireRider(rider);

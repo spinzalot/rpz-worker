@@ -17,6 +17,7 @@ export interface TypeRuleRow { ord: number; title_contains: string; type: string
 export interface RiderRow {
   rider_id: string; email: string; peloton_username: string; discord_name: string; buddy_opt_in: number;
   joined_on: string | null; last_sync_on: string | null; status: string; visibility: string; challenge_view: string;
+  power_save?: number;
 }
 export interface CompletionRow { rider_id: string; ridden_at: number; class_key: string; source: string }
 export interface FriendRow { rider_id: string; friend_id: string; added_on: string | null }
@@ -37,6 +38,8 @@ export interface RpzDatabase {
   usage_cf: { day: string; requests: number; errors: number; read_queries: number; write_queries: number; rows_read: number; rows_written: number; updated_on: string };
   identities: { provider: string; subject: string; rider_id: string; name: string; added_on: string };
   group_rsvps: { event_id: string; rider_id: string; status: string; updated_on: string };
+  power_traces: { rider_id: string; workout_id: string; class_id: string; ridden_at: number; ftp: number; step: number;
+    watts: string; heartrate: string; cadence: string; saved_on: string };
   strava_links: { rider_id: string; athlete_id: number | null; name: string; ftp: number; access: string; refresh: string; expires_at: number; connected_on?: string };
 }
 
