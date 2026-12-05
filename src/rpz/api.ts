@@ -32,7 +32,7 @@ export type Verify = (token: unknown, clientId: string) => Promise<GoogleUser>;
 const ACTIONS = new Set(['signin', 'link', 'unlink', 'boot', 'me', 'progress', 'buddies', 'sync', 'join', 'settings', 'challengeView',
   'toggleManual', 'friendSearch', 'friendAdd', 'friendRemove', 'image', 'stravaConnect', 'stravaDisconnect', 'power',
   'groupRide', 'groupRsvp', 'adminList', 'recentRides', 'rideTraces', 'adminUsage', 'adminCfImport',
-  'powerSave', 'savePower', 'powerTrace']);
+  'powerSave', 'savePower', 'powerTrace', 'feedback', 'adminFeedback']);
 const CLASS_RE = /^[0-9a-f]{32}$/;
 const MAX_CSV = 8 * 1024 * 1024;
 const SYNC_TARGETED_MAX = 150;   // cycling rides in a file read with only nearby classes (an ordinary sync sends a few dozen)   // a full Peloton history is about 1 MB

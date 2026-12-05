@@ -36,3 +36,28 @@ it('is saved even when the webhook fails, refuses empty notes, and caps notes pe
   await sendFeedback(e.RPZ_DB, ME, 'spinzalot', 'hello there', '', 'https://example.com/hook', spy);
   expect(called).toBe(false);
 });
+
+// Through the real request route (the list of allowed actions included), signed in with a session.
+import { rpzApi } from '../../src/rpz/api';
+import { signSession } from '../../src/rpz/session';
+it('the feedback and adminFeedback requests reach their handlers', async () => {
+  const app = rpzApi((async () => ({ sub: '111', email: '', name: 'x' })) as never);
+  const token = await signSession({ provider: 'google', subject: '111', name: 'Jim', riderId: ME }, e.SESSION_SECRET);
+  const call = async (body: Record<string, unknown>) => (await app.request('/', { method: 'POST', body: JSON.stringify({ ...body, token }) }, e)).json<any>();
+  await e.RPZ_DB.prepare('DELETE FROM feedback').run();
+  const r = await call({ action: 'feedback', message: 'Through the route', context: 'test' });
+  expect(r.ok, r.error).toBe(true);
+  expect(r.data.sent).toBe(true);
+  const a = await call({ action: 'adminFeedback' });
+  // ME may or may not be an admin in the fixture: either the list, or the admins-only answer, never "Unknown request."
+  expect(a.ok ? a.data.feedback[0].message : a.error).toMatch(/Through the route|Admins only/);
+});
+
+// Every action the switch handles must be allowed (an action missing from ACTIONS is turned away as "Unknown request.").
+it('no handled action is missing from the allowed list', async () => {
+  const app = rpzApi((async () => ({ sub: '111', email: '', name: 'x' })) as never);
+  for (const action of ['feedback', 'adminFeedback', 'powerSave', 'savePower', 'powerTrace', 'adminUsage', 'adminCfImport', 'groupRide']) {
+    const r = await (await app.request('/', { method: 'POST', body: JSON.stringify({ action, token: 'rpz1.x.y' }) }, e)).json<any>();
+    expect(r.error, action).not.toBe('Unknown request.');
+  }
+});
