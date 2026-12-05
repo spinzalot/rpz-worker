@@ -22,6 +22,7 @@ export interface RpzEnv extends StravaEnv, UsageEnv {
   SESSION_SECRET?: string;
   DISCORD_CLIENT_ID?: string;
   DISCORD_CLIENT_SECRET?: string;
+  FEEDBACK_WEBHOOK?: string;   // secret: a Discord channel webhook URL that beta feedback is posted to (optional)
   DISCORD_REDIRECT_URI?: string;
 }
 /** Who is asking, as the calls need it: display name, and the sign-in used (for joining). */
@@ -39,6 +40,7 @@ const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 const USERNAME_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 import { UserError } from './errors';
+import { sendFeedback, listFeedback } from './feedback';
 import { setPowerSave, savePower, powerTraceJson, savedList, powerOnFor, KEEP as POWER_KEEP } from './power';
 export { UserError };
 
@@ -1159,6 +1161,15 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
           data = await apiMe(db, riderId, user);
           break;
         }
+        case 'feedback': {
+          const rider = await requireRiderById(db, riderId);
+          data = await sendFeedback(db, riderId, rider.peloton_username, req.message, req.context, c.env.FEEDBACK_WEBHOOK, fetcher);
+          break;
+        }
+        case 'adminFeedback':
+          await requireAdmin(db, riderId);
+          data = await listFeedback(db);
+          break;
         case 'adminUsage':
           await requireAdmin(db, riderId);
           data = await usageReport(c.env.RPZ_DB);
