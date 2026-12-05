@@ -22,6 +22,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - 💬 Beta feedback (Settings), pinged to Jim's private Discord server (`FEEDBACK_WEBHOOK`, set Dec 5)
 - Help (topics, search keywords, What's new), Privacy (no passwords, saved power, max HR, feedback)
 - Programs and Challenges split; class additions via migrations (CW-PZ, PZ60Plus)
+- Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all five (Dec 5)
 
 ## In progress / waiting on someone
 
@@ -36,7 +37,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 
 | # | Feature | Goal | Depends on | Size |
 |---|---|---|---|---|
-| 1 | Browser tests: keep them current | Scripts are in `redditpz/tests/` (Dec 5); add a section per rider-facing change, make them share one setup helper | — | S |
+| 1 | Browser tests: keep them current | Add a section or script per rider-facing change (start from `harness.py`, list it in `run_all.py`) | — | S |
 | 2 | Hand marks for library Challenges | Mark a challenge class done without syncing, same celebrations | — | S |
 | 3 | Program 30 setup | Load the 9-week Program 30 (starts Mon Jan 4, 2027): classes, weeks, Saturday rides | Program 30 class list from Blake/Clarisa | S |
 | 4 | Merge phase 1: schema | Rider tables in Sean's `migrations-rpz/` | MERGE.md questions answered | M |
