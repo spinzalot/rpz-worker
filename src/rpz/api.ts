@@ -32,7 +32,7 @@ export type Verify = (token: unknown, clientId: string) => Promise<GoogleUser>;
 const ACTIONS = new Set(['signin', 'link', 'unlink', 'boot', 'me', 'progress', 'buddies', 'sync', 'join', 'settings', 'challengeView',
   'toggleManual', 'friendSearch', 'friendAdd', 'friendRemove', 'image', 'stravaConnect', 'stravaDisconnect', 'power',
   'groupRide', 'groupRsvp', 'adminList', 'recentRides', 'rideTraces', 'adminUsage', 'adminCfImport',
-  'powerSave', 'savePower', 'powerTrace', 'feedback', 'adminFeedback']);
+  'powerSave', 'savePower', 'powerTrace', 'feedback', 'adminFeedback', 'adminFeedbackDelete']);
 const CLASS_RE = /^[0-9a-f]{32}$/;
 const MAX_CSV = 8 * 1024 * 1024;
 const SYNC_TARGETED_MAX = 150;   // cycling rides in a file read with only nearby classes (an ordinary sync sends a few dozen)   // a full Peloton history is about 1 MB
@@ -40,7 +40,7 @@ const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 const USERNAME_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
 import { UserError } from './errors';
-import { sendFeedback, listFeedback } from './feedback';
+import { sendFeedback, listFeedback, deleteFeedback } from './feedback';
 import { setPowerSave, savePower, powerTraceJson, savedList, powerOnFor, KEEP as POWER_KEEP } from './power';
 export { UserError };
 
@@ -1169,6 +1169,10 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
         case 'adminFeedback':
           await requireAdmin(db, riderId);
           data = await listFeedback(db);
+          break;
+        case 'adminFeedbackDelete':
+          await requireAdmin(db, riderId);
+          data = await deleteFeedback(db, req.id);
           break;
         case 'adminUsage':
           await requireAdmin(db, riderId);

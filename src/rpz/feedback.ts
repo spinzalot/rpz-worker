@@ -33,6 +33,14 @@ export async function sendFeedback(db: D1Database, riderId: string, username: st
   return { sent: true, posted };
 }
 
+/** An admin deletes one note (a rider asked, or it's spam); returns the list. */
+export async function deleteFeedback(db: D1Database, id: unknown) {
+  const n = Number(id);
+  if (!Number.isInteger(n) || n <= 0) throw new UserError('Which note?');
+  await db.prepare('DELETE FROM feedback WHERE id = ?').bind(n).run();
+  return listFeedback(db);
+}
+
 export async function listFeedback(db: D1Database) {
   const r = await db.prepare('SELECT id, username, message, context, created_at FROM feedback ORDER BY id DESC LIMIT 50').all();
   return { feedback: r.results };

@@ -1,6 +1,6 @@
 import { it, expect, beforeAll } from 'vitest';
 import { env } from 'cloudflare:workers';
-import { sendFeedback, listFeedback, FEEDBACK_PER_DAY } from '../../src/rpz/feedback';
+import { sendFeedback, listFeedback, deleteFeedback, FEEDBACK_PER_DAY } from '../../src/rpz/feedback';
 import type { RpzEnv } from '../../src/rpz/api';
 import { seed, ME } from './fixture';
 const e = env as unknown as RpzEnv;
@@ -56,8 +56,18 @@ it('the feedback and adminFeedback requests reach their handlers', async () => {
 // Every action the switch handles must be allowed (an action missing from ACTIONS is turned away as "Unknown request.").
 it('no handled action is missing from the allowed list', async () => {
   const app = rpzApi((async () => ({ sub: '111', email: '', name: 'x' })) as never);
-  for (const action of ['feedback', 'adminFeedback', 'powerSave', 'savePower', 'powerTrace', 'adminUsage', 'adminCfImport', 'groupRide']) {
+  for (const action of ['feedback', 'adminFeedback', 'adminFeedbackDelete', 'powerSave', 'savePower', 'powerTrace', 'adminUsage', 'adminCfImport', 'groupRide']) {
     const r = await (await app.request('/', { method: 'POST', body: JSON.stringify({ action, token: 'rpz1.x.y' }) }, e)).json<any>();
     expect(r.error, action).not.toBe('Unknown request.');
   }
+});
+
+it('an admin deletes one note; others stay; a bad id is refused', async () => {
+  await e.RPZ_DB.prepare('DELETE FROM feedback').run();
+  await sendFeedback(e.RPZ_DB, ME, 'spinzalot', 'keep me', '', undefined);
+  await sendFeedback(e.RPZ_DB, ME, 'spinzalot', 'delete me', '', undefined);
+  const list = (await listFeedback(e.RPZ_DB)).feedback as { id: number; message: string }[];
+  const after = (await deleteFeedback(e.RPZ_DB, list.find((x) => x.message === 'delete me')!.id)).feedback as { message: string }[];
+  expect(after.map((x) => x.message)).toEqual(['keep me']);
+  await expect(deleteFeedback(e.RPZ_DB, 'x')).rejects.toThrow('Which note');
 });
