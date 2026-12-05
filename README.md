@@ -35,12 +35,19 @@ Strava's replacement.
 ## Cost notes (miss path; everything here is per-rider and never cached)
 
 - **boot / me / progress / buddies:** one round trip each (boot: two only when the remembered
-  challenge is gone). Progress reads one challenge's classes plus my rides of them; buddies also
-  reads everyone's rides of that challenge's keys (the one read that grows with riders x classes).
-- **sync:** two round trips (read, then one transaction that writes and reads back the profile).
-  The phone trims the CSV to recent rides, so a normal sync parses a few dozen rows. A full-history
-  sync (about 7,900 workouts, 1 MB) took about 240 ms locally: rare, but well over the 3 ms
-  average, so it should stay the exception (it happens when a challenge's library is reloaded).
+  challenge is gone). Progress reads one challenge's classes plus my rides of them, one
+  `(class_key, rider_id)` index seek per class, so it grows with the challenge, not with my history
+  (no `ORDER BY` on that read: sorting in SQL made it walk all my rides). Program weeks are one seek
+  per program (`classes_by_week`). Buddies also reads everyone's rides of that challenge's keys
+  (the one read that grows with riders x classes).
+- **sync:** two round trips (read, then one transaction that writes, reads back the profile, and
+  counts only the challenges the new rides touched). An ordinary sync (up to 150 cycling rides; the
+  bookmark sends a week before the newest stored ride) reads only classes that aired within 2.5 days
+  of the file's classes (`classes_by_air`) and my stored rides from the file's first ride on.
+  Measured at scale (12 challenges x 300 classes, 300 riders x 2,000 rides, one rider with 7,900):
+  5 rides read 108 rows in about 4 ms locally (was 17,600 rows, 58 ms); 40 rides, 353 rows. A full
+  sync (7,900 rides) still reads every active class and my whole history, about 15,000 rows and
+  100 ms locally: rare, and asked for only when an added class aired before the rider's recent rides.
 - **join, challengeView, toggleManual:** two round trips (check, then write). **settings, friendAdd,
   friendRemove, friendSearch:** one. Friend search scans the short riders table with `LIKE`
   (hundreds of rows, bounded by `LIMIT 20`).

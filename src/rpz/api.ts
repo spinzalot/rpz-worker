@@ -10,7 +10,7 @@ import { qb, type RpzDatabase, type RiderRow, type ChallengeRow, type ClassRow }
 import { verifyGoogleIdToken, type GoogleUser } from './auth';
 import { signSession, verifySession, discordIdentity, PROVIDERS, type Provider, type Who } from './session';
 import { countWindow, inWindow, programWeek1, dayStart, addDays, tzOffset, RPZ_TZ } from './dates';
-import { matchRides, typeClassifier, type MatchedRide } from './match';
+import { readCsvRides, matchParsed, classSpans, typeClassifier, type MatchedRide } from './match';
 import { recordUsage, usageReport, importCloudflare, type UsageEnv, type Tally } from './usage';
 import { stravaLinkQuery, stravaStatus, stravaConnect, stravaDisconnect, stravaPower, stravaRecent, stravaActivity, type StravaEnv, type StravaLink } from './strava';
 
@@ -33,7 +33,8 @@ const ACTIONS = new Set(['signin', 'link', 'unlink', 'boot', 'me', 'progress', '
   'groupRide', 'groupRsvp', 'adminList', 'recentRides', 'rideTraces', 'adminUsage', 'adminCfImport',
   'powerSave', 'savePower', 'powerTrace']);
 const CLASS_RE = /^[0-9a-f]{32}$/;
-const MAX_CSV = 8 * 1024 * 1024;   // a full Peloton history is about 1 MB
+const MAX_CSV = 8 * 1024 * 1024;
+const SYNC_TARGETED_MAX = 150;   // cycling rides in a file read with only nearby classes (an ordinary sync sends a few dozen)   // a full Peloton history is about 1 MB
 const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 const USERNAME_RE = /^[A-Za-z0-9_.-]{1,40}$/;
 
@@ -138,11 +139,12 @@ export function meQuery(riderId: string, user: User): Part<ReturnType<typeof bui
       qb.selectFrom('completions').select(sql<number>`max(ridden_at)`.as('last')).where('rider_id', '=', riderId),
       friendsQuery(riderId),
       qb.selectFrom('challenges').selectAll().where('status', '=', 'Active').limit(100),
-      // Weeks per active program (display only). CROSS JOIN keeps challenges as the outer loop, so classes are read
-      // by primary-key range per program (an inner join let SQLite scan every class instead).
-      qb.selectFrom('challenges as ch').crossJoin('classes as c').whereRef('c.challenge_id', '=', 'ch.id')
-        .select(['c.challenge_id', sql<number>`max(c.week)`.as('weeks')])
-        .where('ch.kind', '=', 'Program').where('ch.status', '=', 'Active').groupBy('c.challenge_id'),
+      // Weeks per active program (display only): one seek per program to the end of index classes_by_week
+      // (challenge_id, week), instead of reading every class of every program.
+      qb.selectFrom('challenges as ch')
+        .select(['ch.id as challenge_id',
+          sql<number>`(select max(c.week) from classes c where c.challenge_id = ch.id)`.as('weeks')])
+        .where('ch.kind', '=', 'Program').where('ch.status', '=', 'Active').limit(100),
       qb.selectFrom('type_rules').select(['type', 'grid_order']).where('grid_order', 'is not', null).orderBy('grid_order').limit(50),
       stravaLinkQuery(riderId),
       qb.selectFrom('identities').select(['provider', 'name']).where('rider_id', '=', riderId).limit(10),
@@ -292,10 +294,11 @@ export function progressQuery(riderId: string, challengeId: string, includeRetir
       // Primary-key range on challenge_id: reads only this challenge's classes (a few hundred rows).
       qb.selectFrom('classes').selectAll().where('challenge_id', '=', challengeId).where('type', '!=', 'Other')
         .orderBy('seq').limit(5000),
-      // My rides of this challenge's keys: primary-key range on my rides.
+      // My rides of this challenge's keys: one (class_key, rider_id) index seek per class, so the read grows with the
+      // challenge, not with my history. No ORDER BY: sorting here would make SQLite walk all my rides instead.
       qb.selectFrom('completions').select(['class_key', 'ridden_at']).where('rider_id', '=', riderId)
         .where('class_key', 'in', qb.selectFrom('classes').select('class_key').where('challenge_id', '=', challengeId))
-        .orderBy('ridden_at').limit(20000),
+        .limit(20000),
       qb.selectFrom('manual').select('peloton_class_id').where('rider_id', '=', riderId).where('challenge_id', '=', challengeId).limit(5000),
     ],
     build: (rows: unknown[][]) => buildProgress(rows, includeRetired, includePrograms),
@@ -306,6 +309,7 @@ function buildProgress(rows: unknown[][], includeRetired: boolean, includeProgra
   const [riders, chs, classes, rides, manual] = rows as [
     RiderRow[], ChallengeRow[], ClassRow[], { class_key: string; ridden_at: number }[], { peloton_class_id: string }[]];
   requireRider(riders[0]);
+  rides.sort((a, b) => a.ridden_at - b.ridden_at);   // oldest first (the query reads them in class order)
   const ch = chs[0];
   if (!ch) throw new UserError('Unknown challenge.');
   const typeOrder = ch.types.split(',').map((s) => s.trim()).filter(Boolean);
@@ -525,32 +529,50 @@ function buildBuddies(rows: unknown[][], riderId: string, selected: string[], in
  */
 export async function apiSync(db: D1Database, riderId: string, user: User, csvText: string) {
   if (!csvText || csvText.length < 50) throw new UserError('That file looks empty. Pick your Peloton workouts CSV.');
+  let parsed;
+  try { parsed = readCsvRides(csvText, 'Your file'); } catch (e) { throw new UserError(e instanceof Error ? e.message : String(e)); }
   const active = qb.selectFrom('challenges').select('id').where('status', '=', 'Active');
-  const [riders, challenges, classes, rules, before] = (await run(db, [{
+  // An ordinary sync (the bookmark sends rides from a week before my newest) reads only the classes that aired
+  // near the file's classes (index classes_by_air; two days either side, so a near miss is still reported) and my
+  // stored rides from the file's first ride on. A big file (a full sync) reads every active class instead.
+  const spans = classSpans(parsed.rides, 2 * 86400);
+  const targeted = parsed.rides.length <= SYNC_TARGETED_MAX && spans.length <= 40;
+  const classQueries = targeted
+    // (Active challenges are picked out below: filtering them here let SQLite walk each challenge's classes instead.)
+    ? spans.map(([lo, hi]) => qb.selectFrom('classes').selectAll().where('air_epoch', '>=', lo).where('air_epoch', '<=', hi).limit(5000))
+    : [qb.selectFrom('classes').selectAll().where('challenge_id', 'in', active).orderBy('seq').limit(20000)];
+  const times = parsed.rides.map((r) => r.riddenAt).filter((t): t is number => t !== null);
+  const fromAt = times.length ? Math.min(...times) : Number.MAX_SAFE_INTEGER;
+  const rows = (await run(db, [{
     queries: [
       riderQuery(riderId),
       qb.selectFrom('challenges').selectAll().where('status', '=', 'Active').limit(100),
-      // Classes of active challenges: primary-key ranges, a few hundred rows each.
-      qb.selectFrom('classes').selectAll().where('challenge_id', 'in', active).orderBy('seq').limit(20000),
       qb.selectFrom('type_rules').selectAll().limit(50),
-      qb.selectFrom('completions').select(['class_key', 'ridden_at']).where('rider_id', '=', riderId).limit(50000),
+      // My stored rides from the file's first ride on (primary-key range): enough to skip ones already stored.
+      qb.selectFrom('completions').select(['class_key', 'ridden_at']).where('rider_id', '=', riderId)
+        .where('ridden_at', '>=', fromAt).limit(50000),
+      ...classQueries,
     ],
-    build: (rows) => rows,
-  }] as const))[0] as [RiderRow[], ChallengeRow[], ClassRow[], { ord: number; title_contains: string; type: string }[],
+    build: (r) => r,
+  }] as const))[0];
+  const [riders, challenges, rules, before] = rows as [RiderRow[], ChallengeRow[], { ord: number; title_contains: string; type: string }[],
     { class_key: string; ridden_at: number }[]];
   const rider = requireRider(riders[0]);
+  const seen = new Set<string>(), activeIds = new Set(challenges.map((c) => c.id));
+  const classes = (rows.slice(4) as ClassRow[][]).flat()
+    .filter((c) => { if (!activeIds.has(c.challenge_id)) return false; const k = c.challenge_id + '|' + c.peloton_class_id; if (seen.has(k)) return false; seen.add(k); return true; });
 
-  let m;
-  try {
-    m = matchRides(csvText, classes.filter((c) => !c.retired), typeClassifier(rules), rider.peloton_username);
-  } catch (e) { throw new UserError(e instanceof Error ? e.message : String(e)); }
-
+  const m = matchParsed(parsed, classes.filter((c) => !c.retired), typeClassifier(rules));
   const stored = new Set(before.map((b) => b.ridden_at));
   const added: MatchedRide[] = [];
   for (const r of m.rides) if (!stored.has(r.riddenAt)) { stored.add(r.riddenAt); added.push(r); }
 
-  // Writes and the fresh profile in one transaction. D1 allows 100 bound values per statement,
-  // so new rides go in 25 at a time (4 values each).
+  // Challenges with a class the new rides match: only these can change, so only these are counted for the report.
+  const addedKeys = new Set(added.map((r) => r.key));
+  const touched = challenges.filter((ch) => classes.some((c) => c.challenge_id === ch.id && addedKeys.has(c.class_key)));
+
+  // Writes, the fresh profile, and (after the writes, in the same transaction) each touched challenge's classes
+  // and my rides of them. D1 allows 100 bound values per statement, so new rides go in 25 at a time (4 values each).
   const writes: Compilable<unknown>[] = [];
   for (let i = 0; i < added.length; i += 25) {
     writes.push(qb.insertInto('completions')
@@ -558,12 +580,20 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
       .onConflict((oc) => oc.doNothing()));
   }
   writes.push(qb.updateTable('riders').set({ last_sync_on: new Date().toISOString() }).where('rider_id', '=', riderId));
-  const [, me] = await run(db, [{ queries: writes, build: () => null }, meQuery(riderId, user)] as const);
+  const counts = touched.flatMap((ch) => [
+    qb.selectFrom('classes').selectAll().where('challenge_id', '=', ch.id).where('type', '!=', 'Other').limit(5000),
+    // Index (class_key, rider_id): one seek per class. No ORDER BY (see progressQuery).
+    qb.selectFrom('completions').select(['class_key', 'ridden_at']).where('rider_id', '=', riderId)
+      .where('class_key', 'in', qb.selectFrom('classes').select('class_key').where('challenge_id', '=', ch.id)).limit(20000),
+  ]);
+  const [, me, tallies] = await run(db, [
+    { queries: writes, build: () => null },
+    meQuery(riderId, user),
+    { queries: counts, build: (r) => r },
+  ] as const);
 
-  // What changed, per active challenge, within each count window (retired and program classes included).
-  const beforeRides = before.map((b) => ({ key: b.class_key, riddenAt: b.ridden_at }));
-  const afterRides = beforeRides.concat(added);
-  const tally = (rides: MatchedRide[], win: ReturnType<typeof countWindow>) => {
+  // What changed, per touched challenge, within each count window (retired and program classes included).
+  const tally = (rides: { key: string; riddenAt: number }[], win: ReturnType<typeof countWindow>) => {
     const t = new Map<string, number>();
     for (const r of rides) if (inWindow(win, r.riddenAt)) t.set(r.key, (t.get(r.key) || 0) + 1);
     return t;
@@ -572,20 +602,23 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
   const lines = [`${rider.peloton_username}: ${m.cycling} cycling rides in file, ${m.matched} matched` +
     (m.viaUtc ? ` (${m.viaUtc} with an export time off by 30+ min` + (m.guessed ? `, ${m.guessed} of them to classes with no known instructor` : '') + ')' : '') +
     `, ${added.length} new.`];
-  for (const ch of challenges) {
+  const addedAt = new Set(added.map((r) => r.riddenAt));
+  touched.forEach((ch, i) => {
+    const chClasses = tallies[2 * i] as ClassRow[];
+    const mine = (tallies[2 * i + 1] as { class_key: string; ridden_at: number }[]).map((r) => ({ key: r.class_key, riddenAt: r.ridden_at }));
     const win = countWindow(ch.count_from, ch.count_to);
-    const was = tally(beforeRides, win), now = tally(afterRides, win);
-    const groups = groupByKey(classes.filter((c) => c.challenge_id === ch.id && c.type !== 'Other'));
+    const was = tally(mine.filter((r) => !addedAt.has(r.riddenAt)), win), now = tally(mine, win);
     const titles: string[] = [];
     let done = 0, total = 0;
-    groups.forEach((members, k) => {
-      const a = Math.min(members.length, was.get(k) || 0), b = Math.min(members.length, now.get(k) || 0);
-      members.slice(a, b).forEach((x) => titles.push(x.title));
-      done += b; total += members.length;
+    groupByKey(chClasses).forEach((members, k) => {
+      const x = Math.min(members.length, was.get(k) || 0), y = Math.min(members.length, now.get(k) || 0);
+      members.slice(x, y).forEach((c) => titles.push(c.title));
+      done += y; total += members.length;
     });
     if (titles.length) newly.push({ id: ch.id, challenge: ch.name, titles });
     lines.push(`  ${ch.id}: ${done} / ${total} done`);
-  }
+  });
+  if (challenges.length > touched.length) lines.push(`  ${touched.length ? 'Other challenges' : 'Challenges'}: no new rides.`);
   if (m.misses.length) {
     lines.push('  Possible misses (a challenge has a class with this title and length, but none close enough in time): ' + m.misses.length);
     m.misses.slice(0, 8).forEach((x) => lines.push('    ' + x));

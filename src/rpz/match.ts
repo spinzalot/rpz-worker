@@ -90,7 +90,16 @@ const MATCH_WINDOW = 12 * 3600;
  * it's the sole candidate.
  */
 export function matchRides(csvText: string, classes: MatchClass[], classify: (t: string) => string, username = 'rider'): MatchResult {
-  const rows = parseCsv(csvText.replace(/^﻿/, ''));
+  return matchParsed(readCsvRides(csvText, username), classes, classify);
+}
+
+/** One cycling row of a workouts CSV, read once (the sync uses the class times to fetch only nearby classes). */
+export interface CsvRide { title: string; len: number; classEpoch: number; riddenAt: number | null; instructor: string; classTs: string }
+export interface CsvRides { cycling: number; rides: CsvRide[] }
+
+/** Parses a Peloton workouts CSV: the cycling rows with a title and a readable class time. */
+export function readCsvRides(csvText: string, username = 'rider'): CsvRides {
+  const rows = parseCsv(csvText.replace(/^\uFEFF/, ''));
   const header = (rows.shift() || []).map((s) => s.trim().toLowerCase());
   const col = (name: string) => {
     const i = header.indexOf(name);
@@ -99,7 +108,32 @@ export function matchRides(csvText: string, classes: MatchClass[], classify: (t:
   };
   const cW = col('workout timestamp'), cI = col('instructor name'), cL = col('length (minutes)'),
         cD = col('fitness discipline'), cT = col('title'), cC = col('class timestamp');
+  const out: CsvRides = { cycling: 0, rides: [] };
+  for (const r of rows) {
+    if ((r[cD] || '').trim().toLowerCase() !== 'cycling') continue;
+    out.cycling++;
+    const title = (r[cT] || '').trim();
+    const classEpoch = tsToEpoch(r[cC]);
+    if (classEpoch === null || !title) continue;
+    out.rides.push({ title, len: Number(r[cL]), classEpoch, riddenAt: tsToEpoch(r[cW]), instructor: r[cI] || '', classTs: r[cC] || '' });
+  }
+  return out;
+}
 
+/** Air-time ranges (epoch s) that hold every class these rides could match, nearby ones merged. `pad` widens
+ *  each side beyond the 12-hour match window (so a near miss can still be reported). */
+export function classSpans(rides: CsvRide[], pad = 0): [number, number][] {
+  const w = MATCH_WINDOW + pad;
+  const spans = rides.map((r) => [r.classEpoch - w, r.classEpoch + w] as [number, number]).sort((a, b) => a[0] - b[0]);
+  const out: [number, number][] = [];
+  for (const sp of spans) {
+    const last = out[out.length - 1];
+    if (last && sp[0] <= last[1]) last[1] = Math.max(last[1], sp[1]); else out.push([sp[0], sp[1]]);
+  }
+  return out;
+}
+
+export function matchParsed(parsed: CsvRides, classes: MatchClass[], classify: (t: string) => string): MatchResult {
   const keySet = new Set(classes.map((c) => c.class_key));
   const byLenTitle = new Map<string, { epoch: number; key: string; instructor: string }[]>();
   for (const c of classes) {
@@ -108,20 +142,14 @@ export function matchRides(csvText: string, classes: MatchClass[], classify: (t:
     byLenTitle.get(k)!.push({ epoch: c.air_epoch, key: c.class_key, instructor: looseTitle(c.instructor) });
   }
 
-  const out: MatchResult = { cycling: 0, matched: 0, viaUtc: 0, guessed: 0, rides: [], misses: [] };
-  for (const r of rows) {
-    if ((r[cD] || '').trim().toLowerCase() !== 'cycling') continue;
-    out.cycling++;
-    const title = (r[cT] || '').trim();
-    const len = Number(r[cL]);
-    const classEpoch = tsToEpoch(r[cC]);
-    if (classEpoch === null || !title) continue;
-
+  const out: MatchResult = { cycling: parsed.cycling, matched: 0, viaUtc: 0, guessed: 0, rides: [], misses: [] };
+  for (const r of parsed.rides) {
+    const { title, len, classEpoch } = r;
     let best: { d: number; key: string; unknown?: boolean } | null = null;
     const exact = makeClassKey(classEpoch, len, title);
     if (keySet.has(exact)) best = { d: 0, key: exact };
     else {
-      const rideInstructor = looseTitle(r[cI]);
+      const rideInstructor = looseTitle(r.instructor);
       const unknown = (c: { instructor: string }) => !c.instructor || c.instructor === 'multiple';
       const inWindow = (byLenTitle.get(len + '|' + looseTitle(title)) || [])
         .filter((c) => Math.abs(c.epoch - classEpoch) <= MATCH_WINDOW)
@@ -137,14 +165,13 @@ export function matchRides(csvText: string, classes: MatchClass[], classify: (t:
       const same = byLenTitle.get(len + '|' + looseTitle(title)) || [];
       if (same.length && classify(title) !== 'Other') {
         const near = Math.min(...same.map((c) => Math.abs(c.epoch - classEpoch)));
-        out.misses.push(`${r[cC]}  ${title}  (${r[cI]}; nearest same-title class ${(near / 3600).toFixed(1)} h away)`);
+        out.misses.push(`${r.classTs}  ${title}  (${r.instructor}; nearest same-title class ${(near / 3600).toFixed(1)} h away)`);
       }
       continue;
     }
     if (best.d >= 1800) out.viaUtc++;
     out.matched++;
-    const riddenAt = tsToEpoch(r[cW]);
-    if (riddenAt !== null) out.rides.push({ key: best.key, riddenAt });
+    if (r.riddenAt !== null) out.rides.push({ key: best.key, riddenAt: r.riddenAt });
   }
   return out;
 }
