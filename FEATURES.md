@@ -19,7 +19,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Recent rides (saved Peloton rides + Strava)
 - Sign-in with Discord or Google, link/unlink methods
 - Admin: lists (Strava/Discord/Google/joined), Usage + Cloudflare import, Feedback list with delete
-- 💬 Beta feedback (Settings), optional Discord webhook
+- 💬 Beta feedback (Settings), pinged to Jim's private Discord server (`FEEDBACK_WEBHOOK`, set Dec 5)
 - Help (topics, search keywords, What's new), Privacy (no passwords, saved power, max HR, feedback)
 - Programs and Challenges split; class additions via migrations (CW-PZ, PZ60Plus)
 
@@ -31,7 +31,6 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Program progress UI with Sean | Agree the merged Programs/class-detail UI (mockup artifact) | Sean's review | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
-| Feedback Discord ping | Each note posted to a private channel | Jim adds `FEEDBACK_WEBHOOK` | S |
 
 ## To build (suggested order)
 
