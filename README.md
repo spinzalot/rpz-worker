@@ -41,7 +41,9 @@ Strava's replacement.
   per program (`classes_by_week`). Buddies also reads everyone's rides of that challenge's keys
   (the one read that grows with riders x classes).
 - **sync:** two round trips (read, then one transaction that writes, reads back the profile, and
-  counts only the challenges the new rides touched). An ordinary sync (up to 150 cycling rides; the
+  counts only the challenges the new rides touched). It also keeps `riders.full_owed`: challenges whose
+  added classes aired before what an ordinary sync covered (the app sends `full` and `from`); a full sync
+  clears it, and the app asks only when the rider shows one of them. An ordinary sync (up to 150 cycling rides; the
   bookmark sends a week before the newest stored ride) reads only classes that aired within 2.5 days
   of the file's classes (`classes_by_air`) and my stored rides from the file's first ride on.
   Measured at scale (12 challenges x 300 classes, 300 riders x 2,000 rides, one rider with 7,900):

@@ -131,6 +131,17 @@ const buildFriends = (rows: FriendListRow[]) => rows.map((f) => ({
 
 // ---------- me ----------
 
+/** Per active challenge, the oldest air time among classes added on or after my last sync's day: when they all
+ *  aired recently, an ordinary sync (which reads back a week from my newest ride) finds them, no full sync.
+ *  Index classes_by_added (challenge_id, added_on): reads only the newly added classes. */
+const addedSinceSyncQuery = (riderId: string) =>
+  qb.selectFrom('challenges as ch').crossJoin('classes as c').whereRef('c.challenge_id', '=', 'ch.id')
+    .select(['c.challenge_id', sql<number>`min(c.air_epoch)`.as('air_from')])
+    .where('ch.status', '=', 'Active')
+    .where(sql<boolean>`c.added_on >= (select substr(last_sync_on, 1, 10) from riders where rider_id = ${riderId})`)
+    .groupBy('c.challenge_id');
+const owedList = (s: string | null | undefined) => String(s || '').split(',').filter(Boolean);
+
 export function meQuery(riderId: string, user: User): Part<ReturnType<typeof buildMe>> {
   return {
     queries: [
@@ -152,14 +163,7 @@ export function meQuery(riderId: string, user: User): Part<ReturnType<typeof bui
       // Saved Peloton power: which rides (no traces), newest first. Primary key prefix: a few index entries.
       qb.selectFrom('power_traces').select(['workout_id', 'class_id', 'ridden_at', 'title', 'length_min']).where('rider_id', '=', riderId)
         .orderBy('ridden_at', 'desc').limit(POWER_KEEP),
-      // Per active challenge, the oldest air time among classes added on or after my last sync's day: when they all
-      // aired recently, an ordinary sync (which reads back a week from my newest ride) finds them, no full sync.
-      // Index classes_by_added (challenge_id, added_on): reads only the newly added classes.
-      qb.selectFrom('challenges as ch').crossJoin('classes as c').whereRef('c.challenge_id', '=', 'ch.id')
-        .select(['c.challenge_id', sql<number>`min(c.air_epoch)`.as('air_from')])
-        .where('ch.status', '=', 'Active')
-        .where(sql<boolean>`c.added_on >= (select substr(last_sync_on, 1, 10) from riders where rider_id = ${riderId})`)
-        .groupBy('c.challenge_id'),
+      addedSinceSyncQuery(riderId),
     ],
     build: (rows) => buildMe(rows, user),
   };
@@ -188,6 +192,9 @@ function buildMe(rows: unknown[][], user: User) {
       strava: stravaStatus(strava[0]),
       // Saved Peloton power (Settings, off by default) and which rides are saved.
       powerSave: !!Number(r.power_save), powerRides: savedList(power || []),
+      // Challenges with classes my syncs haven't covered (added after older rides I'd already synced): showing one
+      // asks for a full sync. Only active challenges.
+      fullOwed: owedList(r.full_owed).filter((id) => challenges.some((c) => c.id === id)),
     } : null,
     friends: r ? buildFriends(friends) : [],
     challenges: challenges.map((c) => {
@@ -527,7 +534,8 @@ function buildBuddies(rows: unknown[][], riderId: string, selected: string[], in
  * reads back the profile. A ride (rider + start time) is stored once: the primary key enforces it,
  * so two syncs at the same moment can't double-count and no lock is needed.
  */
-export async function apiSync(db: D1Database, riderId: string, user: User, csvText: string) {
+export async function apiSync(db: D1Database, riderId: string, user: User, csvText: string,
+                              opts: { full?: boolean; from?: number } = {}) {
   if (!csvText || csvText.length < 50) throw new UserError('That file looks empty. Pick your Peloton workouts CSV.');
   let parsed;
   try { parsed = readCsvRides(csvText, 'Your file'); } catch (e) { throw new UserError(e instanceof Error ? e.message : String(e)); }
@@ -551,15 +559,16 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
       // My stored rides from the file's first ride on (primary-key range): enough to skip ones already stored.
       qb.selectFrom('completions').select(['class_key', 'ridden_at']).where('rider_id', '=', riderId)
         .where('ridden_at', '>=', fromAt).limit(50000),
+      addedSinceSyncQuery(riderId),
       ...classQueries,
     ],
     build: (r) => r,
   }] as const))[0];
-  const [riders, challenges, rules, before] = rows as [RiderRow[], ChallengeRow[], { ord: number; title_contains: string; type: string }[],
-    { class_key: string; ridden_at: number }[]];
+  const [riders, challenges, rules, before, addedSince] = rows as [RiderRow[], ChallengeRow[], { ord: number; title_contains: string; type: string }[],
+    { class_key: string; ridden_at: number }[], { challenge_id: string; air_from: number }[]];
   const rider = requireRider(riders[0]);
   const seen = new Set<string>(), activeIds = new Set(challenges.map((c) => c.id));
-  const classes = (rows.slice(4) as ClassRow[][]).flat()
+  const classes = (rows.slice(5) as ClassRow[][]).flat()
     .filter((c) => { if (!activeIds.has(c.challenge_id)) return false; const k = c.challenge_id + '|' + c.peloton_class_id; if (seen.has(k)) return false; seen.add(k); return true; });
 
   const m = matchParsed(parsed, classes.filter((c) => !c.retired), typeClassifier(rules));
@@ -579,7 +588,18 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
       .values(added.slice(i, i + 25).map((r) => ({ rider_id: riderId, ridden_at: r.riddenAt, class_key: r.key, source: 'sync' })))
       .onConflict((oc) => oc.doNothing()));
   }
-  writes.push(qb.updateTable('riders').set({ last_sync_on: new Date().toISOString() }).where('rider_id', '=', riderId));
+  // Which challenges this sync leaves owing a full sync. A full sync covers everything. An ordinary one covers rides
+  // from `from` on (the app's cutoff; else the file's first ride), so a challenge whose classes added since my last
+  // sync include one that aired earlier keeps (or starts) owing; the app asks only when I show that challenge.
+  const activeIds2 = new Set(challenges.map((c) => c.id));
+  let owed = '';
+  if (!(opts.full ?? !targeted)) {   // older pages don't say: a big file is a full sync
+    const from = Number.isFinite(opts.from) && Number(opts.from) > 0 ? Number(opts.from) : fromAt;
+    const ids = new Set(owedList(rider.full_owed).filter((id) => activeIds2.has(id)));
+    for (const a of addedSince) if (Number(a.air_from) < from) ids.add(a.challenge_id);
+    owed = [...ids].sort().join(',');
+  }
+  writes.push(qb.updateTable('riders').set({ last_sync_on: new Date().toISOString(), full_owed: owed }).where('rider_id', '=', riderId));
   const counts = touched.flatMap((ch) => [
     qb.selectFrom('classes').selectAll().where('challenge_id', '=', ch.id).where('type', '!=', 'Other').limit(5000),
     // Index (class_key, rider_id): one seek per class. No ORDER BY (see progressQuery).
@@ -1111,7 +1131,8 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
         case 'me': data = await apiMe(db, riderId, user); break;
         case 'progress': data = await apiProgress(db, riderId, challengeId, !!req.includeRetired, programs); break;
         case 'buddies': data = await apiBuddies(db, riderId, challengeId, selected, programs); break;
-        case 'sync': data = await apiSync(db, riderId, user, req.csvText as string); break;
+        case 'sync': data = await apiSync(db, riderId, user, req.csvText as string,
+          { full: req.full === undefined ? undefined : req.full === true, from: Number(req.from) || 0 }); break;
         case 'join': data = await apiJoin(db, riderId, user, req.pelotonUsername, req.discordName); break;
         case 'settings': data = await apiSettings(db, riderId, user, req.discordName,
           req.visibility || (req.buddyOptIn ? 'Everyone' : 'Nobody')); break;

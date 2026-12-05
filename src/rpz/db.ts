@@ -18,6 +18,7 @@ export interface RiderRow {
   rider_id: string; email: string; peloton_username: string; discord_name: string; buddy_opt_in: number;
   joined_on: string | null; last_sync_on: string | null; status: string; visibility: string; challenge_view: string;
   power_save?: number;
+  full_owed?: string;
 }
 export interface CompletionRow { rider_id: string; ridden_at: number; class_key: string; source: string }
 export interface FriendRow { rider_id: string; friend_id: string; added_on: string | null }
