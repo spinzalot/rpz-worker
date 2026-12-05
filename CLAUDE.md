@@ -110,8 +110,12 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 - Worker: `npm test` (all), `npx vitest run test/rpz/x.test.ts`, `npx tsc --noEmit -p .`,
   `npm run dev` (local), `npm run db:migrate:local`. Deploy = push to `main`.
 - Front end: `sh tools/build-bookmarklet.sh` after editing `tools/peloton-sync.js`; syntax check:
-  `node -e "…new Function(script)…"`; browser tests: `python3 tests/<name>.py` in redditpz (Playwright,
-  real index.html on 127.0.0.1:8123, fake back end from `tests/dump.json`; see tests/README.md).
+  `node -e "…new Function(script)…"`; browser tests in redditpz: `python3 tests/run_all.py` (all, with a
+  summary) or `python3 tests/<name>.py` (Playwright, real index.html on 127.0.0.1:8123, fake back end from
+  `tests/dump.json`). Shared set-up is `tests/harness.py` (`FakeApi().on(action, fn)`, `serve()`,
+  `app_page()`); a new script starts from the example in tests/README.md and is added to `run_all.py`.
+  Cloud sessions: `pip install playwright==<node playwright version> --break-system-packages`, then run
+  with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers` (no browser download).
 - Usage: Settings › Admin › Usage (rows read per rider per day; free plan 5M rows read/day).
 
 ## Gotchas and decisions
