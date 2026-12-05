@@ -1,0 +1,140 @@
+# RPZ Challenges: project guide
+
+Read this file first in every session. It is the single source of facts for the project; MERGE.md
+plans the move into sourdoughrides.com, FEATURES.md lists what's done and what's next, PROMPTS.md
+holds ready-to-paste session starters.
+
+## What the app does
+
+RPZ Challenges ("RPZ" = the r/redditPZ Peloton Power Zone community) tracks each rider's progress
+through the current 6/9-week **Program** and through library **Challenges** (e.g. Charlotte's PZ
+Cleaners, PZ 60Plus), filled in automatically from their Peloton ride history. It finds ride buddies
+who still need the same class, runs the Saturday group ride (countdown, RSVPs, Discord links), and
+draws a rider's own power, cadence and heart rate over a class's target-zone graph. It is free, a
+beta, and is being merged into Sean's sourdoughrides.com for Program 30 (Mon Jan 4, 2027).
+
+## Stack and deploys
+
+- **Front end:** one static page, `spinzalot/redditpz` on GitHub Pages
+  (https://spinzalot.github.io/redditpz/). Push to `main` → Pages deploys in ~1 min.
+- **Back end:** Cloudflare Worker `rpz-worker` (Hono + Kysely) with D1 database `rpz`, repo
+  `spinzalot/rpz-worker`. Push to `main` → Workers Builds runs `npm test`, applies D1 migrations,
+  deploys (~2-3 min). URL: https://rpz-worker.spinzalot88.workers.dev/rpz/api
+- **Account:** Jim's Cloudflare account `c8caf6165980bd3f85421db160cf5739` (Workers Free plan).
+- **Secrets** (Cloudflare dashboard › rpz-worker › Settings › Variables and Secrets, never in files or
+  chat): `SESSION_SECRET`, `STRAVA_CLIENT_SECRET`, `DISCORD_CLIENT_SECRET`, `CF_ANALYTICS_TOKEN`
+  (Account Analytics: Read), `FEEDBACK_WEBHOOK` (optional Discord webhook). Public ids are `[vars]`
+  in wrangler.toml.
+- **Check a deploy:** `gh api repos/spinzalot/<repo>/commits/<sha>/check-runs --jq '.check_runs[]|[.name,.conclusion]|@tsv'`
+
+## Repo layout
+
+rpz-worker (this repo):
+| Path | What |
+|---|---|
+| `src/index.ts` | Mounts the API at `/rpz/api`; `/healthz` |
+| `src/rpz/api.ts` | All actions: `ACTIONS` allow-list, the `switch`, queries (`meQuery`, `progressQuery`, sync) |
+| `src/rpz/db.ts` | Table types (`RpzDatabase`), `qb` (Kysely compiler only), `batch()` = one D1 round trip |
+| `src/rpz/match.ts` | CSV parse (`readCsvRides`), class keys, matching (`matchParsed`), `classSpans` |
+| `src/rpz/session.ts` / `auth.ts` | `rpz1.` session tokens; Google token check; Discord OAuth |
+| `src/rpz/strava.ts` | Strava OAuth, tokens, activity streams |
+| `src/rpz/power.ts` | Saved power (last 5 Peloton traces), `/power-on` |
+| `src/rpz/usage.ts` | Per-action usage meter, Cloudflare analytics import |
+| `src/rpz/feedback.ts` | Beta feedback store/list/delete + Discord webhook |
+| `src/rpz/dates.ts` | Count windows, program weeks, America/Chicago |
+| `migrations/` | D1 schema and data changes, numbered `NNNN_name.sql` |
+| `test/rpz/*.test.ts` | vitest in the Workers runtime; `fixture.ts` seeds a small DB |
+
+redditpz (front end): `index.html` (whole app: HTML, CSS, JS in one file, ~3,600 lines),
+`help.html` (Help topics + What's new), `privacy.html`, `tools/peloton-sync.js` (Rides Sync
+bookmarklet source → `tools/build-bookmarklet.sh` writes it into `index.html`), `tools/timer-sync.js`
+(timer `#at=` bookmarklet, staging), `strava/` (brand assets), `zones.json`, `notes.json`.
+Its own CLAUDE.md holds the Help/Privacy/What's new rules.
+
+## D1 schema (database `rpz`)
+
+| Table | Key | Holds |
+|---|---|---|
+| `challenges` | `id` (`P29`, `CW-PZ`, `PZ60Plus`) | name, kind (`Program`/`Library`), count window, status, `library_refreshed_on`, `hidden_by_default` |
+| `classes` | (`challenge_id`, `peloton_class_id`) | `class_key`, title, instructor, length, type, `air_epoch`, week/slot (programs), retired, `added_on`, seq |
+| `type_rules` | `ord` | title-substring → type (PZ, PZE, PZMax…) |
+| `riders` | `rider_id` (`google:<sub>` / `discord:<id>`) | Peloton username, visibility, challenge view, `last_sync_on`, `power_save`, `full_owed` |
+| `identities` | (`provider`, `subject`) | sign-in methods → `rider_id` |
+| `completions` | (`rider_id`, `ridden_at`) | matched rides only: `class_key`, source |
+| `manual` | (`rider_id`, `challenge_id`, `peloton_class_id`) | hand marks (programs) |
+| `friends` | (`rider_id`, `friend_id`) | one-way friend lists |
+| `group_rsvps` | (`event_id`, `rider_id`) | Saturday ride In/Maybe/Out |
+| `strava_links` | `rider_id` | Strava tokens (10-athlete limit) |
+| `power_traces` | (`rider_id`, `workout_id`) | last 5 rides' watts/HR/cadence, FTP, title |
+| `feedback` | `id` | rider notes |
+| `admins`, `admin_riders` | email / rider_id | who is admin |
+| `usage_daily`, `usage_riders`, `usage_cf` | day | usage meter + imported Cloudflare totals |
+
+Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `classes_by_week`,
+`completions_by_key (class_key, rider_id)`, `riders_by_username`. **class_key** =
+`snap30min(air_epoch)|length|lowercased title` (see match.ts).
+
+**Migrations:** add `migrations/NNNN_name.sql`; Workers Builds applies on deploy. Data changes
+(adding classes) are migrations too: `INSERT OR IGNORE … WHERE EXISTS (challenge)`, set
+`added_on`, bump `library_refreshed_on` (see 0015, 0019). Test SQL on a local sqlite copy first.
+
+## API (`/rpz/api`)
+
+- `GET /power-on?u=<peloton user>` → `{on}`: Rides Sync asks whether to read power (CORS: Peloton).
+- `POST /` with `{action, token, …}` → `{ok, data | error, ms}`. Actions must be in `ACTIONS`:
+  - Session: `signin`, `link`, `unlink`, `boot` (profile + challenge + progress in one), `me`
+  - Progress: `progress`, `buddies`, `sync`, `toggleManual`, `challengeView`, `join`, `settings`
+  - Friends: `friendSearch`, `friendAdd`, `friendRemove`
+  - Group ride: `groupRide`, `groupRsvp`
+  - Graphs: `image` (proxies Sean's PNG), `power`, `recentRides`, `rideTraces`, `stravaConnect`,
+    `stravaDisconnect`, `powerSave`, `savePower`, `powerTrace`
+  - Feedback: `feedback`; admin: `adminList`, `adminUsage`, `adminCfImport`, `adminFeedback`,
+    `adminFeedbackDelete`
+
+## Conventions
+
+- One D1 round trip per request (`batch()`/`run()`); no queries in loops; every list has `LIMIT`.
+- Validate input before any DB work; user-facing errors are `throw new UserError('…')`.
+- Per-rider responses `Cache-Control: no-store`; no logging on success.
+- Measure rows read/written and ms for any query change; Sean's budget is ~3 ms CPU per request.
+- Tests: every new action gets a test **through `app.request`** (the real route), not only the handler.
+- Front end: plain JS, `$()` = getElementById, `esc()` for every inserted string, `api(action, body)`,
+  `toast()`, `showError()`. Mobile first (iPhone Safari). Lavender `#c4b5fd` start button, Discord blurple.
+- Every rider-visible change updates help.html (topic + `data-k`) and What's new; data/sharing
+  changes update privacy.html (date). Admin-only/test switches don't.
+- Commits: redditpz as `spinzalot <spinzalot88@gmail.com>`; end every commit with the
+  Co-Authored-By and Claude-Session lines.
+
+## Commands
+
+- Worker: `npm test` (all), `npx vitest run test/rpz/x.test.ts`, `npx tsc --noEmit -p .`,
+  `npm run dev` (local), `npm run db:migrate:local`. Deploy = push to `main`.
+- Front end: `sh tools/build-bookmarklet.sh` after editing `tools/peloton-sync.js`; syntax check:
+  `node -e "…new Function(script)…"`; browser tests: `python3 tests/<name>.py` in redditpz (Playwright,
+  real index.html on 127.0.0.1:8123, fake back end from `tests/dump.json`; see tests/README.md).
+- Usage: Settings › Admin › Usage (rows read per rider per day; free plan 5M rows read/day).
+
+## Gotchas and decisions
+
+- **New action not in `ACTIONS` → "Unknown request."** (bit us on feedback).
+- **Never sort with SQL ORDER BY on completions by rider**: it walks the whole history; sort in JS.
+- **iPhone:** links to members.onepeloton.com open the Peloton app; full sync uses "Copy the link".
+- **Full sync only when needed:** `addedAirFrom` per challenge + `riders.full_owed`; hidden
+  challenges never ask; one full sync clears all.
+- **Ordinary sync ≤150 rides reads only nearby classes** (`classes_by_air`); bigger = full read.
+- **Peloton API is unofficial**: retries 5xx/429, rescue paging around broken workouts.
+- **Strava**: 10 athletes until Strava approves more; UI shows "pending Strava expansion".
+- **Max HR** comes from Peloton via `&mhr=` (device-only); field names `customized_max_heart_rate` /
+  `default_max_heart_rate` not yet confirmed live.
+- **Programs vs Challenges:** 6/9-week ones are "Programs", library ones "Challenges" (admins care).
+- **No passwords, ever**; Jim's email stays private; Reddit sign-in deferred (approval unlikely).
+- **Sean's code**: don't share outside his repo without asking; his AGENTS.md rules apply to MRs.
+- **Free plan limits**: 100k requests/day, 10 ms CPU/request, D1 5M reads / 100k writes per day.
+
+## Session rules
+
+1. Read this file first (and MERGE.md for merge work, FEATURES.md for what's next).
+2. One feature per session. If something else comes up, add it to FEATURES.md instead.
+3. Plan briefly before code; show only changed code, not whole files.
+4. Run the tests that cover the change; check the deploy.
+5. At the end: update this file (facts only), FEATURES.md (and MERGE.md), commit, push.

@@ -1,0 +1,58 @@
+# Features
+
+Status as of Dec 5, 2026. Sizes: S = one short session, M = one full session, L = several.
+Read CLAUDE.md first; merge work also needs MERGE.md.
+
+## Done
+
+- Progress for Programs (calendar grid, weeks, zones toggle) and library Challenges; hide/show challenges
+- Sync: Peloton CSV file, iOS Shortcut, **Rides Sync** bookmarklet (retries, rescue paging, `&v=` version check)
+- Smart full sync: only for shown challenges with older added classes (`addedAirFrom`, `full_owed`)
+- Efficient sync/progress/profile reads (indexes 0016/0017; ordinary sync ~100 rows)
+- Hand marks (long-press a program day) with the same check marks and celebrations
+- Celebrations (confetti/fireworks, 🎉 setting)
+- Ride buddies and friends (search, add, visibility)
+- Saturday group ride: countdown, In/Maybe/Out, lavender Start → class timer, confetti, #ride-chatter, `?ridedemo=N`
+- Graph ⚡: power over target zones, HR/RPM strips, FTP, copy/share; Strava (10 seats) and **Saved power** (last 5 Peloton rides)
+- Settings › Graphs (Peloton ✓ · Strava pending), one-line saved-rides summary
+- HR zones: Max HR from Peloton (`&mhr=`), red-box nudge when empty
+- Recent rides (saved Peloton rides + Strava)
+- Sign-in with Discord or Google, link/unlink methods
+- Admin: lists (Strava/Discord/Google/joined), Usage + Cloudflare import, Feedback list with delete
+- 💬 Beta feedback (Settings), optional Discord webhook
+- Help (topics, search keywords, What's new), Privacy (no passwords, saved power, max HR, feedback)
+- Programs and Challenges split; class additions via migrations (CW-PZ, PZ60Plus)
+
+## In progress / waiting on someone
+
+| Feature | Goal | Waiting on | Size |
+|---|---|---|---|
+| Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
+| Program progress UI with Sean | Agree the merged Programs/class-detail UI (mockup artifact) | Sean's review | S |
+| Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
+| Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
+| Feedback Discord ping | Each note posted to a private channel | Jim adds `FEEDBACK_WEBHOOK` | S |
+
+## To build (suggested order)
+
+| # | Feature | Goal | Depends on | Size |
+|---|---|---|---|---|
+| 1 | Browser tests: keep them current | Scripts are in `redditpz/tests/` (Dec 5); add a section per rider-facing change, make them share one setup helper | — | S |
+| 2 | Hand marks for library Challenges | Mark a challenge class done without syncing, same celebrations | — | S |
+| 3 | Program 30 setup | Load the 9-week Program 30 (starts Mon Jan 4, 2027): classes, weeks, Saturday rides | Program 30 class list from Blake/Clarisa | S |
+| 4 | Merge phase 1: schema | Rider tables in Sean's `migrations-rpz/` | MERGE.md questions answered | M |
+| 5 | Merge phase 2: Worker API | Port handlers onto Sean's accounts/session | 4 | L |
+| 6 | Merge phase 3: UI | Programs/Challenges pages, graph, group ride, settings in Sean's site | 5, UI agreed with Sean | L |
+| 7 | Merge phase 4: data move | Export/transform/import beta data; dry run on staging | 4, 5 | M |
+| 8 | Merge phase 5: cutover | Flag on, beta read-only, announce | 6, 7 | S |
+| 9 | Full sync in chunks | Keep each request under the CPU budget for 10K-ride histories | — (before or during 5) | M |
+| 10 | Timer `#at=` MR | Late joiners start the Sean timer where the group is | Sean deploys `#at=` | S |
+| 11 | Library challenges as filters | Define a challenge by instructor/type/length instead of a class list (e.g. all of Denis's PZ rides) | Sean's DB copy | M |
+| 12 | Strava capacity | Apply for more than 10 athletes | Decide whose Strava app after merge | S |
+| 13 | Program Designer | Admin tool to draft 6/9-week programs (TSS ramp, recency, instructors) | Sean's per-class data, after merge | L |
+| 14 | Early-bird Saturday ride | Second group ride slot | Demand | S |
+| — | Reddit sign-in | Deferred: Reddit approval unlikely (see CLAUDE.md) | Reddit | — |
+| — | Recommendations ("mind tricks") | Deprioritized | — | M |
+
+Suggested order: 1 → 2 → 3 (before the beta grows), then merge 4 → 5 (with 9) → 6 → 7 → 8 by
+Jan 4; 10-14 after the merge.
