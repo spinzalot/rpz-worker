@@ -150,19 +150,29 @@ export function meQuery(riderId: string, user: User): Part<ReturnType<typeof bui
       // Saved Peloton power: which rides (no traces), newest first. Primary key prefix: a few index entries.
       qb.selectFrom('power_traces').select(['workout_id', 'class_id', 'ridden_at', 'title', 'length_min']).where('rider_id', '=', riderId)
         .orderBy('ridden_at', 'desc').limit(POWER_KEEP),
+      // Per active challenge, the oldest air time among classes added on or after my last sync's day: when they all
+      // aired recently, an ordinary sync (which reads back a week from my newest ride) finds them, no full sync.
+      // Index classes_by_added (challenge_id, added_on): reads only the newly added classes.
+      qb.selectFrom('challenges as ch').crossJoin('classes as c').whereRef('c.challenge_id', '=', 'ch.id')
+        .select(['c.challenge_id', sql<number>`min(c.air_epoch)`.as('air_from')])
+        .where('ch.status', '=', 'Active')
+        .where(sql<boolean>`c.added_on >= (select substr(last_sync_on, 1, 10) from riders where rider_id = ${riderId})`)
+        .groupBy('c.challenge_id'),
     ],
     build: (rows) => buildMe(rows, user),
   };
 }
 
 function buildMe(rows: unknown[][], user: User) {
-  const [riders, last, friends, challenges, weeks, rules, strava, ids, admin, power] = rows as [
+  const [riders, last, friends, challenges, weeks, rules, strava, ids, admin, power, added] = rows as [
     RiderRow[], { last: number | null }[],
     FriendListRow[], ChallengeRow[], { challenge_id: string; weeks: number | null }[], { type: string }[], StravaLink[],
-    { provider: string; name: string }[], { admin: number }[], { workout_id: string; class_id: string; ridden_at: number; title: string; length_min: number }[]];
+    { provider: string; name: string }[], { admin: number }[], { workout_id: string; class_id: string; ridden_at: number; title: string; length_min: number }[],
+    { challenge_id: string; air_from: number }[]];
   const r = riders[0];
   checkActive(r);
   const weekOf = new Map(weeks.map((w) => [w.challenge_id, Number(w.weeks) || 0]));
+  const addedFrom = new Map((added || []).map((a) => [a.challenge_id, Number(a.air_from) || 0]));
   const view = parseView(r?.challenge_view || '');
   return {
     email: user.email || '',
@@ -182,6 +192,8 @@ function buildMe(rows: unknown[][], user: User) {
       const byDefault = !!c.hidden_by_default;
       return {
         id: c.id, name: c.name, kind: c.kind, refreshedOn: c.library_refreshed_on || '',
+        // Oldest air time (epoch s) of classes added since my last sync's day; 0 if none (the app then assumes old ones).
+        addedAirFrom: addedFrom.get(c.id) || 0,
         week1: c.kind === 'Program' ? programWeek1(c.count_to, weekOf.get(c.id) || 0) : '',
         hiddenByDefault: byDefault,
         hidden: byDefault ? !view.plus.has(c.id) : view.minus.has(c.id),
