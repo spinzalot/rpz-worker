@@ -39,7 +39,7 @@ export interface RpzDatabase {
   identities: { provider: string; subject: string; rider_id: string; name: string; added_on: string };
   group_rsvps: { event_id: string; rider_id: string; status: string; updated_on: string };
   power_traces: { rider_id: string; workout_id: string; class_id: string; ridden_at: number; ftp: number; step: number;
-    watts: string; heartrate: string; cadence: string; saved_on: string };
+    watts: string; heartrate: string; cadence: string; saved_on: string; title: string; length_min: number };
   strava_links: { rider_id: string; athlete_id: number | null; name: string; ftp: number; access: string; refresh: string; expires_at: number; connected_on?: string };
 }
 

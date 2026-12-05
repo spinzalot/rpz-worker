@@ -11,7 +11,8 @@ const user = { sub: '111', email: 'me@example.com', name: 'Jim' };
 const hex = (n: number) => n.toString(16).padStart(32, '0');
 const T0 = 1_794_000_000;
 const trace = (n: number, over: Record<string, unknown> = {}) =>
-  ({ w: hex(n), c: hex(1000 + n), at: T0 + n * 86400, ftp: 250, s: 5, p: [100, 150, 200], h: [120, 130, 140], r: [80, 85, 90], ...over });
+  ({ w: hex(n), c: hex(1000 + n), at: T0 + n * 86400, ftp: 250, s: 5, p: [100, 150, 200], h: [120, 130, 140], r: [80, 85, 90],
+     t: `Class ${n}`, m: 45, ...over });
 const count = async (rider = ME) =>
   Number((await e.RPZ_DB.prepare('select count(*) as n from power_traces where rider_id = ?').bind(rider).first<{ n: number }>())!.n);
 
@@ -36,7 +37,7 @@ describe('saved Peloton power', () => {
     expect(await count()).toBe(5);
     const me = await apiMe(e.RPZ_DB, ME, user);
     expect(me.rider!.powerSave).toBe(true);
-    expect(me.rider!.powerRides[0]).toEqual({ w: hex(6), c: hex(1006), at: T0 + 6 * 86400 });
+    expect(me.rider!.powerRides[0]).toEqual({ w: hex(6), c: hex(1006), at: T0 + 6 * 86400, t: 'Class 6', m: 45 });
   });
 
   it('saving a ride again replaces it rather than adding a copy', async () => {
@@ -76,6 +77,9 @@ describe('saved Peloton power', () => {
     expect(() => cleanTraces([trace(1, { at: 5 })], now)).toThrow(/damaged/);
     expect(() => cleanTraces([trace(1, { p: new Array(4000).fill(1) })], now)).toThrow(/damaged/);
     expect(cleanTraces([trace(1, { p: [-5, 99999, 'x'] })], now)[0].watts).toBe('[0,3000,0]');
+    const odd = cleanTraces([trace(1, { t: 'A\n' + 'x'.repeat(300), m: 999 })], now)[0];
+    expect([odd.title.length, odd.title.slice(0, 3), odd.length_min]).toEqual([200, 'A x', 240]);
+    expect(cleanTraces([trace(1, { t: undefined, m: undefined })], now)[0]).toMatchObject({ title: '', length_min: 0 });
   });
 
   it('tells Rides Sync (from Peloton\'s site) yes or no for a username, and nothing else', async () => {

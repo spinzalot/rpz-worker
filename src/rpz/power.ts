@@ -9,13 +9,15 @@ export const KEEP = 5;                    // rides kept per rider
 const HEX32 = /^[0-9a-f]{32}$/;
 const MAX_SECS = 4 * 3600;                // a trace covers at most 4 hours
 
-export interface TraceIn { w: string; c?: string; at: number; ftp?: number; s?: number; p?: number[]; h?: number[]; r?: number[] }
+export interface TraceIn { w: string; c?: string; at: number; ftp?: number; s?: number; p?: number[]; h?: number[]; r?: number[];
+  t?: string; m?: number }   // t: class title, m: class length in minutes
 export interface TraceRow { workout_id: string; class_id: string; ridden_at: number; ftp: number; step: number;
-  watts: string; heartrate: string; cadence: string }
+  watts: string; heartrate: string; cadence: string; title: string; length_min: number }
 
 /** The rider's saved rides, newest first: what `me` lists (no traces, just which rides). */
-export const savedList = (rows: { workout_id: string; class_id: string; ridden_at: number }[]) =>
-  rows.map((r) => ({ w: r.workout_id, c: r.class_id, at: Number(r.ridden_at) }));
+export type SavedRow = { workout_id: string; class_id: string; ridden_at: number; title?: string; length_min?: number };
+export const savedList = (rows: SavedRow[]) =>
+  rows.map((r) => ({ w: r.workout_id, c: r.class_id, at: Number(r.ridden_at), t: r.title || '', m: Number(r.length_min) || 0 }));
 
 function cleanSeries(v: unknown, step: number, max: number): number[] {
   if (v === undefined || v === null) return [];
@@ -39,6 +41,8 @@ export function cleanTraces(input: unknown, now: number): TraceRow[] {
       workout_id: String(t.w), class_id: HEX32.test(String(t.c || '')) ? String(t.c) : '', ridden_at: at,
       ftp: Math.max(0, Math.min(1000, Math.round(Number(t.ftp) || 0))), step,
       watts: JSON.stringify(watts), heartrate: JSON.stringify(heartrate), cadence: JSON.stringify(cadence),
+      title: String(t.t ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200),
+      length_min: Math.max(0, Math.min(240, Math.round(Number(t.m) || 0))),
     };
   });
 }
@@ -59,20 +63,20 @@ export async function savePower(db: D1Database, riderId: string, input: unknown,
   if (!Number(r.power_save)) throw new UserError('Saving your Peloton power is off. Turn it on in Settings ⚙ first.');
   const day = new Date(now * 1000).toISOString().slice(0, 10);
   const stmts = rows.filter((t) => JSON.parse(t.watts).some((w: number) => w > 0)).map((t) => db.prepare(
-    `insert into power_traces (rider_id, workout_id, class_id, ridden_at, ftp, step, watts, heartrate, cadence, saved_on)
-     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `insert into power_traces (rider_id, workout_id, class_id, ridden_at, ftp, step, watts, heartrate, cadence, saved_on, title, length_min)
+     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      on conflict (rider_id, workout_id) do update set class_id = excluded.class_id, ridden_at = excluded.ridden_at,
        ftp = excluded.ftp, step = excluded.step, watts = excluded.watts, heartrate = excluded.heartrate,
-       cadence = excluded.cadence, saved_on = excluded.saved_on`)
-    .bind(riderId, t.workout_id, t.class_id, t.ridden_at, t.ftp, t.step, t.watts, t.heartrate, t.cadence, day));
+       cadence = excluded.cadence, saved_on = excluded.saved_on, title = excluded.title, length_min = excluded.length_min`)
+    .bind(riderId, t.workout_id, t.class_id, t.ridden_at, t.ftp, t.step, t.watts, t.heartrate, t.cadence, day, t.title, t.length_min));
   // Keep the newest KEEP rides by ride time.
   stmts.push(db.prepare(
     `delete from power_traces where rider_id = ? and workout_id not in
        (select workout_id from power_traces where rider_id = ? order by ridden_at desc limit ${KEEP})`).bind(riderId, riderId));
-  const list = db.prepare('select workout_id, class_id, ridden_at from power_traces where rider_id = ? order by ridden_at desc limit ?')
+  const list = db.prepare('select workout_id, class_id, ridden_at, title, length_min from power_traces where rider_id = ? order by ridden_at desc limit ?')
     .bind(riderId, KEEP);
   const res = await db.batch([...stmts, list]);
-  return { saved: savedList((res[res.length - 1].results || []) as { workout_id: string; class_id: string; ridden_at: number }[]) };
+  return { saved: savedList((res[res.length - 1].results || []) as SavedRow[]) };
 }
 
 /**

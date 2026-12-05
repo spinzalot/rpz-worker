@@ -148,7 +148,7 @@ export function meQuery(riderId: string, user: User): Part<ReturnType<typeof bui
       qb.selectFrom('identities').select(['provider', 'name']).where('rider_id', '=', riderId).limit(10),
       adminQuery(riderId),
       // Saved Peloton power: which rides (no traces), newest first. Primary key prefix: a few index entries.
-      qb.selectFrom('power_traces').select(['workout_id', 'class_id', 'ridden_at']).where('rider_id', '=', riderId)
+      qb.selectFrom('power_traces').select(['workout_id', 'class_id', 'ridden_at', 'title', 'length_min']).where('rider_id', '=', riderId)
         .orderBy('ridden_at', 'desc').limit(POWER_KEEP),
     ],
     build: (rows) => buildMe(rows, user),
@@ -159,7 +159,7 @@ function buildMe(rows: unknown[][], user: User) {
   const [riders, last, friends, challenges, weeks, rules, strava, ids, admin, power] = rows as [
     RiderRow[], { last: number | null }[],
     FriendListRow[], ChallengeRow[], { challenge_id: string; weeks: number | null }[], { type: string }[], StravaLink[],
-    { provider: string; name: string }[], { admin: number }[], { workout_id: string; class_id: string; ridden_at: number }[]];
+    { provider: string; name: string }[], { admin: number }[], { workout_id: string; class_id: string; ridden_at: number; title: string; length_min: number }[]];
   const r = riders[0];
   checkActive(r);
   const weekOf = new Map(weeks.map((w) => [w.challenge_id, Number(w.weeks) || 0]));
