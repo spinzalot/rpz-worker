@@ -1,6 +1,6 @@
 # Features
 
-Status as of Dec 5, 2026. Sizes: S = one short session, M = one full session, L = several.
+Status as of Dec 6, 2026. Sizes: S = one short session, M = one full session, L = several.
 Read CLAUDE.md first; merge work also needs MERGE.md.
 
 ## Done
@@ -10,6 +10,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Smart full sync: only for shown challenges with older added classes (`addedAirFrom`, `full_owed`)
 - Efficient sync/progress/profile reads (indexes 0016/0017; ordinary sync ~100 rows)
 - Hand marks (long-press a program day) with the same check marks and celebrations
+- Hand marks for library Challenges (#2): tap the circle before a class in the list (or long-press its title); counts, tiles, celebrations, buddies (Dec 6)
 - Celebrations (confetti/fireworks, 🎉 setting)
 - Ride buddies and friends (search, add, visibility)
 - Saturday group ride: countdown, In/Maybe/Out, lavender Start → class timer, confetti, #ride-chatter, `?ridedemo=N`
@@ -22,7 +23,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - 💬 Beta feedback (Settings), pinged to Jim's private Discord server (`FEEDBACK_WEBHOOK`, set Dec 5)
 - Help (topics, search keywords, What's new), Privacy (no passwords, saved power, max HR, feedback)
 - Programs and Challenges split; class additions via migrations (CW-PZ, PZ60Plus)
-- Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all five (Dec 5)
+- Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all six (Dec 6: `manual_library`)
 
 ## In progress / waiting on someone
 
@@ -38,7 +39,6 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | # | Feature | Goal | Depends on | Size |
 |---|---|---|---|---|
 | 1 | Browser tests: keep them current | Add a section or script per rider-facing change (start from `harness.py`, list it in `run_all.py`) | — | S |
-| 2 | Hand marks for library Challenges | Mark a challenge class done without syncing, same celebrations | — | S |
 | 3 | Program 30 setup | Load the 9-week Program 30 (starts Mon Jan 4, 2027): classes, weeks, Saturday rides | Program 30 class list from Blake/Clarisa | S |
 | 4 | Merge phase 1: schema | Rider tables in Sean's `migrations-rpz/` | MERGE.md questions answered | M |
 | 5 | Merge phase 2: Worker API | Port handlers onto Sean's accounts/session | 4 | L |

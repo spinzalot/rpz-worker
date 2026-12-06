@@ -61,7 +61,7 @@ Its own CLAUDE.md holds the Help/Privacy/What's new rules.
 | `riders` | `rider_id` (`google:<sub>` / `discord:<id>`) | Peloton username, visibility, challenge view, `last_sync_on`, `power_save`, `full_owed` |
 | `identities` | (`provider`, `subject`) | sign-in methods → `rider_id` |
 | `completions` | (`rider_id`, `ridden_at`) | matched rides only: `class_key`, source |
-| `manual` | (`rider_id`, `challenge_id`, `peloton_class_id`) | hand marks (programs) |
+| `manual` | (`rider_id`, `challenge_id`, `peloton_class_id`) | hand marks (gray ✓): program days and library classes |
 | `friends` | (`rider_id`, `friend_id`) | one-way friend lists |
 | `group_rsvps` | (`event_id`, `rider_id`) | Saturday ride In/Maybe/Out |
 | `strava_links` | `rider_id` | Strava tokens (10-athlete limit) |
@@ -107,6 +107,8 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 
 ## Commands
 
+- Worker install: `npm ci` from Greenflagged (`.npmrc`). Cloud sessions use the **RPZ Challenges** environment,
+  which holds the greenflagged.dev token (Default has none: 403).
 - Worker: `npm test` (all), `npx vitest run test/rpz/x.test.ts`, `npx tsc --noEmit -p .`,
   `npm run dev` (local), `npm run db:migrate:local`. Deploy = push to `main`.
 - Front end: `sh tools/build-bookmarklet.sh` after editing `tools/peloton-sync.js`; syntax check:
@@ -130,6 +132,10 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 - **Strava**: 10 athletes until Strava approves more; UI shows "pending Strava expansion".
 - **Max HR** comes from Peloton via `&mhr=` (device-only); field names `customized_max_heart_rate` /
   `default_max_heart_rate` not yet confirmed live.
+- **Hand marks (gray ✓):** one `toggleManual` for both kinds. Programs: long-press a grid day (`toggleManual(week, slot)`).
+  Library: the circle before each class in a list, or long-press its title (`toggleManualClass(id)`); both go through
+  `setManual()` (optimistic, celebrates, rolls back). Ride-matched (green) classes can't be marked. Other riders'
+  marks reach buddies through the 5-minute shared cache, like their rides.
 - **Programs vs Challenges:** 6/9-week ones are "Programs", library ones "Challenges" (admins care).
 - **No passwords, ever**; Jim's email stays private; Reddit sign-in deferred (approval unlikely).
 - **Sean's code**: don't share outside his repo without asking; his AGENTS.md rules apply to MRs.
