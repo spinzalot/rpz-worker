@@ -20,41 +20,54 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 
 | Ours | Theirs | Plan | Open questions |
 |---|---|---|---|
-| `riders` | `accounts` (account_id, name, created_at) | **map**: rider_id ↔ account_id (both `<provider>:<subject>`); rider columns move to a new `riders`/profile table keyed by account_id | Same id format? Add columns to `accounts` or a separate table? |
-| `identities` | `identities` (provider, subject, account_id, name, added_at) | **map**: rider_id→account_id, added_on→added_at | Conflicts if one Google/Discord id already has a Sean account with a different id |
-| `challenges`, `classes`, `type_rules` | — (Sean's `custom_program`, `custom_program_rides`, `peloton_rides` in `DB`) | **new** in RPZ_DB first; later derive programs from Sean's tables | Where should class lists live long term? Library challenges as filter definitions? |
+| `riders` | `accounts` (account_id, name, created_at) | **map**: Sean's account_id is `crypto.randomUUID()` (made on first sign-in), not `<provider>:<subject>`; find each rider's account through `identities`. Rider columns go in a **separate profile table keyed by account_id, `ON DELETE CASCADE`** (keeps `accounts` small; every sign-in reads it) | — (Dec 6) |
+| `identities` | `identities` (PK provider, subject → account_id, name, added_at) | **map**: look up (provider, subject); found → use that account_id; not found → insert `accounts` (new UUID) + identity rows. added_on→added_at. CHECK limits provider to `google`/`discord` (widen if Reddit sign-in lands) | — (Dec 6) |
+| `challenges`, `classes`, `type_rules` | — (Sean's `custom_program`, `custom_program_rides`, `peloton_rides` in `DB`) | **new** in RPZ_DB first; later derive programs from Sean's tables (Sean OK, Dec 6). Filter definitions: allow-listed fields, query plan and rows read in the MR | — |
 | `completions` | — | **new** | Row count for carry-over (~?k rows) |
 | `manual`, `friends`, `group_rsvps` | — | **new** | — |
-| `power_traces` | — | **new** | Sean OK storing HR (health data)? |
-| `strava_links` | — | **new** | Whose Strava app (Jim's, client 298650)? |
-| `feedback` | `contact_message` (DB, Sean's contact form) | **route to one shared place** both Jim and Sean can read | Which: Sean's contact form + admin view, or a shared Discord channel? |
-| `admins`, `admin_riders` | Cloudflare Access on `/admin` | **replace with Sean's roles**; Jim keeps visibility of sign-ups by method, sign-up dates, Strava counts | When will Sean's roles exist? Jim's role? |
-| `usage_*` | Sean's own usage tracking | **offer, Sean decides**: he owns and maintains usage on his site | Does he want the per-action meter or the Cloudflare import? |
+| (cache) | — | **new `buddies_snapshot`**: one row per challenge, JSON "who still needs which class" + `built_at`; replaces the 5-min cache (see Buddies below) | Row size at hundreds of riders (D1 row ≤ 2 MB) |
+| `power_traces` | — | **new**, in D1 as-is (5 s readings, ≤5 rows per rider; Sean OK Dec 6). /privacy must cover it | — |
+| `strava_links` | — | **new**; Strava app stays Jim's (client 298650), pointed at sourdoughrides.com after approval + merge | — |
+| `feedback` | `contact_message` (DB, Sean's contact form) | **drop the table**: feedback goes to a Discord channel (webhook); Sean pipes his contact form there too | — |
+| `admins`, `admin_riders` | Sean's roles | **drop**: Sean is adding roles; Jim gets admin (near-full access) | — |
+| `usage_*` | Sean's own usage tracking | **drop**: Sean wants neither; his tooling infers cost from each MR | — |
 
 ## Route mapping
 
 | Ours (`POST /rpz/api` `{action}`) | Theirs | Conflict? |
 |---|---|---|
-| `signin`, `link`, `unlink`, `me` | `POST /rpz/api/signin/google`, `/link/google`, `GET /discord/start`, `/discord/callback`, `POST /unlink`, `/signout`, `/delete`, `GET /me` (REST, session cookie?) | **Yes**: use Sean's auth; drop ours. Our token-in-body sessions vs his sessions: question |
-| `boot`, `progress`, `buddies`, `sync`, `toggleManual`, `challengeView`, `join`, `settings`, friends, group ride, graphs, power, feedback | none | Add as REST routes under `/rpz/api/…` (e.g. `GET /rpz/api/progress/:id`, `POST /rpz/api/sync`)? Or keep one action endpoint? Question for Sean |
-| `GET /power-on` | none | Keep; CORS to members.onepeloton.com needs Sean's OK |
+| `signin`, `link`, `unlink`, `me` | `POST /rpz/api/signin/google`, `/link/google`, `GET /discord/start`, `/discord/callback`, `POST /unlink`, `/signout`, `/delete`, `GET /me` | **Yes**: use Sean's auth and **cookie session** for all rider routes; drop our body token (Dec 6) |
+| `boot`, `progress`, `buddies`, `sync`, `toggleManual`, `challengeView`, `join`, `settings`, friends, group ride, graphs, power | none | **One route per action** under `/rpz/api/…` (e.g. `GET /rpz/api/progress/:id`, `POST /rpz/api/sync`); `/rpz/api` stays the base (Dec 6) |
+| `GET /power-on` | none | Keep, CORS to members.onepeloton.com (Sean OK, Dec 6) |
 | `image` (PNG proxy) | Sean's CDN | **Drop**: same origin after merge |
-| admin actions | `/admin/*` (Cloudflare Access) | Move to `/admin` pages |
+| admin actions, usage, feedback list | `/admin/*`, Sean's roles | **Drop**: Sean's roles/admin cover them; feedback goes to Discord |
 
 ## Auth and identity
 
 - Both sides: Google + Discord, one account with several identities, no email kept (ours has email
   for pre-Nov-2026 accounts: drop on migration).
 - Shared sign-in apps (Discord team, Google project with Sean as co-owner) → subjects match.
-- Rule: carry an account over when its (provider, subject) has no Sean account yet; if it has one,
-  attach our rider data to Sean's account_id. Question: how many already signed up on staging?
+- Rule: carry an account over when its (provider, subject) has no Sean account yet (new UUID + identity
+  rows); if it has one, attach our rider data to Sean's account_id. All of one rider's identities must
+  land on the same account_id. Staging has only Jim's and Sean's test accounts: Sean deletes his before
+  launch; the import skips accounts/identities that already exist.
+
+## Buddies snapshot (Sean, Dec 6)
+
+- `buddies_snapshot` row per challenge holds the shared "who still needs which class" result as JSON
+  with `built_at`. A buddies view reads that row + the viewer's own rows in one batch. No Cache API.
+- **Rebuild on write, not on read**: sync, manual mark on/off, join/leave, account delete, buddy
+  opt-out (opted-out riders are left out of the snapshot), once at the end of a chunked full sync, and
+  for each challenge a sync touches.
+- MR shows rows read per rebuild and snapshot size (D1 row ≤ 2 MB).
 
 ## Data migration
 
 1. Export from `rpz` (`wrangler d1 export rpz --remote`) on cutover day, after freezing writes
    (feature flag / read-only banner on the beta).
-2. Transform (script, in this repo `scripts/merge-export.*`): rider_id→account_id, drop email,
-   drop usage/admin tables.
+2. Transform (script, in this repo `scripts/merge-export.*`): build rider_id→account_id (UUID) via
+   Sean's `identities`, rewrite it in every rider table (both columns of `friends`), drop email, drop
+   usage/admin/feedback tables.
 3. Import into Sean's `RPZ_DB` staging, verify counts and spot-check 3 riders' progress, then prod.
 - **Rollback:** keep the beta running read-only for 2 weeks; if the merged site fails, switch the
   beta back to read-write and point riders back (no data written on Sean's side is lost: re-export).
@@ -62,11 +75,12 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 ## Phases
 
 ### 1. Schema/migrations (Sean's `migrations-rpz/`)
-- [ ] Agree table names/keys with Sean (table mapping above)
-- [ ] Write migrations for rider tables + indexes (copy ours, renamed)
+- [x] Agree table names/keys with Sean (table mapping above; Dec 6)
+- [ ] Write migrations for rider tables + indexes (copy ours, renamed, keyed by account_id), incl.
+      profile table (ON DELETE CASCADE), `power_traces`, `buddies_snapshot`
 - [ ] Cost arithmetic for the MR (rows per request, per rider per day)
 ### 2. Worker API
-- [ ] Decide route style (REST vs action endpoint)
+- [x] Decide route style: one route per action, cookie session (Dec 6)
 - [ ] Port api.ts handlers onto Sean's session/accounts; tests in his runner
 - [ ] Port match.ts, dates.ts, power.ts, strava.ts, feedback (or drop)
 - [ ] CPU check: sync ≤ budget; full sync chunked if needed
@@ -74,7 +88,7 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [x] Mockup agreed with Sean (Dec 5; answers in the Decisions log): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
 - [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right
 - [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections
-- [ ] Help/Privacy merged into Sean's /help and /privacy
+- [ ] Help/Privacy merged into Sean's /help and /privacy (privacy covers everything stored)
 - [ ] Rides Sync bookmarklet pointing at sourdoughrides.com
 ### 4. Data move
 - [ ] Export/transform script + dry run on staging
@@ -104,14 +118,15 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   7. Zone strips on by default, with the Zones button to turn them off.
   8. Page stays cached for everyone; signed-in progress loads from /rpz/api in the browser, space held: yes.
 - Dec 5: Usage tracking is Sean's to own; we offer ours. Feedback must land where both Jim and Sean see it. Jim needs admin visibility (sign-ups, methods, Strava) via Sean's planned roles.
+- Dec 6: Sean's answers to the open questions:
+  1. One route per action; base stays `/rpz/api`. Use his cookie session; drop the body token. `/power-on` CORS OK.
+  2. `account_id` is `crypto.randomUUID()`; (provider, subject) lives in `identities` (PK), CHECK google/discord. Migration looks riders up there, else inserts account + identity.
+  3. Rider profile in a separate table keyed by account_id, ON DELETE CASCADE; /privacy updated for whatever is stored.
+  4. Challenge/class lists start as RPZ_DB tables, derived from his tables later; filter definitions need allow-listed fields, plan and rows read.
+  5. Saved power (HR/cadence included) fine in D1 as-is.
+  6. Buddies: snapshot row per challenge, rebuilt on sync (not on read), replaces the cache.
+  7. Feedback to a Discord channel (his contact form too). Usage: neither (his Claude infers cost from the MR). Jim gets the admin role (roles being built). Strava app stays Jim's.
 
 ## Open questions
-- Route style: REST per resource or one action endpoint? Sean mentioned moving `/rpz/api` (and admin endpoints to `/admin/api`): where?
-- Session: Sean's cookie session for all rider routes? (ours: token in body)
-- Where do challenge/class lists live: RPZ_DB tables, or derived from Sean's DB?
-- Feedback: one shared place (Sean's contact form with an admin view both can read, or a Discord channel)?
-- Strava app ownership and the 10-athlete limit after the merge.
-- `/power-on` CORS endpoint and storing heart rate: OK with Sean?
-- Buddies cache: in-memory only (Sean rejected the Cache API)?
-- Usage: does Sean want our per-action meter or Cloudflare import code?
-- Roles on Sean's side: when, and what Jim's admin role can see/do (sign-ups, Strava counts, adding classes, feedback)?
+- Buddies snapshot size for big library challenges (estimate in Phase 1 MR).
+- Reddit sign-in (deferred): would need Sean's provider CHECK widened.

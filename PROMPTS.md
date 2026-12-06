@@ -47,10 +47,15 @@ Update CLAUDE.md/FEATURES.md and commit when done.
 ## Merge phase 1: Schema
 ```
 Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo is attached; follow its worker/AGENTS.md.
-Goal: rider tables in Sean's RPZ_DB (worker/migrations-rpz/), keyed by his accounts.account_id.
-In scope: migrations for the tables MERGE.md marks new/map, indexes, cost arithmetic for the MR,
-answers to MERGE.md's schema questions (ask me, don't guess).
-Out of scope: API handlers, UI, data move.
+Goal: rider tables in Sean's RPZ_DB (worker/migrations-rpz/), keyed by his accounts.account_id (a UUID;
+riders are found through his identities table). Follow MERGE.md's table mapping and Dec 6 decisions.
+In scope: migrations for the tables MERGE.md marks new/map: a rider profile table keyed by account_id
+with ON DELETE CASCADE (not columns on accounts), challenges/classes/type_rules, completions, manual,
+friends, group_rsvps, strava_links, power_traces, and buddies_snapshot (one row per challenge, JSON +
+built_at); indexes; cost arithmetic for the MR (rows read/written per request and per rider per day,
+snapshot rebuild rows read and estimated row size). No feedback, admin or usage tables.
+Ask me anything MERGE.md doesn't settle; don't guess.
+Out of scope: API handlers (incl. snapshot rebuild code), UI, data move.
 Files: Sean's worker/migrations-rpz/, worker/src/rpz/ types; rpz-worker/migrations (reference).
 Start with a short plan before any code.
 Update MERGE.md/FEATURES.md and commit when done.
