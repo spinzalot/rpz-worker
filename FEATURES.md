@@ -22,6 +22,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Admin: lists (Strava/Discord/Google/joined), Usage + Cloudflare import, Feedback list with delete
 - 💬 Beta feedback (Settings), pinged to Jim's private Discord server (`FEEDBACK_WEBHOOK`, set Dec 5)
 - Help (topics, search keywords, What's new), Privacy (no passwords, saved power, max HR, feedback)
+- Program page UI agreed with Sean (Dec 5): Option B, split view, top bar on program pages; answers in MERGE.md
 - Programs and Challenges split; class additions via migrations (CW-PZ, PZ60Plus)
 - Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all six (Dec 6: `manual_library`)
 
@@ -30,7 +31,6 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Feature | Goal | Waiting on | Size |
 |---|---|---|---|
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
-| Program progress UI with Sean | Agree the merged Programs/class-detail UI (mockup artifact) | Sean's review | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
 
@@ -42,7 +42,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | 3 | Program 30 setup | Load the 9-week Program 30 (starts Mon Jan 4, 2027): classes, weeks, Saturday rides | Program 30 class list from Blake/Clarisa | S |
 | 4 | Merge phase 1: schema | Rider tables in Sean's `migrations-rpz/` | MERGE.md questions answered | M |
 | 5 | Merge phase 2: Worker API | Port handlers onto Sean's accounts/session | 4 | L |
-| 6 | Merge phase 3: UI | Programs/Challenges pages, graph, group ride, settings in Sean's site | 5, UI agreed with Sean | L |
+| 6 | Merge phase 3: UI | Programs/Challenges pages, graph, group ride, settings in Sean's site (agreed mockup, Option B) | 5 | L |
 | 7 | Merge phase 4: data move | Export/transform/import beta data; dry run on staging | 4, 5 | M |
 | 8 | Merge phase 5: cutover | Flag on, beta read-only, announce | 6, 7 | S |
 | 9 | Full sync in chunks | Keep each request under the CPU budget for 10K-ride histories | — (before or during 5) | M |

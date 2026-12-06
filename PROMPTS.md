@@ -72,7 +72,8 @@ Update MERGE.md/FEATURES.md and commit when done.
 ## Merge phase 3: UI
 ```
 Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo is attached; follow its worker/AGENTS.md.
-Goal: Programs and Challenges pages on sourdoughrides.com matching the mockup Sean approved: progress
+Goal: Programs and Challenges pages on sourdoughrides.com matching the mockup Sean approved
+(https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM; his answers are in MERGE.md's Decisions log, Dec 5: Option B, top bar on program pages): progress
 grid, class details with graph, buddies, group ride card, settings (Graphs, feedback), Help/Privacy merged.
 In scope: Sean's page templates/styles, Rides Sync bookmarklet pointed at sourdoughrides.com.
 Out of scope: API changes (phase 2), data move.

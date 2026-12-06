@@ -71,7 +71,8 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [ ] Port match.ts, dates.ts, power.ts, strava.ts, feedback (or drop)
 - [ ] CPU check: sync ≤ budget; full sync chunked if needed
 ### 3. UI
-- [ ] Program/Challenge pages in Sean's menu (mockup review with Sean pending)
+- [x] Mockup agreed with Sean (Dec 5; answers in the Decisions log): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
+- [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right
 - [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections
 - [ ] Help/Privacy merged into Sean's /help and /privacy
 - [ ] Rides Sync bookmarklet pointing at sourdoughrides.com
@@ -92,6 +93,16 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - Dec 3: "Programs" and "Challenges" are separate pages/menu items.
 - Dec 5: Jan 4 target is realistic; beta data carries over (Sean).
 - Dec 5: Program 30 is a 9-week program starting Mon Jan 4, 2027.
+- Dec 5: Program page mockup (https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM), Sean's answers to its 8 questions:
+  1. Styling: keep RPZ Challenges' look (green done tiles, zone strips) inside a sourdoughrides card.
+  2. Split view (calendar left, classes right) for signed-in riders on computers and sideways phones: yes.
+  3. **Option B**: the RPZ class pane and lists on the right (Next ride first; Ridden/Aired, Show done; Sean's
+     zone-labeled graph; Graph, Peloton, Timer buttons), not his Next Ride card + schedule (A).
+  4. Calendar narrows the right side (day, week, weekday, everything): yes.
+  5. Compact full-width teal program header on phones (nothing hidden): yes.
+  6. Menu: **add the top bar (☰) to program pages**, scrolling with the page like the rest of the site.
+  7. Zone strips on by default, with the Zones button to turn them off.
+  8. Page stays cached for everyone; signed-in progress loads from /rpz/api in the browser, space held: yes.
 - Dec 5: Usage tracking is Sean's to own; we offer ours. Feedback must land where both Jim and Sean see it. Jim needs admin visibility (sign-ups, methods, Strava) via Sean's planned roles.
 
 ## Open questions
