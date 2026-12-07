@@ -23,9 +23,9 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 | `riders` | `accounts` (account_id, name, created_at) | **map**: Sean's account_id is `crypto.randomUUID()` (made on first sign-in), not `<provider>:<subject>`; find each rider's account through `identities`. Rider columns go in a **separate profile table keyed by account_id, `ON DELETE CASCADE`** (keeps `accounts` small; every sign-in reads it) | — (Dec 6) |
 | `identities` | `identities` (PK provider, subject → account_id, name, added_at) | **map**: look up (provider, subject); found → use that account_id; not found → insert `accounts` (new UUID) + identity rows. added_on→added_at. CHECK limits provider to `google`/`discord` (widen if Reddit sign-in lands) | — (Dec 6) |
 | `challenges`, `classes`, `type_rules` | — (Sean's `custom_program`, `custom_program_rides`, `peloton_rides` in `DB`) | **new** in RPZ_DB first; later derive programs from Sean's tables (Sean OK, Dec 6). Filter definitions: allow-listed fields, query plan and rows read in the MR | — |
-| `completions` | — | **new** | Row count for carry-over (~?k rows) |
+| `completions` | — | **new** | Row count for carry-over (beta: 17 riders; check at export) |
 | `manual`, `friends`, `group_rsvps` | — | **new** | — |
-| (cache) | — | **new `buddies_snapshot`**: one row per challenge, JSON "who still needs which class" + `built_at`; replaces the 5-min cache (see Buddies below) | Row size at hundreds of riders (D1 row ≤ 2 MB) |
+| (cache) | — | **new `buddies_snapshot`**: one row per challenge, JSON "who still needs which class" + `built_at`; replaces the 5-min cache (see Buddies below) | Size measured Dec 6: 250-class challenge 122 KB at 300 riders, 386 KB at 1,000 (≤ 2 MB). Full rebuild vs patch: open (below) |
 | `power_traces` | — | **new**, in D1 as-is (5 s readings, ≤5 rows per rider; Sean OK Dec 6). /privacy must cover it | — |
 | `strava_links` | — | **new**; Strava app stays Jim's (client 298650), pointed at sourdoughrides.com after approval + merge | — |
 | `feedback` | `contact_message` (DB, Sean's contact form) | **drop the table**: feedback goes to a Discord channel (webhook); Sean pipes his contact form there too | — |
@@ -60,6 +60,29 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   opt-out (opted-out riders are left out of the snapshot), once at the end of a chunked full sync, and
   for each challenge a sync touches.
 - MR shows rows read per rebuild and snapshot size (D1 row ≤ 2 MB).
+- **Measured (Dec 6, phase 1 MR):** a full rebuild of a 250-class challenge reads 4.2k rows at 17 riders,
+  54k at 300, 177k at 1,000 (every sharing rider's rides of its classes); the row is 16 KB, 122 KB, 386 KB.
+  At today's 2.6 snapshot writes per active rider-day (sync + hand marks), D1 reads per month:
+
+  | Riders (active/day) | Full rebuild per write | Update only the writer's entry (≈ 800 rows) |
+  |---|---|---|
+  | 17 (10) | 8M, 0.03% of 25B | 5M, 0.02% |
+  | 300 (176) | 878M, 3.5% | 101M, 0.4% |
+  | 1,000 (588) | **9.0B, 36%** | 413M, 1.7% |
+
+  The phase 1 MR states the 36% vs 1.7% in one line; the choice is the buddies MR's.
+- **Ideas for the buddies MR** (not decided):
+  - Update one entry in one statement (`json_set` on an object keyed by account): no read-modify-write race.
+    Full rebuild only when classes or a rider's visibility change.
+  - Make updates nearly free on the server: sync already reads the rider's progress for each challenge it
+    touches, so it can refresh their entry from those rows; a hand mark on removes one class from their
+    "still needs" with no reads, a mark off needs one index check (~3 rows) for a covering ride.
+  - Never let the browser write the shared row (a rider could fake their entry).
+  - The browser can save reads on the buddies view: it already has the viewer's own progress, so it can send
+    its done list or intersect "we both still need" itself; that skips ~800 of the view's 818 rows. It can't
+    help the rebuild (D1 reads happen on the server, and the browser holds no one else's rides).
+  - Parse time: 0.5 ms at 300 riders, 1.9 ms at 1,000 (Node); the server filters out riders the viewer may not
+    see, so it parses anyway. Keep the JSON compact (bit sets, not index lists).
 
 ## Data migration
 
@@ -76,9 +99,11 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 
 ### 1. Schema/migrations (Sean's `migrations-rpz/`)
 - [x] Agree table names/keys with Sean (table mapping above; Dec 6)
-- [ ] Write migrations for rider tables + indexes (copy ours, renamed, keyed by account_id), incl.
-      profile table (ON DELETE CASCADE), `power_traces`, `buddies_snapshot`
-- [ ] Cost arithmetic for the MR (rows per request, per rider per day)
+- [x] Write migrations for rider tables + indexes (Dec 6: `migrations-rpz/0002_challenges.sql`,
+      `0003_riders.sql`; our table names kept, `rider_id` → `account_id`; branch
+      `claude/rider-tables-rpz-migrations-tsahog` in Sean's repo)
+- [x] Cost arithmetic for the MR (`merge/mr-01-rider-tables.md`, from `scripts/measure-rpz-db.mjs`)
+- [ ] MR opened and merged (Jim opens it; Sean reviews)
 ### 2. Worker API
 - [x] Decide route style: one route per action, cookie session (Dec 6)
 - [ ] Port api.ts handlers onto Sean's session/accounts; tests in his runner
@@ -126,7 +151,12 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   5. Saved power (HR/cadence included) fine in D1 as-is.
   6. Buddies: snapshot row per challenge, rebuilt on sync (not on read), replaces the cache.
   7. Feedback to a Discord channel (his contact form too). Usage: neither (his Claude infers cost from the MR). Jim gets the admin role (roles being built). Strava app stays Jim's.
+- Dec 6 (Jim, phase 1 schema): keep our table names in RPZ_DB (profile table `riders`, keyed by `account_id`);
+  every rider table cascades from `accounts` (friends on both columns); `riders` drops `email`, `buddy_opt_in`
+  (folded into `visibility`, default `Nobody`) and `status`; `joined_on` → `created_at`. Other columns keep
+  their names. `classes`, `manual`, `buddies_snapshot` cascade from `challenges`.
 
 ## Open questions
-- Buddies snapshot size for big library challenges (estimate in Phase 1 MR).
+- Buddies snapshot: full rebuild on every write (Sean's Dec 6 plan) vs patching the writer's entry (see
+  Buddies above: 36% vs 1.7% of D1 reads at 1,000 riders). Decided in the buddies MR; doesn't block phase 1.
 - Reddit sign-in (deferred): would need Sean's provider CHECK widened.

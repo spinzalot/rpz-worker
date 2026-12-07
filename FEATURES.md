@@ -33,6 +33,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
+| Merge phase 1: schema | Rider tables in Sean's `migrations-rpz/` (0002, 0003), branch `claude/rider-tables-rpz-migrations-tsahog` pushed Dec 6; MR text in `merge/mr-01-rider-tables.md` | Jim opens the MR; Sean reviews | M |
 
 ## To build (suggested order)
 
@@ -40,7 +41,6 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 |---|---|---|---|---|
 | 1 | Browser tests: keep them current | Add a section or script per rider-facing change (start from `harness.py`, list it in `run_all.py`) | — | S |
 | 3 | Program 30 setup | Load the 9-week Program 30 (starts Mon Jan 4, 2027): classes, weeks, Saturday rides | Program 30 class list from Blake/Clarisa | S |
-| 4 | Merge phase 1: schema | Rider tables in Sean's `migrations-rpz/` | MERGE.md questions answered | M |
 | 5 | Merge phase 2: Worker API | Port handlers onto Sean's accounts/session | 4 | L |
 | 6 | Merge phase 3: UI | Programs/Challenges pages, graph, group ride, settings in Sean's site (agreed mockup, Option B) | 5 | L |
 | 7 | Merge phase 4: data move | Export/transform/import beta data; dry run on staging | 4, 5 | M |

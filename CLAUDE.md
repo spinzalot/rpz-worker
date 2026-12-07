@@ -119,6 +119,9 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   Cloud sessions: `pip install playwright==<node playwright version> --break-system-packages`, then run
   with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers` (no browser download).
 - Usage: Settings › Admin › Usage (rows read per rider per day; free plan 5M rows read/day).
+- Merge cost figures: `node scripts/measure-rpz-db.mjs --worker <Sean's worker dir> --riders N --rides R [--plan]`
+  applies Sean's `migrations-rpz/` to a throwaway local D1, seeds synthetic riders, prints rows read/written
+  and plans per draft query plus buddies snapshot size (needs `npm ci` in Sean's worker first).
 
 ## Gotchas and decisions
 
@@ -139,6 +142,9 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 - **Programs vs Challenges:** 6/9-week ones are "Programs", library ones "Challenges" (admins care).
 - **No passwords, ever**; Jim's email stays private; Reddit sign-in deferred (approval unlikely).
 - **Sean's code**: don't share outside his repo without asking; his AGENTS.md rules apply to MRs.
+- **Sean's repo** is private: never write its address or owner in this public repo. Cloud sessions find where it
+  is and how to clone it in the RPZ Challenges environment's description (read it with get_environment). Work only
+  in its `worker/`; its CI is Cloudflare Workers Builds (`check` + `test:all` on every branch push).
 - **Free plan limits**: 100k requests/day, 10 ms CPU/request, D1 5M reads / 100k writes per day.
 
 ## Session rules
