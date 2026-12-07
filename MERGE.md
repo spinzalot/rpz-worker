@@ -103,7 +103,7 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
       `0003_riders.sql`; our table names kept, `rider_id` → `account_id`; branch
       `claude/rider-tables-rpz-migrations-tsahog` in Sean's repo)
 - [x] Cost arithmetic for the MR (`merge/mr-01-rider-tables.md`, from `scripts/measure-rpz-db.mjs`)
-- [ ] MR opened and merged (Jim opens it; Sean reviews)
+- [ ] MR merged (MR !53 opened Dec 7; Sean reviews)
 ### 2. Worker API
 - [x] Decide route style: one route per action, cookie session (Dec 6)
 - [ ] Port api.ts handlers onto Sean's session/accounts; tests in his runner

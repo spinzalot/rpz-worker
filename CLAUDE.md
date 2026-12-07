@@ -143,7 +143,7 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 - **No passwords, ever**; Jim's email stays private; Reddit sign-in deferred (approval unlikely).
 - **Sean's code**: don't share outside his repo without asking; his AGENTS.md rules apply to MRs.
 - **Sean's repo** is private: never write its address or owner in this public repo. Cloud sessions find where it
-  is and how to clone it in the RPZ Challenges environment's description (read it with get_environment). Work only
+  is and how to reach it (GitLab API, not git) in the RPZ Challenges environment's description (get_environment). Work only
   in its `worker/`; its CI is Cloudflare Workers Builds (`check` + `test:all` on every branch push).
 - **Free plan limits**: 100k requests/day, 10 ms CPU/request, D1 5M reads / 100k writes per day.
 

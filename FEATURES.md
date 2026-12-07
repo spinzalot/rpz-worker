@@ -33,7 +33,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
-| Merge phase 1: schema | Rider tables in Sean's `migrations-rpz/` (0002, 0003), branch `claude/rider-tables-rpz-migrations-tsahog` pushed Dec 6; MR text in `merge/mr-01-rider-tables.md` | Jim opens the MR; Sean reviews | M |
+| Merge phase 1: schema | Rider tables in Sean's `migrations-rpz/` (0002, 0003), branch `claude/rider-tables-rpz-migrations-tsahog` pushed Dec 6; MR !53 opened Dec 7 (text in `merge/mr-01-rider-tables.md`) | Sean reviews; Cloudflare build result not reported yet | M |
 
 ## To build (suggested order)
 
