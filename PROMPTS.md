@@ -76,7 +76,7 @@ Out of scope: buddies, the snapshot updates (MR 2b adds them to sync, hand marks
 account delete), friends, group ride, Strava, admin, UI, data move.
 Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/{api,match,dates,power}.ts.
 Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
-Update MERGE.md/FEATURES.md, commit, and open the MR (text from Sean's template, cost section filled in).
+Update MERGE.md/FEATURES.md, commit, and draft the MR text (Sean's template, cost section filled in), but don't open the MR until I say so.
 ```
 
 ## Merge phase 2b: buddies, friends, group ride
@@ -91,7 +91,7 @@ including snapshot size and rows per update at 300 and 1,000 riders (scripts/mea
 Out of scope: Strava, admin, UI, data move.
 Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/api.ts (buddies, friends, group ride).
 Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
-Update MERGE.md/FEATURES.md, commit, and open the MR (text from Sean's template, cost section filled in).
+Update MERGE.md/FEATURES.md, commit, and draft the MR text (Sean's template, cost section filled in), but don't open the MR until I say so.
 ```
 
 ## Merge phase 2c: Strava and final cleanup
@@ -107,7 +107,7 @@ is ported or deliberately dropped (image, usage and admin actions are dropped).
 Out of scope: UI, data move.
 Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/{strava,api,feedback}.ts.
 Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
-Update MERGE.md/FEATURES.md, commit, and open the MR (text from Sean's template, cost section filled in).
+Update MERGE.md/FEATURES.md, commit, and draft the MR text (Sean's template, cost section filled in), but don't open the MR until I say so.
 ```
 
 ## Merge phase 3: UI
