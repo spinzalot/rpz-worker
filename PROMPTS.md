@@ -61,19 +61,53 @@ Start with a short plan before any code.
 Update MERGE.md/FEATURES.md and commit when done.
 ```
 
-## Merge phase 2: Worker API
+## Merge phase 2a: progress, sync, hand marks, saved power
 ```
 Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
-Goal: rider API on Sean's worker using his sessions/accounts: progress, buddies, sync, manual marks,
-challenge view, friends, group ride, saved power, Strava graphs.
-In scope: route style per MERGE.md's decision, handlers ported from rpz-worker/src/rpz/, tests in his
-runner, CPU per request within his budget (chunk full sync if needed), cost arithmetic.
-Follow MERGE.md's "Sean's review changes (Dec 7)": ISO added_on, NOCASE non-unique usernames,
-encrypted Strava tokens, snapshot update on account delete.
-Out of scope: UI, data move, admin/usage/feedback (separate decisions).
-Files: Sean's worker/src/rpz/*, worker/test/; rpz-worker/src/rpz/{api,match,dates,power,strava}.ts.
-Start with a short plan before any code.
-Update MERGE.md/FEATURES.md and commit when done.
+Goal: the first rider routes on Sean's worker, on his cookie session and accounts (one route per action
+under /rpz/api, per MERGE.md): profile (boot/me), join, settings, challenge view, progress, sync (ordinary
+and full; chunk the full sync if it can't fit his CPU budget), hand marks (toggleManual), and Peloton saved
+power (powerSave, savePower, powerTrace, the saved-ride part of recentRides/rideTraces, GET /power-on with
+CORS to members.onepeloton.com).
+Follow MERGE.md's "Sean's review changes (Dec 7)": ISO classes.added_on, NOCASE non-unique usernames.
+In scope: handlers ported from rpz-worker/src/rpz/ (api, match, dates, power), tests in his runner
+(round trips, bad input), cost arithmetic per route (rows read/written, CPU, requests per month).
+Out of scope: buddies, the snapshot updates (MR 2b adds them to sync, hand marks, join, settings and
+account delete), friends, group ride, Strava, admin, UI, data move.
+Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/{api,match,dates,power}.ts.
+Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+Update MERGE.md/FEATURES.md, commit, and open the MR (text from Sean's template, cost section filled in).
+```
+
+## Merge phase 2b: buddies, friends, group ride
+```
+Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
+Goal: buddies, friends and the Saturday group ride on Sean's worker, building on MR 2a's routes.
+In scope: the buddies view and the buddies_snapshot updates (choose full rebuild vs updating the writer's
+entry, using MERGE.md's Buddies figures and ideas; hook them into sync, hand marks, join, settings/
+visibility and account delete, which the cascade doesn't cover); friendSearch/friendAdd/friendRemove
+(usernames are NOCASE and not unique); groupRide and groupRsvp. Tests in his runner, cost arithmetic
+including snapshot size and rows per update at 300 and 1,000 riders (scripts/measure-rpz-db.mjs).
+Out of scope: Strava, admin, UI, data move.
+Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/api.ts (buddies, friends, group ride).
+Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+Update MERGE.md/FEATURES.md, commit, and open the MR (text from Sean's template, cost section filled in).
+```
+
+## Merge phase 2c: Strava and final cleanup
+```
+Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
+Goal: the Strava overlay on Sean's worker, and whatever rider back end is left after MRs 2a and 2b.
+In scope: stravaConnect/stravaDisconnect, Strava power (the power route) and the Strava part of
+recentRides/rideTraces; access and refresh tokens stored encrypted (AES-GCM, key in a Worker secret,
+random IV per row), never logged or returned (MERGE.md, Sean's review changes). Admin: Jim's views
+(sign-ups and methods, who has connected Strava) behind Sean's account_roles admin role and /rpz/admin.
+Feedback: to a Discord channel per MERGE.md, if Sean wants a route for it. Check every rpz-worker action
+is ported or deliberately dropped (image, usage and admin actions are dropped).
+Out of scope: UI, data move.
+Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/{strava,api,feedback}.ts.
+Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+Update MERGE.md/FEATURES.md, commit, and open the MR (text from Sean's template, cost section filled in).
 ```
 
 ## Merge phase 3: UI

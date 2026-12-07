@@ -122,9 +122,12 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - Sean added `account_roles` (`admin` role, granted by hand; gated `/rpz/admin`), for Jim's admin access.
 ### 2. Worker API
 - [x] Decide route style: one route per action, cookie session (Dec 6)
-- [ ] Port api.ts handlers onto Sean's session/accounts; tests in his runner
-- [ ] Port match.ts, dates.ts, power.ts, strava.ts, feedback (or drop)
-- [ ] CPU check: sync ≤ budget; full sync chunked if needed
+- [x] Split into three MRs (Jim, Dec 7; prompts in PROMPTS.md):
+- [ ] 2a: profile, join, settings, challenge view, progress, sync (CPU check; full sync chunked if needed),
+      hand marks, Peloton saved power, `/power-on`
+- [ ] 2b: buddies (snapshot: full rebuild vs entry update, hooked into every write), friends, group ride
+- [ ] 2c: Strava (encrypted tokens), Jim's admin views via Sean's roles, feedback (if wanted), check
+      every action is ported or dropped
 ### 3. UI
 - [x] Mockup agreed with Sean (Dec 5; answers in the Decisions log): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
 - [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right

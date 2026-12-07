@@ -41,9 +41,11 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 |---|---|---|---|---|
 | 1 | Browser tests: keep them current | Add a section or script per rider-facing change (start from `harness.py`, list it in `run_all.py`) | — | S |
 | 3 | Program 30 setup | Load the 9-week Program 30 (starts Mon Jan 4, 2027): classes, weeks, Saturday rides | Program 30 class list from Blake/Clarisa | S |
-| 5 | Merge phase 2: Worker API | Port handlers onto Sean's accounts/session | 4 | L |
-| 6 | Merge phase 3: UI | Programs/Challenges pages, graph, group ride, settings in Sean's site (agreed mockup, Option B) | 5 | L |
-| 7 | Merge phase 4: data move | Export/transform/import beta data; dry run on staging | 4, 5 | M |
+| 5a | Merge phase 2a: progress API | Profile, join, settings, progress, sync, hand marks, saved power on Sean's worker | — | M |
+| 5b | Merge phase 2b: buddies API | Buddies (snapshot), friends, group ride | 5a | M |
+| 5c | Merge phase 2c: Strava + cleanup | Strava overlay (encrypted tokens), Jim's admin views, leftovers | 5a | M |
+| 6 | Merge phase 3: UI | Programs/Challenges pages, graph, group ride, settings in Sean's site (agreed mockup, Option B) | 5a–5c | L |
+| 7 | Merge phase 4: data move | Export/transform/import beta data; dry run on staging | 5a–5c | M |
 | 8 | Merge phase 5: cutover | Flag on, beta read-only, announce | 6, 7 | S |
 | 9 | Full sync in chunks | Keep each request under the CPU budget for 10K-ride histories | — (before or during 5) | M |
 | 10 | Timer `#at=` MR | Late joiners start the Sean timer where the group is | Sean deploys `#at=` | S |
@@ -54,5 +56,5 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | — | Reddit sign-in | Deferred: Reddit approval unlikely (see CLAUDE.md) | Reddit | — |
 | — | Recommendations ("mind tricks") | Deprioritized | — | M |
 
-Suggested order: 1 → 2 → 3 (before the beta grows), then merge 4 → 5 (with 9) → 6 → 7 → 8 by
+Suggested order: 1 → 2 → 3 (before the beta grows), then merge 5a (with 9) → 5b → 5c → 6 → 7 → 8 by
 Jan 4; 10-14 after the merge.
