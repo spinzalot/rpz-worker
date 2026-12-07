@@ -123,8 +123,32 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 ### 2. Worker API
 - [x] Decide route style: one route per action, cookie session (Dec 6)
 - [x] Split into three MRs (Jim, Dec 7; prompts in PROMPTS.md):
-- [ ] 2a: profile, join, settings, challenge view, progress, sync (CPU check; full sync chunked if needed),
-      hand marks, Peloton saved power, `/power-on`
+- [x] 2a: profile, join, settings, challenge view, progress, sync (full sync in 500-ride parts), hand marks,
+      Peloton saved power, `/power-on`. Branch `claude/rider-routes-2a` pushed Dec 7 (one commit, `check` and
+      `test:all` pass locally on the identical tree); MR text in `merge/mr-02a-rider-routes.md`, **not opened yet**
+      (Jim opens it). Decisions below.
+**Phase 2a as built (Dec 7), for the later phases:**
+- Routes (`src/rpz/rider-api.ts` in Sean's worker; queries `riders.ts`, `power.ts`; `match.ts`, `dates.ts` ported
+  unchanged): `GET /profile?challenge=ID` (was `me`/`boot`: profile plus that challenge's progress, no buddies;
+  `rider: null` before joining), `GET /progress/:id?retired=1&programs=0`, `POST /join`, `/settings`,
+  `/challenge-view`, `/sync`, `/manual`, `/power-save`, `/power` (was `savePower`), `GET /power/:workoutId` (was
+  `powerTrace`), `GET /power-on?u=`. The saved-ride part of `recentRides`/`rideTraces` is `profile.rider.powerRides`
+  plus `GET /power/:workoutId`; the rest of those two actions is Strava (2c).
+- **Response shape changed (the UI phase adapts):** plain JSON, errors `{ error }` with a status (400 bad input,
+  401 signed out, 404 unknown, 409 not joined / refused), no `{ok, data, ms, d1}`; write routes answer
+  `{ profile }` instead of `me`. Sync's body is `{ csv, full?, from?, part? }` (was `csvText`); its answer is
+  structured (`cycling`, `matched`, `added`, `challenges: [{id, done, total}]`, `newly`, `misses`, `missCount`)
+  plus the old `report` text, and `profile` except on non-final parts. Hand marks are `POST /manual {challengeId,
+  classId, on}` (explicit on/off, not a toggle), so the page sends the state it shows.
+- **Full sync in parts:** at most 500 rides a request (`SYNC_MAX_RIDES`, about 1.5 ms of matching; 10k rides in
+  one request measured 45–50 ms). The browser splits the trimmed CSV (header on each part) and sends
+  `part: {index, count}` in order, stopping on an error. Each part stores its rides; only the last records the
+  sync (`last_sync_on`, `full_owed`), so an unfinished full sync still leaves the rider owing one.
+- **Usernames:** `/join` allows a name another account holds (Jim, Dec 7) and answers `sharedName: {accounts,
+  signIn: ['Discord'…]}` for a hint ("if that's you, sign in that way and link"); the beta's `peloton:` history
+  claim is gone. `/power-on` is on when any holder has saving on.
+- **Hooks for 2b** (the buddies snapshot): sync's last part (or an unchunked sync) with new rides, `/manual`,
+  `/join`, `/settings` (visibility), and account delete in `api.ts`.
 - [ ] 2b: buddies (snapshot: full rebuild vs entry update, hooked into every write), friends, group ride
 - [ ] 2c: Strava (encrypted tokens), Jim's admin views via Sean's roles, feedback (if wanted), check
       every action is ported or dropped
@@ -176,6 +200,8 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   their names. `classes`, `manual`, `buddies_snapshot` cascade from `challenges`.
 
 ## Open questions
+- `/join`'s `sharedName` names how another account with the same username signs in (as the beta's refusal did).
+  Asked Sean in the 2a MR whether to keep that or say only "another account uses this name".
 - Buddies snapshot: full rebuild on every write (Sean's Dec 6 plan) vs patching the writer's entry (see
   Buddies above: 36% vs 1.7% of D1 reads at 1,000 riders). Decided in the buddies MR; doesn't block phase 1.
 - Reddit sign-in (deferred): would need Sean's provider CHECK widened.

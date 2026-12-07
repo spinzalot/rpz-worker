@@ -1,6 +1,6 @@
 # Features
 
-Status as of Dec 6, 2026. Sizes: S = one short session, M = one full session, L = several.
+Status as of Dec 7, 2026. Sizes: S = one short session, M = one full session, L = several.
 Read CLAUDE.md first; merge work also needs MERGE.md.
 
 ## Done
@@ -25,6 +25,8 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Program page UI agreed with Sean (Dec 5): Option B, split view, top bar on program pages; answers in MERGE.md
 - Programs and Challenges split; class additions via migrations (CW-PZ, PZ60Plus)
 - Merge phase 1: rider tables in Sean's RPZ_DB (MR !53, merged Dec 7; his review changes in MERGE.md)
+- Merge phase 2a built (Dec 7): profile, progress, sync (full sync in 500-ride parts), hand marks, saved power and
+  `/power-on` on Sean's worker; branch pushed, MR text drafted in `merge/mr-02a-rider-routes.md`, not opened yet
 - Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all six (Dec 6: `manual_library`)
 
 ## In progress / waiting on someone
@@ -34,6 +36,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
+| Merge phase 2a MR | Open the MR from `claude/rider-routes-2a` (text ready), then Sean's review | Jim says "open it" | S |
 
 ## To build (suggested order)
 
@@ -41,13 +44,12 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 |---|---|---|---|---|
 | 1 | Browser tests: keep them current | Add a section or script per rider-facing change (start from `harness.py`, list it in `run_all.py`) | — | S |
 | 3 | Program 30 setup | Load the 9-week Program 30 (starts Mon Jan 4, 2027): classes, weeks, Saturday rides | Program 30 class list from Blake/Clarisa | S |
-| 5a | Merge phase 2a: progress API | Profile, join, settings, progress, sync, hand marks, saved power on Sean's worker | — | M |
-| 5b | Merge phase 2b: buddies API | Buddies (snapshot), friends, group ride | 5a | M |
-| 5c | Merge phase 2c: Strava + cleanup | Strava overlay (encrypted tokens), Jim's admin views, leftovers | 5a | M |
-| 6 | Merge phase 3: UI | Programs/Challenges pages, graph, group ride, settings in Sean's site (agreed mockup, Option B) | 5a–5c | L |
-| 7 | Merge phase 4: data move | Export/transform/import beta data; dry run on staging | 5a–5c | M |
+| 5b | Merge phase 2b: buddies API | Buddies (snapshot), friends, group ride | 2a MR merged | M |
+| 5c | Merge phase 2c: Strava + cleanup | Strava overlay (encrypted tokens), Jim's admin views, leftovers | 2a MR merged | M |
+| 6 | Merge phase 3: UI | Programs/Challenges pages, graph, group ride, settings in Sean's site (agreed mockup, Option B) | 2a–2c MRs | L |
+| 7 | Merge phase 4: data move | Export/transform/import beta data; dry run on staging | 2a–2c MRs | M |
 | 8 | Merge phase 5: cutover | Flag on, beta read-only, announce | 6, 7 | S |
-| 9 | Full sync in chunks | Keep each request under the CPU budget for 10K-ride histories | — (before or during 5) | M |
+| 9 | Full sync in chunks: the browser side | Server done in 2a (500 rides a request); the page splits the CSV and sends parts in order | 6 (UI) | S |
 | 10 | Timer `#at=` MR | Late joiners start the Sean timer where the group is | Sean deploys `#at=` | S |
 | 11 | Library challenges as filters | Define a challenge by instructor/type/length instead of a class list (e.g. all of Denis's PZ rides) | Sean's DB copy | M |
 | 12 | Strava capacity | Apply for more than 10 athletes | Decide whose Strava app after merge | S |
@@ -56,5 +58,5 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | — | Reddit sign-in | Deferred: Reddit approval unlikely (see CLAUDE.md) | Reddit | — |
 | — | Recommendations ("mind tricks") | Deprioritized | — | M |
 
-Suggested order: 1 → 2 → 3 (before the beta grows), then merge 5a (with 9) → 5b → 5c → 6 → 7 → 8 by
+Suggested order: 1 → 3 (before the beta grows), then merge 5b → 5c → 6 (with 9) → 7 → 8 by
 Jan 4; 10-14 after the merge.

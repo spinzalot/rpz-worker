@@ -144,7 +144,12 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 - **Sean's code**: don't share outside his repo without asking; his AGENTS.md rules apply to MRs.
 - **Sean's repo** is private: never write its address or owner in this public repo. Cloud sessions find where it
   is and how to reach it (GitLab API, not git) in the RPZ Challenges environment's description (get_environment). Work only
-  in its `worker/`; its CI is Cloudflare Workers Builds (`check` + `test:all` on every branch push).
+  in its `worker/`; its CI is Cloudflare Workers Builds (`check` + `test:all` on every branch push), but no status
+  has reached GitLab since Dec 3: download its `worker/`, run `npm ci` (Greenflagged), `npm run check` and
+  `npm run test:all`, and push with the commits API only after they pass.
+- **Merged rider API (phase 2a, Sean's worker):** one route per action under `/rpz/api` in `src/rpz/rider-api.ts`
+  (cookie session; plain JSON with `{error}` + status, not our `{ok,data}`). A sync takes at most 500 rides, so a
+  full sync goes in parts and only the last part records it. Response shapes: MERGE.md "Phase 2a as built".
 - **Free plan limits**: 100k requests/day, 10 ms CPU/request, D1 5M reads / 100k writes per day.
 
 ## Session rules
