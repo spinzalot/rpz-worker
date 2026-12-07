@@ -24,6 +24,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Help (topics, search keywords, What's new), Privacy (no passwords, saved power, max HR, feedback)
 - Program page UI agreed with Sean (Dec 5): Option B, split view, top bar on program pages; answers in MERGE.md
 - Programs and Challenges split; class additions via migrations (CW-PZ, PZ60Plus)
+- Merge phase 1: rider tables in Sean's RPZ_DB (MR !53, merged Dec 7; his review changes in MERGE.md)
 - Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all six (Dec 6: `manual_library`)
 
 ## In progress / waiting on someone
@@ -33,7 +34,6 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
-| Merge phase 1: schema | Rider tables in Sean's `migrations-rpz/` (0002, 0003), branch `claude/rider-tables-rpz-migrations-tsahog` pushed Dec 6; MR !53 opened Dec 7 (text in `merge/mr-01-rider-tables.md`) | Sean reviews; Cloudflare build result not reported yet | M |
 
 ## To build (suggested order)
 

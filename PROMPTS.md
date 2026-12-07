@@ -46,7 +46,7 @@ Update CLAUDE.md/FEATURES.md and commit when done.
 
 ## Merge phase 1: Schema
 ```
-Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo is attached; follow its worker/AGENTS.md.
+Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
 Goal: rider tables in Sean's RPZ_DB (worker/migrations-rpz/), keyed by his accounts.account_id (a UUID;
 riders are found through his identities table). Follow MERGE.md's table mapping and Dec 6 decisions.
 In scope: migrations for the tables MERGE.md marks new/map: a rider profile table keyed by account_id
@@ -63,11 +63,13 @@ Update MERGE.md/FEATURES.md and commit when done.
 
 ## Merge phase 2: Worker API
 ```
-Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo is attached; follow its worker/AGENTS.md.
+Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
 Goal: rider API on Sean's worker using his sessions/accounts: progress, buddies, sync, manual marks,
 challenge view, friends, group ride, saved power, Strava graphs.
 In scope: route style per MERGE.md's decision, handlers ported from rpz-worker/src/rpz/, tests in his
 runner, CPU per request within his budget (chunk full sync if needed), cost arithmetic.
+Follow MERGE.md's "Sean's review changes (Dec 7)": ISO added_on, NOCASE non-unique usernames,
+encrypted Strava tokens, snapshot update on account delete.
 Out of scope: UI, data move, admin/usage/feedback (separate decisions).
 Files: Sean's worker/src/rpz/*, worker/test/; rpz-worker/src/rpz/{api,match,dates,power,strava}.ts.
 Start with a short plan before any code.
@@ -76,7 +78,7 @@ Update MERGE.md/FEATURES.md and commit when done.
 
 ## Merge phase 3: UI
 ```
-Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo is attached; follow its worker/AGENTS.md.
+Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
 Goal: Programs and Challenges pages on sourdoughrides.com matching the mockup Sean approved
 (https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM; his answers are in MERGE.md's Decisions log, Dec 5: Option B, top bar on program pages): progress
 grid, class details with graph, buddies, group ride card, settings (Graphs, feedback), Help/Privacy merged.
@@ -125,7 +127,7 @@ Update CLAUDE.md/FEATURES.md and commit when done.
 
 ## Feature 10: Timer `#at=` MR
 ```
-Read CLAUDE.md (rpz-worker) first. Sean's repo is attached; follow its worker/AGENTS.md.
+Read CLAUDE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
 Goal: late joiners start Sean's class timer where the group is (#at=<seconds>), and the Saturday Start
 button passes it.
 In scope: the MR for Sean's timer page, redditpz rideClockHtml link, timer-sync bookmarklet.

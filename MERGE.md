@@ -99,11 +99,27 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 
 ### 1. Schema/migrations (Sean's `migrations-rpz/`)
 - [x] Agree table names/keys with Sean (table mapping above; Dec 6)
-- [x] Write migrations for rider tables + indexes (Dec 6: `migrations-rpz/0002_challenges.sql`,
-      `0003_riders.sql`; our table names kept, `rider_id` → `account_id`; branch
-      `claude/rider-tables-rpz-migrations-tsahog` in Sean's repo)
+- [x] Write migrations for rider tables + indexes (merged Dec 7 as `migrations-rpz/0003_challenges.sql`,
+      `0004_riders.sql`, after Sean's `0002_account_roles.sql`; our table names kept, `rider_id` → `account_id`)
 - [x] Cost arithmetic for the MR (`merge/mr-01-rider-tables.md`, from `scripts/measure-rpz-db.mjs`)
-- [ ] MR merged (MR !53 opened Dec 7; Sean reviews)
+- [x] MR !53 merged Dec 7, with Sean's review changes (below). Tables, columns, foreign keys and indexes
+      as designed (checked Dec 7 against `main`; his drift check passes).
+
+**Sean's review changes (Dec 7) that later phases must follow:**
+- `classes.added_on` is an **ISO 8601 UTC timestamp**, not `YYYY-MM-DD`: it is compared with
+  `riders.last_sync_on`, and a date sorts before every timestamp of that day. Port `addedSinceSyncQuery`
+  to compare full timestamps (no `substr(…, 1, 10)`); the data move converts our dates (e.g. to `…T00:00:00.000Z`).
+- `riders.peloton_username` is `COLLATE NOCASE` on the column, so plain `=` ignores case and seeks
+  `riders_by_username`. Not unique (nothing verifies the name): lookups by username (friend add, `/power-on`,
+  the data move) must handle more than one account.
+- `buddies_snapshot` has no foreign key to `accounts`: the buddies MR must make "Delete my account" update
+  the snapshots, or a deleted rider stays in the JSON. Growth: about 375 bytes per sharing rider (2 MB ≈ 5,000
+  riders on one challenge).
+- `strava_links.access` / `refresh` must be stored **encrypted** (AES-GCM, key in a Worker secret, random IV
+  per row) and never logged or returned; this applies to the Strava port and to the data move.
+- `friends` refuses a row listing yourself (`CHECK (account_id <> friend_id)`); the data move drops any.
+- 0/1 CHECKs on `hidden_by_default`, `retired`, `power_save`.
+- Sean added `account_roles` (`admin` role, granted by hand; gated `/rpz/admin`), for Jim's admin access.
 ### 2. Worker API
 - [x] Decide route style: one route per action, cookie session (Dec 6)
 - [ ] Port api.ts handlers onto Sean's session/accounts; tests in his runner
