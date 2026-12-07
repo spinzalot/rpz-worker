@@ -26,7 +26,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Programs and Challenges split; class additions via migrations (CW-PZ, PZ60Plus)
 - Merge phase 1: rider tables in Sean's RPZ_DB (MR !53, merged Dec 7; his review changes in MERGE.md)
 - Merge phase 2a built (Dec 7): profile, progress, sync (full sync in 500-ride parts), hand marks, saved power and
-  `/power-on` on Sean's worker; branch pushed, MR text drafted in `merge/mr-02a-rider-routes.md`, not opened yet
+  `/power-on` on Sean's worker; MR !54 opened Dec 7
 - Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all six (Dec 6: `manual_library`)
 
 ## In progress / waiting on someone
@@ -36,7 +36,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
-| Merge phase 2a MR | Open the MR from `claude/rider-routes-2a` (text ready), then Sean's review | Jim says "open it" | S |
+| Merge phase 2a MR | MR !54 (opened Dec 7): review, any fixes, merge | Sean's review | S |
 
 ## To build (suggested order)
 
