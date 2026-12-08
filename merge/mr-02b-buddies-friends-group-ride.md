@@ -1,6 +1,6 @@
 <!-- MR description for Sean's repo, branch claude/rider-routes-2b-main → main (commit d89aaaf6, one commit on 2d6cf035, !55's merge).
      Title: "RPZ phase 2b: buddies, friends and the Saturday group ride"
-     Not opened yet (Jim opens it when he says so). The first build (claude/rider-routes-2b, a863ed71) sat on !55's
+     Opened as MR !56 on Dec 8 (Jim's go). The first build (claude/rider-routes-2b, a863ed71) sat on !55's
      pre-review head; this is the same change moved onto main, with Sean's a1acd21e adopted.
      `check` and `test:all` passed locally on the identical tree (Dec 8, Node 22: 1,683 pool tests, 163 Node tests,
      script tests); no Workers Builds status has

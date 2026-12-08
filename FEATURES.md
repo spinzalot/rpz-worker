@@ -45,7 +45,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
 | Phase 2a follow-ups | MR !54 merged Dec 8 (bdb1e4de), live on staging (Dec 8). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit); his staging preview build of 08baeb36 showed Failed | Sean | S |
-| Merge phase 2b: buddies, friends, group ride | Built Dec 8 on Sean's worker and moved onto main: branch `claude/rider-routes-2b-main` (d89aaaf6, on 2d6cf035; check and test:all pass), entry-update snapshot, 6 routes, measure scenarios; MR text (findings first, test claims checked by breaking them) in `merge/mr-02b-buddies-friends-group-ride.md` | Jim's go to open the MR; then Sean's review | M |
+| Merge phase 2b: buddies, friends, group ride | Built Dec 8 on Sean's worker and moved onto main: branch `claude/rider-routes-2b-main` (d89aaaf6, on 2d6cf035; check and test:all pass), entry-update snapshot, 6 routes, measure scenarios; MR text (findings first, test claims checked by breaking them) in `merge/mr-02b-buddies-friends-group-ride.md` | Sean's review of MR !56 (opened Dec 8); first: confirm entry updates over his rebuild-on-write plan | M |
 
 ## To build (suggested order)
 
