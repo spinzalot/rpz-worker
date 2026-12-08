@@ -40,7 +40,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
-| Merge phase 2a MR | MR !54: approved with suggestions Dec 8, Sean pushed fixes (c3d5c4d). Left: rows-read script (own MR), 25-ride insert on staging, Sean's baseline figures, Sean's per-visitor limit on `/power-on`, `sharedName` without sign-in method | Sean | S |
+| Phase 2a follow-ups | MR !54 merged Dec 8 (bdb1e4de). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit); his staging preview build of 08baeb36 showed Failed | Sean | S |
 | RPZ rows-read scenarios | Add RPZ routes to Sean's `npm run measure:rows` (seed synthetic riders in local RPZ_DB, rows read + plans per route); own small MR | 2a merged; before 2b | M |
 
 ## To build (suggested order)
@@ -49,8 +49,8 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 |---|---|---|---|---|
 | 1 | Browser tests: keep them current | Add a section or script per rider-facing change (start from `harness.py`, list it in `run_all.py`) | — | S |
 | 3 | Program 30 setup | Load the 9-week Program 30 (starts Mon Jan 4, 2027): classes, weeks, Saturday rides | Program 30 class list from Blake/Clarisa | S |
-| 5b | Merge phase 2b: buddies API | Buddies (snapshot), friends, group ride | 2a MR merged | M |
-| 5c | Merge phase 2c: Strava + cleanup | Strava overlay (encrypted tokens), Jim's admin views, leftovers | 2a MR merged | M |
+| 5b | Merge phase 2b: buddies API | Buddies (snapshot), friends, group ride | rows-read scenarios | M |
+| 5c | Merge phase 2c: Strava + cleanup | Strava overlay (encrypted tokens), Jim's admin views, leftovers | — (2a merged Dec 8) | M |
 | 6 | Merge phase 3: UI | Programs/Challenges pages, graph, group ride, settings in Sean's site (agreed mockup, Option B) | 2a–2c MRs | L |
 | 7 | Merge phase 4: data move | Export/transform/import beta data; dry run on staging | 2a–2c MRs | M |
 | 8 | Merge phase 5: cutover | Flag on, beta read-only, announce | 6, 7 | S |
