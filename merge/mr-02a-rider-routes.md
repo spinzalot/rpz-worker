@@ -72,8 +72,9 @@ as the beta's refusal did. Fine, or should it say only "another account uses thi
   other scan and pins rows read on its fixture. Round trips: 1 per route. `/sync` takes 2 (read what matching
   needs, then one transaction that writes and reads the report and profile). `/profile` takes 2 when it has no
   `?challenge=` or that challenge is no longer shown. Bad input or a missing cookie takes 0. Rows read
-  (`meta.rows_read` summed over the batches, local D1 with synthetic data, measured 2026-12-07), **the same at
-  50, 300 and 1,000 riders**:
+  (`meta.rows_read` summed over the batches, local D1 with synthetic data, measured once on 2026-12-07 with a
+  test that is not committed; RPZ scenarios for `npm run measure:rows` follow in a small MR before 2b, so these can
+  be rerun), **the same at 50, 300 and 1,000 riders**:
 
   | Route | Rows read | Plan |
   |---|---|---|
