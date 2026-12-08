@@ -6,6 +6,10 @@
      script tests); no Workers Builds status has
      reached GitLab since Dec 3. Figures: `npm run measure:rows -- --rpz --riders 50,300,1000`, 2026-12-08, Node 22,
      wrangler 4.124. Every "a test pins X" line below was checked by breaking X and watching that test fail. -->
+**Please confirm this first:** this replaces your Dec 6 plan (rebuild a challenge's whole buddies row on every
+write) with rewriting only the writer's entry, for the cost reasons in the first finding. If you'd rather keep the
+rebuild, say so before reviewing the rest; most of the code depends on it.
+
 ## Findings
 
 - **Entry update, not whole-row rebuild.** Each write rewrites only the writer's entry in `buddies_snapshot`:
@@ -13,8 +17,8 @@
   !53 estimated from draft SQL. Rebuilding on every write would be up to about 37B rows a month, more than the
   25B allowance; entries are about 150M (0.6%).
 - **The buddies view's CPU grows with the row.** Parse, filter and send: about 0.8 ms at 210 sharing riders
-  (143 KB row) and 2.5 to 3 ms at 700 (405 KB), near the 3 ms average ceiling (the beta has 17 riders). Well past 700 riders sharing one challenge, the row would
-  need splitting or the view caching.
+  (143 KB row) and 2.5 to 3 ms at 700 (405 KB), near the 3 ms average ceiling (the beta has 17 riders). **We revisit at 400 riders sharing one challenge:**
+  store done classes as bit sets instead of index lists (a smaller row to parse), or cache the view.
   Method below.
 - **Row size.** About 550 bytes per sharing rider plus the class list: 402 KB at 700 riders on a 250-class
   challenge. It passes 1 MB at about 1,800 and D1's 2 MB row limit at about 3,600. Each entry write rewrites the
@@ -110,6 +114,8 @@ unless three figures are given (50 / 300 / 1,000). Each scenario's name in the r
 | `GET /group-ride` | — | 170 / 396 / 1,027 | about 125 + 3 per reply; a third of riders reply in the seed |
 | `POST /group-ride` | — | the card + 4 | |
 
+- **Baseline:** we can't see your dashboard. At under 1% of each allowance this fits unless today's usage is
+  already near half. Can you add today's figures?
 - **Month at 1,000 riders.** Today's usage is the beta's 17 riders on Jim's account, not yours. At the beta's
   rate: 588 riders active a day, 2.6 snapshot writes each (syncs, hand marks), and a guess of 3 buddies views,
   2 group-ride cards and 1 friends call each.

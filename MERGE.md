@@ -188,7 +188,10 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
       2d6cf035)**, adopting a1acd21e (`syncSpans`, scenario names give their rider). `check` and `test:all` pass
       locally on the identical tree (1,683 pool, 163 Node tests). MR text in `merge/mr-02b-buddies-friends-group-ride.md`,
       rewritten to Sean's !55 preferences (findings first, short bullets, no session link, each "a test pins X" checked
-      by breaking X); **not opened yet** (waiting for Jim's go). Decisions and figures below.
+      by breaking X); **not opened yet** (waiting for Jim's go). Jim's pre-MR answers (Dec 8): ship with the view's CPU
+      as is and revisit at 400 riders sharing one challenge (bit sets or a cached view); the MR asks Sean first to
+      confirm entry updates over his Dec 6 rebuild-on-write plan; the old `claude/rider-routes-2b` branch is deleted;
+      the cost section asks Sean for today's baseline figures. Decisions and figures below.
 **Phase 2b as built (Dec 8), for the UI phase and the data move:**
 - Routes (`src/rpz/buddies.ts`, registered in `rider-api.ts`): `GET /buddies/:id`, `GET /friends`,
   `GET /friends/search?q=`, `POST /friends {username, on}`, `GET /group-ride?key=sat`, `POST /group-ride {key?,
