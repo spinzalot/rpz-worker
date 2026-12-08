@@ -133,7 +133,10 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 - **Ordinary sync ≤150 rides reads only nearby classes** (`classes_by_air`); bigger = full read.
 - **Peloton API is unofficial**: retries 5xx/429, rescue paging around broken workouts.
 - **Strava**: Strava approved 999 athletes (Dec 8, 2026); Connect is open to every rider (no gate in worker or UI).
-  Strava's API rate limits (per app, every 15 min and daily) are separate from athlete capacity: watch them as riders connect.
+  App rate limits (shared by all riders): overall 600 / 15 min, 6,000 / day; reads (GETs) 300 / 15 min, 3,000 / day.
+  Cost in reads: Graph ⚡ from a class = 2 (activity search + streams); Recent rides = 1 per page of 10, graphing one = 1;
+  Connect = 1. Token refreshes and deauthorize are POSTs (overall only). Saved Peloton power is used first and costs none;
+  the page caches each graph for the session. A 429 shows "Strava is busy… try again in 15 minutes".
 - **Max HR** comes from Peloton via `&mhr=` (device-only); field names `customized_max_heart_rate` /
   `default_max_heart_rate` not yet confirmed live.
 - **Hand marks (gray ✓):** one `toggleManual` for both kinds. Programs: long-press a grid day (`toggleManual(week, slot)`).
