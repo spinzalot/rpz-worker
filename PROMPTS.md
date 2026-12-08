@@ -79,6 +79,27 @@ Start with a short plan before any code. Ask me anything MERGE.md doesn't settle
 Update MERGE.md/FEATURES.md, commit, and draft the MR text (Sean's template, cost section filled in), but don't open the MR until I say so.
 ```
 
+## Merge 2a follow-up: RPZ rows-read scenarios
+```
+Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
+Goal: make the RPZ rider routes' rows-read figures reproducible in Sean's own tool. MR !54 (phase 2a, merged
+Dec 8) measured them once with a test that was never committed, and his review asked for a way to rerun them.
+Add RPZ scenarios to his `npm run measure:rows` (worker/scripts/measure-rows.ts and scripts/lib; see his
+README "Measuring rows read"): seed synthetic data into the local RPZ_DB (challenges and classes shaped like
+scripts/measure-rpz-db.mjs's: 4 challenges, 446 classes; riders at 50, 300 and 1,000, with 300 rides each and
+one with 1,000, 5 saved rides each), then print rows read, rows written and plans for each 2a route's batches,
+built by the routes' own query functions (riders.ts, power.ts), not copies.
+Scenarios: profile, progress (36- and 250-class), settings, challenge view, join, power-save, manual on/off,
+power save (1 and 5 rides), trace, power-on, sync ordinary (0 and 3 new rides), sync 500-ride part and last part.
+Done when it reproduces MR !54's table (profile 54, progress 210 / 1,314, sync 124 / 1,426, part 547 / 1,864,
+the same at every rider count) or explains each difference, and 2b can add buddies scenarios the same way.
+Out of scope: changing any route or query; buddies (2b).
+Files: Sean's worker/scripts/measure-rows.ts, scripts/lib/*, worker/README.md, package.json if needed;
+rpz-worker/scripts/measure-rpz-db.mjs (seed shapes), merge/mr-02a-rider-routes.md (the table).
+Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+Update MERGE.md/FEATURES.md, commit, and draft the MR text (Sean's template, cost section filled in), but don't open the MR until I say so.
+```
+
 ## Merge phase 2b: buddies, friends, group ride
 ```
 Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
