@@ -8,7 +8,7 @@
 
 The first RPZ rider routes on `RPZ_DB` (merge plan phase 2a), on your cookie session and accounts, one route per
 action under `/rpz/api` (`src/rpz/rider-api.ts`; queries in `riders.ts` and `power.ts`; `match.ts` and
-`dates.ts` ported unchanged from RPZ Challenges):
+`dates.ts` ported from RPZ Challenges, the same behaviour on random input: see the port check in the thread):
 
 - `GET /profile?challenge=ID`: the rider's profile (Peloton username, visibility, saved rides, the challenge
   picker, classes added since the last sync) with that challenge's progress; `rider: null` until the account joins
