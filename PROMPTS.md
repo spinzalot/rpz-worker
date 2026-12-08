@@ -115,6 +115,14 @@ Start with a short plan before any code. Ask me anything MERGE.md doesn't settle
 Update MERGE.md/FEATURES.md, commit, and draft the MR text (Sean's template, cost section filled in), but don't open the MR until I say so.
 ```
 
+## Merge phase 2b, part 2: move onto main and open the MR
+```
+Read CLAUDE.md and MERGE.md (rpz-worker) first, especially "Phase 2b as built" and the !55 notes. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
+Goal: 2b (buddies, friends, group ride) is built on branch claude/rider-routes-2b (a863ed71), on !55's pre-review head cf9e0a01. !55 merged with Sean's fixes (2d6cf035), so move 2b onto main: download main's worker/, re-apply 2b's commit (diff cf9e0a01..a863ed71), resolve conflicts with Sean's a1acd21e (syncSpans in match.ts used by the sync scenarios; scenario names say which rider they run as, so name 2b's new scenarios the same way; README wording). Then npm ci, npm run check, npm run test:all, and rerun `npm run measure:rows -- --rpz --riders 50,300,1000` to refresh the figures in merge/mr-02b-buddies-friends-group-ride.md and README.
+Update the MR text to Sean's !55 review preferences: no Claude session link, short bullets, lead with findings, every claim about what a test pins must be true (check by breaking the thing it pins).
+Push as a new branch from main with the commits API only after check and test:all pass. Update MERGE.md/FEATURES.md, commit, push. Don't open the MR until I say so.
+```
+
 ## Merge phase 2c: Strava and final cleanup
 ```
 Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
