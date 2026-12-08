@@ -164,7 +164,7 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
       local RPZ_DB per rider count, seeded (`seedRpz`), every 2a route measured from its own query functions, pinned
       to the routes by `test/measure-rpz.test.ts`. Branch `claude/rpz-measure-rows` pushed Dec 8 (cf9e0a01, one commit
       on bdb1e4de; `check` and `test:all` pass locally on the identical tree); MR text in
-      `merge/mr-02a1-rpz-measure-rows.md`; **MR not opened yet** (Jim opens it). Findings below.
+      `merge/mr-02a1-rpz-measure-rows.md`; **MR !55 opened Dec 8**. Findings below.
 **Rows-read scenarios (Dec 8), for 2b and later:**
 - Figures are the same at 50, 300 and 1,000 riders for every route. As a 300-ride rider: profile 54 (+ 1,302 for
   250-class progress in the same batch), progress 206 / 1,305 (1,000-ride rider: 264 / 1,818), join 51 (second join

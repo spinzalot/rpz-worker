@@ -41,7 +41,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
 | Phase 2a follow-ups | MR !54 merged Dec 8 (bdb1e4de), live on staging (Dec 8). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit); his staging preview build of 08baeb36 showed Failed | Sean | S |
-| RPZ rows-read scenarios | `npm run measure:rows -- --rpz` on Sean's worker: branch `claude/rpz-measure-rows` pushed Dec 8, MR text ready (`merge/mr-02a1-rpz-measure-rows.md`) | Jim opens the MR; Sean reviews | S |
+| RPZ rows-read scenarios | `npm run measure:rows -- --rpz` on Sean's worker: branch `claude/rpz-measure-rows`, **MR !55 opened Dec 8** (text in `merge/mr-02a1-rpz-measure-rows.md`) | Sean's review | S |
 
 ## To build (suggested order)
 
