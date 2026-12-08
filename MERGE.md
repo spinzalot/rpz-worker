@@ -129,8 +129,8 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [x] Split into three MRs (Jim, Dec 7; prompts in PROMPTS.md):
 - [x] 2a: profile, join, settings, challenge view, progress, sync (full sync in 500-ride parts), hand marks,
       Peloton saved power, `/power-on`. Branch `claude/rider-routes-2a` pushed Dec 7 (one commit, `check` and
-      `test:all` pass locally on the identical tree); MR text in `merge/mr-02a-rider-routes.md`; **MR !54 opened Dec 7**,
-      waiting on Sean's review. Decisions below.
+      `test:all` pass locally on the identical tree); MR text in `merge/mr-02a-rider-routes.md`; **MR !54 opened Dec 7**; Sean approved with suggestions Dec 8 and pushed fixes himself (c3d5c4d).
+      Decisions below.
 **Phase 2a as built (Dec 7), for the later phases:**
 - Routes (`src/rpz/rider-api.ts` in Sean's worker; queries `riders.ts`, `power.ts`; `match.ts`, `dates.ts` ported
   unchanged): `GET /profile?challenge=ID` (was `me`/`boot`: profile plus that challenge's progress, no buddies;
@@ -144,10 +144,14 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   structured (`cycling`, `matched`, `added`, `challenges: [{id, done, total}]`, `newly`, `misses`, `missCount`)
   plus the old `report` text, and `profile` except on non-final parts. Hand marks are `POST /manual {challengeId,
   classId, on}` (explicit on/off, not a toggle), so the page sends the state it shows.
-- **Full sync in parts:** at most 500 rides a request (`SYNC_MAX_RIDES`, about 1.5 ms of matching; 10k rides in
-  one request measured 45–50 ms). The browser splits the trimmed CSV (header on each part) and sends
-  `part: {index, count}` in order, stopping on an error. Each part stores its rides; only the last records the
-  sync (`last_sync_on`, `full_owed`), so an unfinished full sync still leaves the rider owing one.
+- **Full sync in parts:** at most 500 rides a request (`SYNC_MAX_RIDES`; matching takes about 1 ms for 500 rides
+  with numeric offsets, 6 ms with zone names like `(CDT)`). The browser splits the trimmed CSV (header on each part)
+  and sends `part: {index, count}` in order, stopping on an error. Each part stores its rides; only the last records
+  the sync (`last_sync_on`, `full_owed`), so an unfinished full sync still leaves the rider owing one.
+- **Full or ordinary is never guessed (Sean's fix, Dec 8):** a request with `part` is full unless it says
+  `full: false`; a single request is ordinary unless it says `full: true`. The page must send `full: true` for a
+  whole-history sync that fits in one request. A rider's first ordinary sync leaves every active challenge owing a
+  full one. The 500 cap counts lines ended by `\r` too.
 - **Usernames:** `/join` allows a name another account holds (Jim, Dec 7) and answers `sharedName: {accounts,
   signIn: ['Discord'…]}` for a hint ("if that's you, sign in that way and link"); the beta's `peloton:` history
   claim is gone. `/power-on` is on when any holder has saving on.

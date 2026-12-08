@@ -40,7 +40,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
-| Merge phase 2a MR | MR !54 (opened Dec 7): review, any fixes, merge | Sean's review | S |
+| Merge phase 2a MR | MR !54: approved with suggestions Dec 8, Sean pushed fixes (c3d5c4d). Left: rate limits + `/power-on` `fresh`, `sharedName` wording, rows-read script, "ported unchanged" check, 25-ride insert on staging, Sean's baseline figures | Jim's decisions | S |
 
 ## To build (suggested order)
 
