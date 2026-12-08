@@ -22,6 +22,9 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Settings › Graphs (Peloton ✓ · Strava pending), one-line saved-rides summary
 - HR zones: Max HR from Peloton (`&mhr=`), red-box nudge when empty
 - Recent rides (saved Peloton rides + Strava)
+- Settings › Progress page (Dec 8): hide the Saturday ride card and/or the 📈 Recent rides button, both on by
+  default, kept per device (localStorage `rpzShowRide`/`rpzShowRecent`); a hidden card isn't fetched, a `?ride=` link
+  still opens it
 - Sign-in with Discord or Google, link/unlink methods
 - Admin: lists (Strava/Discord/Google/joined), Usage + Cloudflare import, Feedback list with delete
 - 💬 Beta feedback (Settings), pinged to Jim's private Discord server (`FEEDBACK_WEBHOOK`, set Dec 5)
@@ -31,7 +34,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Merge phase 1: rider tables in Sean's RPZ_DB (MR !53, merged Dec 7; his review changes in MERGE.md)
 - Merge phase 2a built (Dec 7): profile, progress, sync (full sync in 500-ride parts), hand marks, saved power and
   `/power-on` on Sean's worker; MR !54 opened Dec 7
-- Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all six (Dec 6: `manual_library`)
+- Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all seven (Dec 8: `progress_cards`)
 
 ## In progress / waiting on someone
 

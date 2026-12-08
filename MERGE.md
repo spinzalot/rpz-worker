@@ -184,7 +184,8 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 ### 3. UI
 - [x] Mockup agreed with Sean (Dec 5; answers in the Decisions log): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
 - [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right
-- [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections
+- [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections (keep Settings › Progress page:
+      show/hide the Saturday ride card and Recent rides button, on by default, per device; added to the beta Dec 8)
 - [ ] Help/Privacy merged into Sean's /help and /privacy (privacy covers everything stored)
 - [ ] Rides Sync bookmarklet pointing at sourdoughrides.com. Note for Sean's MR: `peloton-sync.js` also runs as
       the "Rides Sync" Apple Shortcut (Run JavaScript on Webpage), so its `completion()` handling (call it at once
