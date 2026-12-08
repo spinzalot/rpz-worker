@@ -158,6 +158,24 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   claim is gone. `/power-on` is on when any holder has saving on.
 - **Hooks for 2b** (the buddies snapshot): sync's last part (or an unchunked sync) with new rides, `/manual`,
   `/join`, `/settings` (visibility), and account delete in `api.ts`.
+- [x] 2a follow-up: RPZ scenarios in Sean's `npm run measure:rows` (`-- --rpz [--riders 50,300,1000]`): a throwaway
+      local RPZ_DB per rider count, seeded (`seedRpz`), every 2a route measured from its own query functions, pinned
+      to the routes by `test/measure-rpz.test.ts`. Branch `claude/rpz-measure-rows` pushed Dec 8 (cf9e0a01, one commit
+      on bdb1e4de; `check` and `test:all` pass locally on the identical tree); MR text in
+      `merge/mr-02a1-rpz-measure-rows.md`; **MR not opened yet** (Jim opens it). Findings below.
+**Rows-read scenarios (Dec 8), for 2b and later:**
+- Figures are the same at 50, 300 and 1,000 riders for every route. As a 300-ride rider: profile 54 (+ 1,302 for
+  250-class progress in the same batch), progress 206 / 1,305 (1,000-ride rider: 264 / 1,818), join 51 (second join
+  61), settings 57, challenge view 66, power switch 56, hand mark 7 / 6, power save 27 / 47, trace 5, `/power-on` 3,
+  ordinary sync 240 (3 new in a 250-class challenge: 1,534), 500-ride part 1,492 with none new / 3,409 with 100,
+  last part 2,864 (1,000-ride rider). Each difference from !54's table is explained in the MR text: !54's seed had
+  15 type rules (grid order reads 23, not 8), measured a second join, and its sync files spanned fewer air-time
+  ranges and started near the newest stored rides.
+- A sync reads about 4 rows per air-time range of the file's classes (at most 40 ranges in an ordinary sync), and
+  each part reads the rider's stored rides from its first ride on (a primary-key range): the first part of a
+  re-sync by a 1,000-ride rider reads all 1,002. New riders have nothing stored, so their parts read almost none.
+- 2b adds buddies, friends and group-ride scenarios to `RPZ_SCENARIOS` (scripts/lib/measure-rpz.ts; the seed already
+  has friends and RSVPs); `--sql` measures draft statements against the seeded RPZ_DB.
 - [ ] 2b: buddies (snapshot: full rebuild vs entry update, hooked into every write), friends, group ride
 - [ ] 2c: Strava (encrypted tokens), Jim's admin views via Sean's roles, feedback (if wanted), check
       every action is ported or dropped

@@ -122,9 +122,11 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   Cloud sessions: `pip install playwright==<node playwright version> --break-system-packages`, then run
   with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers` (no browser download).
 - Usage: Settings › Admin › Usage (rows read per rider per day; free plan 5M rows read/day).
-- Merge cost figures: `node scripts/measure-rpz-db.mjs --worker <Sean's worker dir> --riders N --rides R [--plan]`
-  applies Sean's `migrations-rpz/` to a throwaway local D1, seeds synthetic riders, prints rows read/written
-  and plans per draft query plus buddies snapshot size (needs `npm ci` in Sean's worker first).
+- Merge cost figures for routes on Sean's worker: in his `worker/`, `npm run measure:rows -- --rpz [--riders 50,300,1000]
+  [--only <text>] [--plan] [--sql "…"]` seeds a throwaway local RPZ_DB per rider count and prints rows read/written and
+  plans for every RPZ route (scenarios in `scripts/lib/measure-rpz.ts`, pinned by `test/measure-rpz.test.ts`; ~30 s).
+  Draft SQL before a route exists: `node scripts/measure-rpz-db.mjs --worker <Sean's worker dir> --riders N --rides R
+  [--plan]` (this repo; also prints the buddies snapshot size; needs `npm ci` in Sean's worker first).
 - Port check: `node --experimental-strip-types scripts/compare-match-port.ts <Sean's worker dir> [files]` compares this
   repo's match.ts/dates.ts with the merged copies on random input (exit 1 on any difference). Rerun after editing either.
 
