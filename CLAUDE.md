@@ -168,6 +168,11 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 - **Merged rider API (phase 2a, Sean's worker):** one route per action under `/rpz/api` in `src/rpz/rider-api.ts`
   (cookie session; plain JSON with `{error}` + status, not our `{ok,data}`). A sync takes at most 500 rides, so a
   full sync goes in parts and only the last part records it. Response shapes: MERGE.md "Phase 2a as built".
+- **Merged buddies (phase 2b, Sean's worker, `src/rpz/buddies.ts`):** `buddies_snapshot` holds per challenge the
+  classes and each sharing rider's done list; each write rewrites only the writer's entry in D1, the whole row is
+  rebuilt only when missing or stale. **A migration there that adds, retires or changes a challenge's classes deletes
+  that challenge's `buddies_snapshot` row.** The buddies view sends done lists; the page drops the viewer's own done
+  classes. Friend search matches the start of a name; RSVP names follow visibility. Shapes: MERGE.md "Phase 2b as built".
 - **Free plan limits**: 100k requests/day, 10 ms CPU/request, D1 5M reads / 100k writes per day.
 
 ## Session rules

@@ -178,7 +178,35 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   re-sync by a 1,000-ride rider reads all 1,002. New riders have nothing stored, so their parts read almost none.
 - 2b adds buddies, friends and group-ride scenarios to `RPZ_SCENARIOS` (scripts/lib/measure-rpz.ts; the seed already
   has friends and RSVPs); `--sql` measures draft statements against the seeded RPZ_DB.
-- [ ] 2b: buddies (snapshot: full rebuild vs entry update, hooked into every write), friends, group ride
+- [x] 2b built Dec 8: buddies (entry update, not full rebuild), friends, group ride. Branch `claude/rider-routes-2b`
+      pushed Dec 8 (a863ed71, one commit on !55's cf9e0a01; `check` and `test:all` pass locally on the identical tree);
+      MR text in `merge/mr-02b-buddies-friends-group-ride.md`; **not opened yet** (waiting for Jim's go). Decisions and
+      figures below.
+**Phase 2b as built (Dec 8), for the UI phase and the data move:**
+- Routes (`src/rpz/buddies.ts`, registered in `rider-api.ts`): `GET /buddies/:id`, `GET /friends`,
+  `GET /friends/search?q=`, `POST /friends {username, on}`, `GET /group-ride?key=sat`, `POST /group-ride {key?,
+  eventId, status}` (`""` takes an answer back; 409 for a ride no longer shown).
+- **Snapshot: each write rewrites only the writer's entry** (one `json_set` statement computed in D1); the whole row is
+  rebuilt only when missing or stale (classes or dates changed): by the view (second round trip) or by a sync (same
+  statement); a hand mark/join/settings empties a stale row (`{}`). Hooks: sync (each touched challenge, every part),
+  `/manual`, `/join`, `/settings` (name/visibility; Nobody removes), `/delete` (entry removed before the account).
+  Row JSON: `{v, d: [count_from, count_to], w: [from, to] epoch, c: [[id, title, instructor, len, type, air, program,
+  week, slot]…], r: {account_id: {u, d, v, x: [done indexes into c]}}}`.
+- **A migration that adds, retires or changes a challenge's classes must `DELETE FROM buddies_snapshot WHERE
+  challenge_id = …`** (README rule; the write-time comparison catches one that forgets).
+- **Response shapes the UI adapts to:** the buddies view sends `{challenge, visibility, classes: [{id, title,
+  instructor, len, type, air, program, week, slot}], riders: [{username, discord, friend, done: [class indexes]}]}`:
+  the page drops the viewer's done classes (it has their progress), filters by selected riders/programs, counts and
+  sorts (Jim, Dec 8: "Browser drops"). Friends entries are `{username, sharing, accounts}` (a name several accounts
+  use is listed once). Group ride adds `others: {in, maybe}` (replies the viewer may not see by name).
+- **Choices (Jim, Dec 8):** RSVP names follow visibility (Everyone; Friends: riders they list; always yourself);
+  friend search matches the start of a name (index range), not "contains"; adding a name lists every account using it.
+- **Figures** (300-ride rider; `measure:rows -- --rpz --riders 50,300,1000`): buddies view 20 rows at any count;
+  rebuild 44k/244k/803k at 50/300/1,000 riders; entry about 2,900–3,600 rows (hand mark 3,551, ordinary sync with 3
+  new 4,475, settings 969, join 958, start sharing 5,283); friends 15, search ≤ 43, add/remove 26/27; group ride
+  125 + 3 per reply. Month at 1,000 riders ≈ 165M rows read (0.7% of 25B) vs ≈ 9B (36%) rebuilding on every write.
+  Snapshot ≈ 550 bytes per sharing rider + class list: 402 KB at 700 sharing riders (250 classes), 2 MB at ≈ 3,600.
+  View CPU ≈ 1.6 ms at 700 riders (parse, filter, send).
 - [ ] 2c: Strava (encrypted tokens), Jim's admin views via Sean's roles, feedback (if wanted), check
       every action is ported or dropped
 ### 3. UI
@@ -246,6 +274,4 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   match.ts/dates.ts and the port on the same random input (Dec 8: 13,000 files, ~830k comparisons, no differences).
 
 ## Open questions
-- Buddies snapshot: full rebuild on every write (Sean's Dec 6 plan) vs patching the writer's entry (see
-  Buddies above: 36% vs 1.7% of D1 reads at 1,000 riders). Decided in the buddies MR; doesn't block phase 1.
 - Reddit sign-in (deferred): would need Sean's provider CHECK widened.
