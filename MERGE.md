@@ -215,11 +215,11 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 
 - Dec 8, MR !54 review (Jim): `/power-on` keeps `fresh` (dropping it would need a Rides Sync release for a
   small edge case); ask Sean for a per-visitor (IP) limit on `/power-on` only, e.g. 30 a minute, by a Cloudflare
-  rule or in code, his choice. No limits on the signed-in `POST /sync` and `POST /power`.
+  rule or in code, his choice. No limits on the signed-in `POST /sync` and `POST /power`. `/join`'s `sharedName`
+  says only that another account uses the name (no count, no sign-in method); the page says "if that's you, sign
+  in the way you did before and link this one".
 
 ## Open questions
-- `/join`'s `sharedName` names how another account with the same username signs in (as the beta's refusal did).
-  Asked Sean in the 2a MR whether to keep that or say only "another account uses this name".
 - Buddies snapshot: full rebuild on every write (Sean's Dec 6 plan) vs patching the writer's entry (see
   Buddies above: 36% vs 1.7% of D1 reads at 1,000 riders). Decided in the buddies MR; doesn't block phase 1.
 - Reddit sign-in (deferred): would need Sean's provider CHECK widened.
