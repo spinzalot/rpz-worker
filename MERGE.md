@@ -130,7 +130,9 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [x] 2a: profile, join, settings, challenge view, progress, sync (full sync in 500-ride parts), hand marks,
       Peloton saved power, `/power-on`. Branch `claude/rider-routes-2a` pushed Dec 7 (one commit, `check` and
       `test:all` pass locally on the identical tree); MR text in `merge/mr-02a-rider-routes.md`; **MR !54 opened Dec 7**; Sean approved with suggestions Dec 8 and pushed fixes himself (c3d5c4d, 87c7652); **merged Dec 8
-      (bdb1e4de)**. Decisions below.
+      (bdb1e4de)**, **live on staging** (checked Dec 8: `GET /rpz/api/power-on?u=test` answers `{"on":false}`, so the
+      route, the `RPZ_SIGNIN` flag and RPZ_DB's rider tables are there; no build status reaches GitLab, so check
+      staging itself or Cloudflare's Deployments page). Decisions below.
 **Phase 2a as built (Dec 7), for the later phases:**
 - Routes (`src/rpz/rider-api.ts` in Sean's worker; queries `riders.ts`, `power.ts`; `match.ts`, `dates.ts` ported
   unchanged): `GET /profile?challenge=ID` (was `me`/`boot`: profile plus that challenge's progress, no buddies;
