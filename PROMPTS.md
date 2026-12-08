@@ -186,8 +186,8 @@ Update CLAUDE.md/FEATURES.md and commit when done.
 ## Feature 12: Strava capacity
 ```
 Read CLAUDE.md (rpz-worker) first.
-Goal: apply to Strava for more than 10 athletes, after deciding whose Strava app is used after the merge.
-In scope: the application text, screenshots list, privacy/brand checks.
+Goal: decide whose Strava app is used after the merge (ours now has 999 athletes, approved Dec 8, 2026).
+In scope: the decision, any re-application text, privacy/brand checks.
 Out of scope: code.
 Start with a short plan before any drafting.
 Update CLAUDE.md/FEATURES.md and commit when done.

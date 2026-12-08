@@ -64,7 +64,7 @@ Its own CLAUDE.md holds the Help/Privacy/What's new rules.
 | `manual` | (`rider_id`, `challenge_id`, `peloton_class_id`) | hand marks (gray ✓): program days and library classes |
 | `friends` | (`rider_id`, `friend_id`) | one-way friend lists |
 | `group_rsvps` | (`event_id`, `rider_id`) | Saturday ride In/Maybe/Out |
-| `strava_links` | `rider_id` | Strava tokens (10-athlete limit) |
+| `strava_links` | `rider_id` | Strava tokens (999-athlete capacity) |
 | `power_traces` | (`rider_id`, `workout_id`) | last 5 rides' watts/HR/cadence, FTP, title |
 | `feedback` | `id` | rider notes |
 | `admins`, `admin_riders` | email / rider_id | who is admin |
@@ -132,7 +132,8 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   challenges never ask; one full sync clears all.
 - **Ordinary sync ≤150 rides reads only nearby classes** (`classes_by_air`); bigger = full read.
 - **Peloton API is unofficial**: retries 5xx/429, rescue paging around broken workouts.
-- **Strava**: 10 athletes until Strava approves more; UI shows "pending Strava expansion".
+- **Strava**: Strava approved 999 athletes (Dec 8, 2026); Connect is open to every rider (no gate in worker or UI).
+  Strava's API rate limits (per app, every 15 min and daily) are separate from athlete capacity: watch them as riders connect.
 - **Max HR** comes from Peloton via `&mhr=` (device-only); field names `customized_max_heart_rate` /
   `default_max_heart_rate` not yet confirmed live.
 - **Hand marks (gray ✓):** one `toggleManual` for both kinds. Programs: long-press a grid day (`toggleManual(week, slot)`).

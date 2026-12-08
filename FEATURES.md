@@ -14,7 +14,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Celebrations (confetti/fireworks, 🎉 setting)
 - Ride buddies and friends (search, add, visibility)
 - Saturday group ride: countdown, In/Maybe/Out, lavender Start → class timer, confetti, #ride-chatter, `?ridedemo=N`
-- Graph ⚡: power over target zones, HR/RPM strips, FTP, copy/share; Strava (10 seats) and **Saved power** (last 5 Peloton rides)
+- Graph ⚡: power over target zones, HR/RPM strips, FTP, copy/share; Strava (999 seats, open to all) and **Saved power** (last 5 Peloton rides)
 - Settings › Graphs (Peloton ✓ · Strava pending), one-line saved-rides summary
 - HR zones: Max HR from Peloton (`&mhr=`), red-box nudge when empty
 - Recent rides (saved Peloton rides + Strava)
@@ -50,7 +50,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | 9 | Full sync in chunks | Keep each request under the CPU budget for 10K-ride histories | — (before or during 5) | M |
 | 10 | Timer `#at=` MR | Late joiners start the Sean timer where the group is | Sean deploys `#at=` | S |
 | 11 | Library challenges as filters | Define a challenge by instructor/type/length instead of a class list (e.g. all of Denis's PZ rides) | Sean's DB copy | M |
-| 12 | Strava capacity | Apply for more than 10 athletes | Decide whose Strava app after merge | S |
+| 12 | Strava capacity | ~~Apply for more than 10 athletes~~ Done Dec 8: 999 approved, UI gate removed. Left: decide whose Strava app after merge | Merge | S |
 | 13 | Program Designer | Admin tool to draft 6/9-week programs (TSS ramp, recency, instructors) | Sean's per-class data, after merge | L |
 | 14 | Early-bird Saturday ride | Second group ride slot | Demand | S |
 | — | Reddit sign-in | Deferred: Reddit approval unlikely (see CLAUDE.md) | Reddit | — |
