@@ -213,6 +213,10 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   (folded into `visibility`, default `Nobody`) and `status`; `joined_on` → `created_at`. Other columns keep
   their names. `classes`, `manual`, `buddies_snapshot` cascade from `challenges`.
 
+- Dec 8, MR !54 review (Jim): `/power-on` keeps `fresh` (dropping it would need a Rides Sync release for a
+  small edge case); ask Sean for a per-visitor (IP) limit on `/power-on` only, e.g. 30 a minute, by a Cloudflare
+  rule or in code, his choice. No limits on the signed-in `POST /sync` and `POST /power`.
+
 ## Open questions
 - `/join`'s `sharedName` names how another account with the same username signs in (as the beta's refusal did).
   Asked Sean in the 2a MR whether to keep that or say only "another account uses this name".
