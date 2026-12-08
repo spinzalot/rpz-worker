@@ -226,12 +226,16 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 ### 3. UI
 - [x] Mockup agreed with Sean (Dec 5; answers in the Decisions log): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
 - [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right
-- [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections (keep Settings › Progress page:
-      show/hide the Saturday ride card and Recent rides button, on by default, per device; added to the beta Dec 8)
+- [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections. The beta's two Progress page
+      switches (Saturday ride card, 📈 Recent rides; both shown by default, per device) go **inside Settings › Classes**
+      with its other switches, not in a section of their own (Jim, Dec 8)
 - [ ] Help/Privacy merged into Sean's /help and /privacy (privacy covers everything stored)
-- [ ] Rides Sync bookmarklet pointing at sourdoughrides.com. Note for Sean's MR: `peloton-sync.js` also runs as
-      the "Rides Sync" Apple Shortcut (Run JavaScript on Webpage), so its `completion()` handling (call it at once
-      when defined, then keep working in the page) must stay; both builds come from the one file.
+- [ ] Rides Sync pointing at sourdoughrides.com. **iPhone/iPad: the Shortcut only** (no bookmark set-up, no "Copy
+      the link" step); **computers and Android: the Chrome (or other browser) bookmark**; the Peloton workouts CSV
+      stays on every device as the backup for when a Peloton API change breaks the script (Jim, Dec 8). Note for
+      Sean's MR: `peloton-sync.js` also runs as the "Rides Sync" Apple Shortcut (Run JavaScript on Webpage), so its
+      `completion()` handling (call it at once when defined, then keep working in the page) must stay; both builds
+      come from the one file.
 ### 4. Data move
 - [ ] Export/transform script + dry run on staging
 - [ ] Count and spot-check
@@ -241,8 +245,8 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [ ] Beta read-only + banner pointing to sourdoughrides.com
 - [ ] Rides Sync: the bookmarklet and the Shortcut both have the app URL and the `/power-on` URL built in. Publish a
       new Shortcut (new iCloud link) pointing at sourdoughrides.com, bump `VERSION` (and the app's
-      `RIDES_SYNC_VERSION`) so older bookmarks and Shortcuts get the update message, and put the new link in
-      Sean's Help and Sync UI
+      `RIDES_SYNC_VERSION`) so older bookmarks and Shortcuts get the update message (on iPhone/iPad it points to the
+      new Shortcut, not a new bookmark), and put the new link in Sean's Help and Sync UI
 - [ ] Announce (Discord, Reddit)
 - [ ] Retire rpz-worker after the rollback window
 
@@ -286,6 +290,10 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   (2b's snapshot cost question needs numbers Sean can rerun).
   "Ported unchanged" is now checked: `scripts/compare-match-port.ts <merged worker dir>` runs this repo's
   match.ts/dates.ts and the port on the same random input (Dec 8: 13,000 files, ~830k comparisons, no differences).
+- Dec 8 (Jim, for the UI phase): the Progress page switches (Saturday ride card, Recent rides; shown by default)
+  live in Settings › Classes on sourdoughrides.com. Rides Sync on iPhone/iPad is the Shortcut only (most iOS riders
+  are expected to use it); the bookmark stays for Chrome on computers; the CSV download stays as the backup.
+  The beta keeps its current Sync panel and Settings until cutover.
 
 ## Open questions
 - Reddit sign-in (deferred): would need Sean's provider CHECK widened.
