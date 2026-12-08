@@ -228,7 +228,10 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right
 - [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections. The beta's two Progress page
       switches (Saturday ride card, 📈 Recent rides; both shown by default, per device) go **inside Settings › Classes**
-      with its other switches, not in a section of their own (Jim, Dec 8)
+      with its other switches, not in a section of their own (Jim, Dec 8). Classes then holds: show retired classes
+      I've done (**off** by default), show Peloton program rides (**on**), 🎉 celebrate new check marks (on), the ride
+      card (on), Recent rides (on). Retired/program match `GET /progress/:id`'s defaults (`?retired=1`, `?programs=0`
+      change them).
 - [ ] Help/Privacy merged into Sean's /help and /privacy (privacy covers everything stored)
 - [ ] Rides Sync pointing at sourdoughrides.com. **iPhone/iPad: the Shortcut only** (no bookmark set-up, no "Copy
       the link" step); **computers and Android: the Chrome (or other browser) bookmark**; the Peloton workouts CSV
