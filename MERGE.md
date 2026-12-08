@@ -183,10 +183,12 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   re-sync by a 1,000-ride rider reads all 1,002. New riders have nothing stored, so their parts read almost none.
 - 2b adds buddies, friends and group-ride scenarios to `RPZ_SCENARIOS` (scripts/lib/measure-rpz.ts; the seed already
   has friends and RSVPs); `--sql` measures draft statements against the seeded RPZ_DB.
-- [x] 2b built Dec 8: buddies (entry update, not full rebuild), friends, group ride. Branch `claude/rider-routes-2b`
-      pushed Dec 8 (a863ed71, one commit on !55's cf9e0a01; `check` and `test:all` pass locally on the identical tree);
-      MR text in `merge/mr-02b-buddies-friends-group-ride.md`; **not opened yet** (waiting for Jim's go). Decisions and
-      figures below.
+- [x] 2b built Dec 8: buddies (entry update, not full rebuild), friends, group ride. First built on !55's cf9e0a01
+      (`claude/rider-routes-2b`, a863ed71); moved onto main as **`claude/rider-routes-2b-main` (d89aaaf6, one commit on
+      2d6cf035)**, adopting a1acd21e (`syncSpans`, scenario names give their rider). `check` and `test:all` pass
+      locally on the identical tree (1,683 pool, 163 Node tests). MR text in `merge/mr-02b-buddies-friends-group-ride.md`,
+      rewritten to Sean's !55 preferences (findings first, short bullets, no session link, each "a test pins X" checked
+      by breaking X); **not opened yet** (waiting for Jim's go). Decisions and figures below.
 **Phase 2b as built (Dec 8), for the UI phase and the data move:**
 - Routes (`src/rpz/buddies.ts`, registered in `rider-api.ts`): `GET /buddies/:id`, `GET /friends`,
   `GET /friends/search?q=`, `POST /friends {username, on}`, `GET /group-ride?key=sat`, `POST /group-ride {key?,
@@ -206,12 +208,19 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   use is listed once). Group ride adds `others: {in, maybe}` (replies the viewer may not see by name).
 - **Choices (Jim, Dec 8):** RSVP names follow visibility (Everyone; Friends: riders they list; always yourself);
   friend search matches the start of a name (index range), not "contains"; adding a name lists every account using it.
-- **Figures** (300-ride rider; `measure:rows -- --rpz --riders 50,300,1000`): buddies view 20 rows at any count;
+- **Figures** (each scenario names its rider; `measure:rows -- --rpz --riders 50,300,1000`): buddies view 15–20 rows at any count;
   rebuild 44k/244k/803k at 50/300/1,000 riders; entry about 2,900–3,600 rows (hand mark 3,551, ordinary sync with 3
   new 4,475, settings 969, join 958, start sharing 5,283); friends 15, search ≤ 43, add/remove 26/27; group ride
-  125 + 3 per reply. Month at 1,000 riders ≈ 165M rows read (0.7% of 25B) vs ≈ 9B (36%) rebuilding on every write.
+  125 + 3 per reply. Month at 1,000 riders ≈ 160M rows read (0.6% of 25B) vs up to ≈ 37B rebuilding on every write.
   Snapshot ≈ 550 bytes per sharing rider + class list: 402 KB at 700 sharing riders (250 classes), 2 MB at ≈ 3,600.
-  View CPU ≈ 1.6 ms at 700 riders (parse, filter, send).
+  View CPU (parse, filter, send; Node 22, method in the MR text): 0.8 ms at 210 sharing riders, 2.5–3 ms at 700
+  (405 KB row, 335 KB answer). The earlier 1.6 ms / 240 KB didn't reproduce. Near the 3 ms average ceiling at 700:
+  well past that on one challenge, split the row or cache the view.
+- **Move onto main (Dec 8) found:** the figures are unchanged; settings and hand marks were always measured as the
+  1,000-ride rider (the old text said 300); join under a taken name is 957; the friend search's `q.length < 2`
+  check was redundant (`USERNAME_RE` needs 2+) and is gone; one scenario-name lookup in `measure-rpz.test.ts`
+  followed the renames. Rebuilding the whole row on every write would be up to ≈ 37B rows a month (803k a write),
+  not the ≈ 9B (36%) the draft quoted from !53's 177k.
 - [ ] 2c: Strava (encrypted tokens), Jim's admin views via Sean's roles, feedback (if wanted), check
       every action is ported or dropped
 ### 3. UI

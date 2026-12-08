@@ -165,6 +165,9 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   in its `worker/`; its CI is Cloudflare Workers Builds (`check` + `test:all` on every branch push), but no status
   has reached GitLab since Dec 3: download its `worker/`, run `npm ci` (Greenflagged), `npm run check` and
   `npm run test:all`, and push with the commits API only after they pass.
+- **MR text and commits for Sean's repo (his !55 review):** no Claude session link (Co-Authored-By only); findings
+  first, short bullets; every claim that a test pins something is checked by breaking that thing and seeing the
+  test fail; only figures he can rerun from his repo (`measure:rows`, or a script shown in the MR).
 - **Merged rider API (phase 2a, Sean's worker):** one route per action under `/rpz/api` in `src/rpz/rider-api.ts`
   (cookie session; plain JSON with `{error}` + status, not our `{ok,data}`). A sync takes at most 500 rides, so a
   full sync goes in parts and only the last part records it. Response shapes: MERGE.md "Phase 2a as built".
