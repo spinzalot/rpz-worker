@@ -125,6 +125,8 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 - Merge cost figures: `node scripts/measure-rpz-db.mjs --worker <Sean's worker dir> --riders N --rides R [--plan]`
   applies Sean's `migrations-rpz/` to a throwaway local D1, seeds synthetic riders, prints rows read/written
   and plans per draft query plus buddies snapshot size (needs `npm ci` in Sean's worker first).
+- Port check: `node --experimental-strip-types scripts/compare-match-port.ts <Sean's worker dir> [files]` compares this
+  repo's match.ts/dates.ts with the merged copies on random input (exit 1 on any difference). Rerun after editing either.
 
 ## Gotchas and decisions
 
