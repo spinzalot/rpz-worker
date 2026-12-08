@@ -92,6 +92,10 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
    Sean's `identities`, rewrite it in every rider table (both columns of `friends`), drop email, drop
    usage/admin/feedback tables.
 3. Import into Sean's `RPZ_DB` staging, verify counts and spot-check 3 riders' progress, then prod.
+- **Saved power from before Rides Sync v6:** skip (or delete) `power_traces` rows saved before Dec 7, 2026: their
+  readings are Peloton's every_n=5 values, about 5% high. At most 5 per rider, and they roll off as riders sync
+  (the first v6 sync resends the newest 5 and replaces them). `saved_on` is a date only, so rows v5 saved on the
+  morning of Dec 7 (v6 went out at 11:50 CST) can't be told apart; by cutover they will have rolled off anyway.
 - **Rollback:** keep the beta running read-only for 2 weeks; if the merged site fails, switch the
   beta back to read-write and point riders back (no data written on Sean's side is lost: re-export).
 
@@ -157,7 +161,9 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right
 - [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections
 - [ ] Help/Privacy merged into Sean's /help and /privacy (privacy covers everything stored)
-- [ ] Rides Sync bookmarklet pointing at sourdoughrides.com
+- [ ] Rides Sync bookmarklet pointing at sourdoughrides.com. Note for Sean's MR: `peloton-sync.js` also runs as
+      the "Rides Sync" Apple Shortcut (Run JavaScript on Webpage), so its `completion()` handling (call it at once
+      when defined, then keep working in the page) must stay; both builds come from the one file.
 ### 4. Data move
 - [ ] Export/transform script + dry run on staging
 - [ ] Count and spot-check
@@ -165,6 +171,10 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [ ] Program 30 classes loaded
 - [ ] `RPZ_SIGNIN` on in prod
 - [ ] Beta read-only + banner pointing to sourdoughrides.com
+- [ ] Rides Sync: the bookmarklet and the Shortcut both have the app URL and the `/power-on` URL built in. Publish a
+      new Shortcut (new iCloud link) pointing at sourdoughrides.com, bump `VERSION` (and the app's
+      `RIDES_SYNC_VERSION`) so older bookmarks and Shortcuts get the update message, and put the new link in
+      Sean's Help and Sync UI
 - [ ] Announce (Discord, Reddit)
 - [ ] Retire rpz-worker after the rollback window
 

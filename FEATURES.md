@@ -1,6 +1,6 @@
 # Features
 
-Status as of Dec 7, 2026. Sizes: S = one short session, M = one full session, L = several.
+Status as of Dec 8, 2026. Sizes: S = one short session, M = one full session, L = several.
 Read CLAUDE.md first; merge work also needs MERGE.md.
 
 ## Done
@@ -15,6 +15,10 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Ride buddies and friends (search, add, visibility)
 - Saturday group ride: countdown, In/Maybe/Out, lavender Start → class timer, confetti, #ride-chatter, `?ridedemo=N`
 - Graph ⚡: power over target zones, HR/RPM strips, FTP, copy/share; Strava (10 seats) and **Saved power** (last 5 Peloton rides)
+- **Rides Sync Shortcut** (iOS, Dec 7): the same peloton-sync.js as an Apple Shortcut ("Run JavaScript on Webpage";
+  `completion()` first), offered on iPhone/iPad in the Sync panel and Help
+- **Rides Sync v6** (Dec 7): saved power is true 5 s averages (reads Peloton's 1 s graph; its every_n=5 ran ~5% high);
+  the first v6 sync resends the newest 5 and replaces the old rows; saved-ride graphs show average RPM/HR
 - Settings › Graphs (Peloton ✓ · Strava pending), one-line saved-rides summary
 - HR zones: Max HR from Peloton (`&mhr=`), red-box nudge when empty
 - Recent rides (saved Peloton rides + Strava)

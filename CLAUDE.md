@@ -46,8 +46,10 @@ rpz-worker (this repo):
 | `test/rpz/*.test.ts` | vitest in the Workers runtime; `fixture.ts` seeds a small DB |
 
 redditpz (front end): `index.html` (whole app: HTML, CSS, JS in one file, ~3,600 lines),
-`help.html` (Help topics + What's new), `privacy.html`, `tools/peloton-sync.js` (Rides Sync
-bookmarklet source → `tools/build-bookmarklet.sh` writes it into `index.html`), `tools/timer-sync.js`
+`help.html` (Help topics + What's new), `privacy.html`, `tools/peloton-sync.js` (Rides Sync source, run both
+as the bookmarklet and as the "Rides Sync" Apple Shortcut: `tools/build-bookmarklet.sh` writes the bookmarklet
+into `index.html`, `tools/build-shortcut.sh` writes `tools/rides-sync-shortcut.txt`, the code pasted into the
+Shortcut's one "Run JavaScript on Webpage" action), `tools/timer-sync.js`
 (timer `#at=` bookmarklet, staging), `strava/` (brand assets), `zones.json`, `notes.json`.
 Its own CLAUDE.md holds the Help/Privacy/What's new rules.
 
@@ -111,7 +113,8 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   which holds the greenflagged.dev token (Default has none: 403).
 - Worker: `npm test` (all), `npx vitest run test/rpz/x.test.ts`, `npx tsc --noEmit -p .`,
   `npm run dev` (local), `npm run db:migrate:local`. Deploy = push to `main`.
-- Front end: `sh tools/build-bookmarklet.sh` after editing `tools/peloton-sync.js`; syntax check:
+- Front end: `sh tools/build-bookmarklet.sh` and `sh tools/build-shortcut.sh` after editing
+  `tools/peloton-sync.js`; syntax check:
   `node -e "…new Function(script)…"`; browser tests in redditpz: `python3 tests/run_all.py` (all, with a
   summary) or `python3 tests/<name>.py` (Playwright, real index.html on 127.0.0.1:8123, fake back end from
   `tests/dump.json`). Shared set-up is `tests/harness.py` (`FakeApi().on(action, fn)`, `serve()`,
@@ -132,6 +135,17 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   challenges never ask; one full sync clears all.
 - **Ordinary sync ≤150 rides reads only nearby classes** (`classes_by_air`); bigger = full read.
 - **Peloton API is unofficial**: retries 5xx/429, rescue paging around broken workouts.
+- **Peloton's `performance_graph?every_n=5` is not a 5 s average** (one 45-min ride: 258 W / 696 kJ vs Peloton's
+  246 W / 663 kJ). Rides Sync (v6, Dec 7) reads `every_n=1` and averages each 5 s block itself (second t goes in
+  reading floor((t-1)/5)); totals match Peloton within 1 kJ. `power_traces` stays step 5, ≤5 rows per rider.
+- **Shortcuts' "Run JavaScript on Webpage" stops a script within a few seconds** unless it calls `completion()`.
+  peloton-sync.js calls `completion()` at once when it exists (the Shortcut), then keeps working in the page like
+  the bookmarklet. Keep that when changing it.
+- **Any change to peloton-sync.js:** rebuild the bookmarklet (`build-bookmarklet.sh`) AND the Shortcut
+  (`build-shortcut.sh`), re-share the Shortcut from the Shortcuts app and put its new iCloud link in index.html
+  (Sync panel) and help.html. When riders must update, bump `VERSION` in peloton-sync.js and
+  `RIDES_SYNC_VERSION` in index.html together (older bookmarks/Shortcuts then get the update message). Current:
+  v6, link https://www.icloud.com/shortcuts/f3467bc52443478ab53b21f7deb5d3b0 (shown on iPhone/iPad only).
 - **Strava**: 10 athletes until Strava approves more; UI shows "pending Strava expansion".
 - **Max HR** comes from Peloton via `&mhr=` (device-only); field names `customized_max_heart_rate` /
   `default_max_heart_rate` not yet confirmed live.
