@@ -34,6 +34,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Merge phase 1: rider tables in Sean's RPZ_DB (MR !53, merged Dec 7; his review changes in MERGE.md)
 - Merge phase 2a built (Dec 7): profile, progress, sync (full sync in 500-ride parts), hand marks, saved power and
   `/power-on` on Sean's worker; MR !54 opened Dec 7
+- RPZ rows-read scenarios (`npm run measure:rows -- --rpz` on Sean's worker): MR !55 merged Dec 8 (2d6cf035), with Sean's fixes
 - Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all seven (Dec 8: `progress_cards`)
 
 ## In progress / waiting on someone
@@ -44,8 +45,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
 | Phase 2a follow-ups | MR !54 merged Dec 8 (bdb1e4de), live on staging (Dec 8). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit); his staging preview build of 08baeb36 showed Failed | Sean | S |
-| RPZ rows-read scenarios | `npm run measure:rows -- --rpz` on Sean's worker: branch `claude/rpz-measure-rows`, **MR !55 opened Dec 8** (text in `merge/mr-02a1-rpz-measure-rows.md`) | Sean's review | S |
-| Merge phase 2b: buddies, friends, group ride | Built Dec 8 on Sean's worker: branch `claude/rider-routes-2b` (a863ed71, on !55's branch), entry-update snapshot, 6 routes, measure scenarios; MR text in `merge/mr-02b-buddies-friends-group-ride.md` | Jim's go to open the MR; then Sean's review | M |
+| Merge phase 2b: buddies, friends, group ride | Built Dec 8 on Sean's worker: branch `claude/rider-routes-2b` (a863ed71, on !55's pre-review head; must move onto main after !55's merge), entry-update snapshot, 6 routes, measure scenarios; MR text in `merge/mr-02b-buddies-friends-group-ride.md` | Jim's go to open the MR; then Sean's review | M |
 
 ## To build (suggested order)
 

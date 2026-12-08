@@ -1,6 +1,6 @@
 <!-- MR description for Sean's repo, branch claude/rpz-measure-rows → main (commit cf9e0a01, one commit on bdb1e4de).
      Title: "measure:rows --rpz: the RPZ rider routes' rows read, reproducible"
-     Opened as MR !55 on Dec 8. `check` and `test:all` passed locally on the identical tree (1,651 pool tests,
+     Opened as MR !55 on Dec 8; merged Dec 8 (2d6cf035) after Sean's fix commit a1acd21e (he also rewrote this text). `check` and `test:all` passed locally on the identical tree (1,651 pool tests,
      163 Node tests, script tests); no Workers Builds status has reached GitLab since Dec 3.
      Figures: `npm run measure:rows -- --rpz --riders 50,300,1000`, 2026-12-08, Node 22, wrangler 4.124. -->
 ## What and why
