@@ -220,6 +220,8 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   in the way you did before and link this one".
   The rows-read table gets a committed tool: RPZ scenarios in Sean's `npm run measure:rows`, in a small MR before 2b
   (2b's snapshot cost question needs numbers Sean can rerun).
+  "Ported unchanged" is now checked: `scripts/compare-match-port.ts <merged worker dir>` runs this repo's
+  match.ts/dates.ts and the port on the same random input (Dec 8: 13,000 files, ~830k comparisons, no differences).
 
 ## Open questions
 - Buddies snapshot: full rebuild on every write (Sean's Dec 6 plan) vs patching the writer's entry (see
