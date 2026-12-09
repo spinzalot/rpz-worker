@@ -45,7 +45,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
 | Phase 2a follow-ups | MR !54 merged Dec 8 (bdb1e4de), live on staging (Dec 8). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit); his staging preview build of 08baeb36 showed Failed | Sean | S |
-| Merge phase 2b: buddies, friends, group ride | **Merged Dec 9 as !56.** Follow-ups (size guard, RSVP retention, username pick, review nits) on Sean's branch `claude/rpz-2b-followups` (d6efab89, 3cd652bd; check and test:all pass) | Jim's go to open the follow-up MR and post the #58 note; then Sean's review | S |
+| Merge phase 2b: buddies, friends, group ride | **Merged Dec 9 as !56.** Follow-ups (size guard, RSVP retention, username pick, review nits) on Sean's branch `claude/rpz-2b-followups` (d6efab89, 3cd652bd; check and test:all pass) | Sean's review of MR !57 (opened Dec 9) | S |
 
 ## To build (suggested order)
 

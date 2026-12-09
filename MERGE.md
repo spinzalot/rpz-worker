@@ -196,7 +196,7 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
       rebuild stampede, Nobody no-op writes, retired twins, count window, friends list order). He filed the rest as
       issues: #58 friend adds trust an unverified username (owner decides), #59 snapshot size guard, #60 RSVP retention.
 - [ ] **Follow-ups on `claude/rpz-2b-followups`** (pushed Dec 9, from cb362faf; `check` and `test:all` pass on each
-      commit; MR not opened yet, waiting for Jim):
+      commit; **MR !57 opened Dec 9**, note posted on #58):
       - d6efab89: size guard (`SNAPSHOT_GUARD` 1.9 MB; a full row keeps its old data, the rider's write goes through;
         closes #59), RSVPs deleted 14 days after the ride by the monthly cron (no daily cron exists; closes #60),
         group-ride card keeps mine + newest past 1,000 replies, exact search hides Nobody riders, CPU bench script.
