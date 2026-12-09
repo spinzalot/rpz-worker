@@ -40,7 +40,6 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 
 | Feature | Goal | Waiting on | Size |
 |---|---|---|---|
-| Rides Sync v7 Shortcut | Re-share the Shortcut (v7, `&pid=`) and put its new iCloud link in index.html (Sync panel) and help.html | Jim re-shares from the Shortcuts app | S |
 | Verified by sync: beta test | Beta riders update Rides Sync and sync; check blue checks and a real Peloton rename | Beta riders | S |
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |

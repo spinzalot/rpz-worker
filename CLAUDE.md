@@ -148,8 +148,9 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   (`build-shortcut.sh`), re-share the Shortcut from the Shortcuts app and put its new iCloud link in index.html
   (Sync panel) and help.html. When riders must update, bump `VERSION` in peloton-sync.js and
   `RIDES_SYNC_VERSION` in index.html together (older bookmarks/Shortcuts then get the update message). Current:
-  v7 (Dec 9, `&pid=`); link https://www.icloud.com/shortcuts/f3467bc52443478ab53b21f7deb5d3b0 (shown on iPhone/iPad only)
-  is still the v6 Shortcut until Jim re-shares it and the new link goes into index.html and help.html.
+  v7 (Dec 9, `&pid=`); link https://www.icloud.com/shortcuts/942ac2042eaa4f8397eb8b99168b5ea3 (shown on iPhone/iPad only).
+  Each re-share makes a new link (a snapshot); old links keep serving the old code. Paste the code into the Shortcut from
+  the file (raw GitHub or the file itself), not from chat: a chat copy came through cut short ("Unexpected end of script").
 - **Verified by sync (Dec 9):** Rides Sync sends `&u=` + `&pid=` (Peloton `/api/me` id, 32 hex); the page passes them
   with `sync`. First sync whose name matches (case ignored) stores `peloton_user_id`, `verified_on` and Peloton's casing;
   same id + new name = rename unless another account holds it (kept, `verify.notice` says so); an id held by another
