@@ -192,6 +192,18 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
       as is and revisit at 400 riders sharing one challenge (bit sets or a cached view); the MR asks Sean first to
       confirm entry updates over his Dec 6 rebuild-on-write plan; the old `claude/rider-routes-2b` branch is deleted;
       the cost section asks Sean for today's baseline figures. Decisions and figures below.
+- [x] **!56 merged Dec 9** (02:46 UTC, as cb362faf) with Sean's own fixes (c208eaf7: dead session 401, prototype keys,
+      rebuild stampede, Nobody no-op writes, retired twins, count window, friends list order). He filed the rest as
+      issues: #58 friend adds trust an unverified username (owner decides), #59 snapshot size guard, #60 RSVP retention.
+- [ ] **Follow-ups on `claude/rpz-2b-followups`** (pushed Dec 9, from cb362faf; `check` and `test:all` pass on each
+      commit; MR not opened yet, waiting for Jim):
+      - d6efab89: size guard (`SNAPSHOT_GUARD` 1.9 MB; a full row keeps its old data, the rider's write goes through;
+        closes #59), RSVPs deleted 14 days after the ride by the monthly cron (no daily cron exists; closes #60),
+        group-ride card keeps mine + newest past 1,000 replies, exact search hides Nobody riders, CPU bench script.
+      - 3cd652bd: Jim's choice on #58: several accounts under one username → 409 with `choices` (id, month joined,
+        synced?), the page sends `pick`; Nobody riders can't be added. Separate commit so Sean can drop it.
+      - Deferred: friend-search rate limit, to share whatever rule `/power-on` gets.
+      - UI phase must handle `POST /friends` 409 `choices` → a picker, then resend with `pick`.
 **Phase 2b as built (Dec 8), for the UI phase and the data move:**
 - Routes (`src/rpz/buddies.ts`, registered in `rider-api.ts`): `GET /buddies/:id`, `GET /friends`,
   `GET /friends/search?q=`, `POST /friends {username, on}`, `GET /group-ride?key=sat`, `POST /group-ride {key?,
