@@ -236,9 +236,34 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   check was redundant (`USERNAME_RE` needs 2+) and is gone; one scenario-name lookup in `measure-rpz.test.ts`
   followed the renames. Rebuilding the whole row on every write would be up to ≈ 37B rows a month (803k a write),
   not the ≈ 9B (36%) the draft quoted from !53's 177k.
-- [ ] 2c: Strava (encrypted tokens), Jim's admin views via Sean's roles, feedback (if wanted), check
-      every action is ported or dropped
+- [ ] 2c (scope set by Jim, Dec 9): **Strava behind its own switch**, the **validator gate**, **feedback to
+      Discord**, Jim's admin views via Sean's roles, and the check that every action is ported or dropped.
+**2c plan (Dec 9):**
+- **Strava "hook": ported now, switched on per site.** A Strava app allows one Authorization Callback Domain
+  (localhost aside), and the beta's 999-athlete app points at the beta. So:
+  - Routes behind `RPZ_STRAVA` = `off | testers | on` (default off); app id a `[vars]` value and the client secret
+    and token key Worker secrets, **per environment**; the redirect URI is built from the request's host.
+  - **Staging tests with a separate test app** (from a second Strava account, callback domain = the staging host;
+    a new app's one-athlete capacity is enough). The beta's Strava keeps working throughout.
+  - **Fast follow at cutover:** point Jim's 999-athlete app's callback domain at sourdoughrides.com (the beta is
+    read-only by then), set its id/secret and the token key in production, turn `RPZ_STRAVA` on. Riders' tokens
+    carry over in the data move (encrypted; tokens belong to the app, not the domain), so they don't reconnect.
+    Production must use Jim's app, never the test app, or carried tokens won't refresh.
+- **Validator gate:** `RPZ_SIGNIN` gains `testers` (between `off` and `on`): rider routes answer only accounts with a
+  `tester` (or `admin`) role in `account_roles`, others 409 "not open yet" with nothing written; an invite link
+  (`?rpz=<code>`) sets a cookie that shows the RPZ menu and sign-in. Keep the role in the session at sign-in so the
+  check costs no read. Jim grants roles by hand. Waves: validators (~Dec 21), all imported beta riders (~Dec 28),
+  everyone (Jan 4). Ask Sean where the flag lives so it can change without a deploy.
+- **Feedback:** a route that posts to a Discord channel both Jim and Sean see (webhook as a Worker secret Sean
+  sets); nothing stored.
+- **Sean sets the secrets** (test app's and Jim's app's Strava secrets, token key, feedback webhook): ask early.
+- **Validation needs data:** run the phase 4 import as a trial on production RPZ_DB before validators start (all
+  beta riders, so buddies aren't empty), then again at cutover for what changed since; rides and hand marks are
+  keyed rows, so a second import is harmless.
 ### 3. UI
+Split so it doesn't wait on 2c (Dec 9): **3a** Programs/Challenges pages, progress grid, Sync panel with full sync
+in parts (#9), hand marks, settings (on 2a; can start now); **3b** buddies, friends, group ride card (on 2b's
+routes); **3c** Graph ⚡ with saved power, then Strava once `RPZ_STRAVA` is on for testers; **3d** Help/Privacy.
 - [x] Mockup agreed with Sean (Dec 5; answers in the Decisions log): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
 - [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right
 - [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections. The beta's two Progress page
@@ -259,7 +284,9 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [ ] Count and spot-check
 ### 5. Cutover
 - [ ] Program 30 classes loaded
-- [ ] `RPZ_SIGNIN` on in prod
+- [ ] `RPZ_SIGNIN` on in prod (after the `testers` waves)
+- [ ] Strava fast follow: Jim's app's callback domain → sourdoughrides.com, production Strava secrets and token key,
+      `RPZ_STRAVA` on
 - [ ] Beta read-only + banner pointing to sourdoughrides.com
 - [ ] Rides Sync: the bookmarklet and the Shortcut both have the app URL and the `/power-on` URL built in. Publish a
       new Shortcut (new iCloud link) pointing at sourdoughrides.com, bump `VERSION` (and the app's

@@ -166,8 +166,9 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 - **Sean's code**: don't share outside his repo without asking; his AGENTS.md rules apply to MRs.
 - **Sean's repo** is private: never write its address or owner in this public repo. Cloud sessions find where it
   is and how to reach it (GitLab API, not git) in the RPZ Challenges environment's description (get_environment). Work only
-  in its `worker/`; its CI is Cloudflare Workers Builds (`check` + `test:all` on every branch push), but no status
-  has reached GitLab since Dec 3: download its `worker/`, run `npm ci` (Greenflagged), `npm run check` and
+  in its `worker/`; its CI is Cloudflare Workers Builds (`check` + `test:all` on every branch push), and branch builds report
+  to GitLab again (status "Workers Builds: staging", seen Dec 9 on !57); merges to `main` (the staging deploy and
+  migrations) still show no status, so check a deploy on staging itself. Before pushing, download its `worker/`, run `npm ci` (Greenflagged), `npm run check` and
   `npm run test:all`, and push with the commits API only after they pass.
 - **MR text and commits for Sean's repo (his !55 review):** no Claude session link (Co-Authored-By only); findings
   first, short bullets; every claim that a test pins something is checked by breaking that thing and seeing the

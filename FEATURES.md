@@ -1,6 +1,6 @@
 # Features
 
-Status as of Dec 8, 2026. Sizes: S = one short session, M = one full session, L = several.
+Status as of Dec 9, 2026. Sizes: S = one short session, M = one full session, L = several.
 Read CLAUDE.md first; merge work also needs MERGE.md.
 
 ## Done
@@ -44,7 +44,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
-| Phase 2a follow-ups | MR !54 merged Dec 8 (bdb1e4de), live on staging (Dec 8). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit); his staging preview build of 08baeb36 showed Failed | Sean | S |
+| Phase 2a follow-ups | MR !54 merged Dec 8 (bdb1e4de), live on staging (Dec 8). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit); 08baeb36's failed preview build is superseded (later builds pass) | Sean | S |
 | Merge phase 2b: buddies, friends, group ride | **Merged Dec 9 as !56.** Follow-ups (size guard, RSVP retention, username pick, review nits) on Sean's branch `claude/rpz-2b-followups` (d6efab89, 3cd652bd; check and test:all pass) | Sean's review of MR !57 (opened Dec 9) | S |
 
 ## To build (suggested order)
@@ -53,7 +53,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 |---|---|---|---|---|
 | 1 | Browser tests: keep them current | Add a section or script per rider-facing change (start from `harness.py`, list it in `run_all.py`) | — | S |
 | 3 | Program 30 setup | Load the 9-week Program 30 (starts Mon Jan 4, 2027): classes, weeks, Saturday rides | Program 30 class list from Blake/Clarisa | S |
-| 5c | Merge phase 2c: Strava + cleanup | Strava overlay (encrypted tokens), Jim's admin views, leftovers | — (2a merged Dec 8) | M |
+| 5c | Merge phase 2c: Strava + gate + cleanup | Strava behind `RPZ_STRAVA` (test app on staging, Jim's app at cutover), validator gate (`RPZ_SIGNIN=testers`), feedback to Discord, Jim's admin views, port-or-drop check (MERGE.md "2c plan") | — (2a, 2b merged) | M |
 | 6 | Merge phase 3: UI | Programs/Challenges pages, graph, group ride, settings in Sean's site (agreed mockup, Option B; ride card and Recent rides switches in Settings › Classes; iPhone/iPad sync = Shortcut only, bookmark for computers, CSV backup: MERGE.md Dec 8) | 2a–2c MRs | L |
 | 7 | Merge phase 4: data move | Export/transform/import beta data; dry run on staging | 2a–2c MRs | M |
 | 8 | Merge phase 5: cutover | Flag on, beta read-only, announce | 6, 7 | S |
@@ -66,5 +66,5 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | — | Reddit sign-in | Deferred: Reddit approval unlikely (see CLAUDE.md) | Reddit | — |
 | — | Recommendations ("mind tricks") | Deprioritized | — | M |
 
-Suggested order: 1 → 3 (before the beta grows), then merge 5b → 5c → 6 (with 9) → 7 → 8 by
-Jan 4; 10-14 after the merge.
+Suggested order (Dec 9): 5c and 3a in parallel now; 3b, 3d next week; then the phase 4 trial import and
+validators (~Dec 21), 3c, cutover Jan 4 with the Strava fast follow; 3 (Program 30) before then; 10-14 after.

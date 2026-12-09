@@ -123,19 +123,27 @@ Update the MR text to Sean's !55 review preferences: no Claude session link, sho
 Push as a new branch from main with the commits API only after check and test:all pass. Update MERGE.md/FEATURES.md, commit, push. Don't open the MR until I say so.
 ```
 
-## Merge phase 2c: Strava and final cleanup
+## Merge phase 2c: Strava behind a switch, validator gate, feedback, cleanup
 ```
-Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
-Goal: the Strava overlay on Sean's worker, and whatever rider back end is left after MRs 2a and 2b.
-In scope: stravaConnect/stravaDisconnect, Strava power (the power route) and the Strava part of
-recentRides/rideTraces; access and refresh tokens stored encrypted (AES-GCM, key in a Worker secret,
-random IV per row), never logged or returned (MERGE.md, Sean's review changes). Admin: Jim's views
-(sign-ups and methods, who has connected Strava) behind Sean's account_roles admin role and /rpz/admin.
-Feedback: to a Discord channel per MERGE.md, if Sean wants a route for it. Check every rpz-worker action
-is ported or deliberately dropped (image, usage and admin actions are dropped).
-Out of scope: UI, data move.
+Read CLAUDE.md and MERGE.md (rpz-worker) first, especially MERGE.md "2c plan (Dec 9)". Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
+Goal: the rest of the rider back end on Sean's worker, with Strava ported now but switched on per site.
+In scope:
+- Strava: stravaConnect/stravaDisconnect, Strava power (the power route) and the Strava part of
+  recentRides/rideTraces, behind RPZ_STRAVA = off | testers | on (default off). App id as a [vars] value,
+  client secret and token key as Worker secrets, per environment; redirect URI from the request's host.
+  Tokens stored encrypted (AES-GCM, random IV per row), never logged or returned. Respect the app's rate
+  limits (CLAUDE.md "Strava"). Staging is tested with a separate test Strava app; production uses Jim's app.
+- Validator gate: RPZ_SIGNIN gains "testers"; rider routes answer only accounts with a tester or admin role
+  in account_roles (409 "not open yet" otherwise, nothing written); invite link ?rpz=<code> sets a cookie
+  that shows the RPZ menu and sign-in; the role rides in the session so the check costs no read.
+- Feedback: a route that posts to a Discord webhook (Worker secret), nothing stored.
+- Admin: Jim's views (sign-ups and methods, who has connected Strava) behind the admin role and /rpz/admin.
+- Check every rpz-worker action is ported or deliberately dropped (image, usage and admin actions are dropped).
+Out of scope: UI, data move, switching any Strava app's callback domain.
 Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/{strava,api,feedback}.ts.
+If MR !57 is still open, branch from main and rebase after it merges.
 Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+List the secrets and vars Sean must set (staging and production) in the MR text.
 Update MERGE.md/FEATURES.md, commit, and draft the MR text (Sean's template, cost section filled in), but don't open the MR until I say so.
 ```
 
