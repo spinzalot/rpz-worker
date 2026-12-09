@@ -13,6 +13,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Hand marks for library Challenges (#2): tap the circle before a class in the list (or long-press its title); counts, tiles, celebrations, buddies (Dec 6)
 - Celebrations (confetti/fireworks, 🎉 setting)
 - Ride buddies and friends (search, add, visibility)
+- **Merge phase 2b** on sourdoughrides.com (Dec 9): buddies, friends (username picker), group ride; !56 and !57 merged
 - Saturday group ride: countdown, In/Maybe/Out, lavender Start → class timer, confetti, #ride-chatter, `?ridedemo=N`
 - Graph ⚡: power over target zones, HR/RPM strips, FTP, copy/share; Strava (10 seats) and **Saved power** (last 5 Peloton rides)
 - **Rides Sync Shortcut** (iOS, Dec 7): the same peloton-sync.js as an Apple Shortcut ("Run JavaScript on Webpage";
@@ -45,7 +46,6 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
 | Phase 2a follow-ups | MR !54 merged Dec 8 (bdb1e4de), live on staging (Dec 8). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit); his staging preview build of 08baeb36 showed Failed | Sean | S |
-| Merge phase 2b: buddies, friends, group ride | **Merged Dec 9 as !56.** Follow-ups in MR !57 (size guard, RSVP retention, username picker, review nits); Sean reviewed (approve with fixes) and fixed his findings (c18459e6) | Jim confirms the username picker to Sean himself; then Sean merges | S |
 
 ## To build (suggested order)
 
@@ -63,7 +63,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | 12 | Strava capacity | Apply for more than 10 athletes | Decide whose Strava app after merge | S |
 | 13 | Program Designer | Admin tool to draft 6/9-week programs (TSS ramp, recency, instructors) | Sean's per-class data, after merge | L |
 | 14 | Early-bird Saturday ride | Second group ride slot | Demand | S |
-| 15 | Verified by sync | Blue check on a rider's name when a sync shows their Peloton account holds that name (Peloton user id kept); fixes the name's casing, follows renames, adds the one verified holder without the picker, offers to link two accounts of one person (MERGE.md Decisions, Dec 9) | !57 merged | M |
+| 15 | Verified by sync | Blue check on a rider's name when a sync shows their Peloton account holds that name (Peloton user id kept); fixes the name's casing, follows renames, adds the one verified holder without the picker, offers to link two accounts of one person (MERGE.md Decisions, Dec 9) | — (!57 merged Dec 9) | M |
 | — | Reddit sign-in | Deferred: Reddit approval unlikely (see CLAUDE.md) | Reddit | — |
 | — | Recommendations ("mind tricks") | Deprioritized | — | M |
 

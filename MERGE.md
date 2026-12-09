@@ -195,7 +195,7 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [x] **!56 merged Dec 9** (02:46 UTC, as cb362faf) with Sean's own fixes (c208eaf7: dead session 401, prototype keys,
       rebuild stampede, Nobody no-op writes, retired twins, count window, friends list order). He filed the rest as
       issues: #58 friend adds trust an unverified username (owner decides), #59 snapshot size guard, #60 RSVP retention.
-- [ ] **Follow-ups on `claude/rpz-2b-followups`** (pushed Dec 9, from cb362faf; `check` and `test:all` pass on each
+- [x] **Follow-ups on `claude/rpz-2b-followups`** (pushed Dec 9, from cb362faf; `check` and `test:all` pass on each
       commit; **MR !57 opened Dec 9**, note posted on #58):
       - d6efab89: size guard (`SNAPSHOT_GUARD` 1.9 MB; a full row keeps its old data, the rider's write goes through;
         closes #59), RSVPs deleted 14 days after the ride by the monthly cron (no daily cron exists; closes #60),
@@ -206,8 +206,8 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
       - UI phase must handle `POST /friends` 409 `choices` → a picker, then resend with `pick`.
       - Sean reviewed Dec 9 (approve with fixes, nothing blocking) and fixed every finding himself (c18459e6): the
         holders read skips Nobody riders and a pick must be one of the oldest 10 addable holders; the guard counts
-        bytes; a test takes the rebuild's over-the-guard branch; "never past 2 MB". **Waiting on Jim to confirm the
-        picker to Sean himself** (#58 is `no-autopilot`; a comment from the MR author's account didn't count).
+        bytes; a test takes the rebuild's over-the-guard branch; "never past 2 MB". **!57 merged Dec 9** (19:54 UTC, as
+        9008c0f7); Sean closed #58 as decided (the picker).
 **Phase 2b as built (Dec 8), for the UI phase and the data move:**
 - Routes (`src/rpz/buddies.ts`, registered in `rider-api.ts`): `GET /buddies/:id`, `GET /friends`,
   `GET /friends/search?q=`, `POST /friends {username, on}`, `GET /group-ride?key=sat`, `POST /group-ride {key?,
