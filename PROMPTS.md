@@ -243,3 +243,38 @@ Files: redditpz/index.html (renderRide, loadRide), rpz-worker/src/rpz/api.ts (gr
 Start with a short plan before any code.
 Update CLAUDE.md/FEATURES.md and commit when done.
 ```
+
+## Feature 15: Verified by sync (beta)
+```
+Read CLAUDE.md (rpz-worker) first, and redditpz's CLAUDE.md; MERGE.md "Decisions log", Dec 9, has the design.
+Goal: in the beta, a sync proves which Peloton account a rider is: store their Peloton user id and show a blue
+check on verified names, so the beta group can test it before it goes into sourdoughrides.com.
+
+How it works:
+- Rides Sync already reads Peloton's /api/me (me.id, me.username). It also sends the id (&pid=, 32 hex characters)
+  to the app; the page passes the username and id with the `sync` action. CSV syncs carry neither and verify nothing.
+- First verified sync (new riders) or next sync (existing riders): when the Peloton username matches the rider's
+  (case ignored), store the Peloton id and the verified date, and take Peloton's exact casing of the name.
+- Later syncs: same Peloton id with a new username = a rename. Update the stored name, unless another account holds
+  it (keep the old name and say so). The page's check that refuses rides "from Peloton account X" must compare the
+  Peloton id for a verified rider, not the name, or renames are refused.
+- One Peloton id belongs to one account: if a second account syncs with an id already stored, refuse with a clear
+  message (sign in the way you did before, or link the accounts).
+- Blue check (not green: green ✓ is a ridden class, gray ✓ a hand mark) beside verified names in friends, friend
+  search, buddies and the group-ride card. Settings shows the rider's own status ("Verified by sync" or "Sync with
+  Rides Sync to verify").
+- Joining already refuses a name another account holds. Plan how a real owner gets their name back from an
+  unverified holder (suggestion: they may join under it, flagged, and the first verified sync for that name wins;
+  the unverified holder must pick another name). Ask me before building this part.
+
+In scope: migration 0022 (riders.peloton_user_id, unique when set; riders.verified_on), the sync action, the
+responses that list riders (verified flag), peloton-sync.js (&pid=; bump VERSION to 7 and RIDES_SYNC_VERSION in
+index.html so riders update), both builds (build-bookmarklet.sh, build-shortcut.sh), index.html UI, worker tests
+through app.request, browser tests, Help (+ data-k: verified, blue check, badge), What's new, privacy.html
+(new data: Peloton user id; date). Measure rows read/written for the changed sync.
+Out of scope: linking two accounts automatically, invite links, the follow-an-RPZ-account check, Sean's worker.
+After the push: I re-share the Rides Sync Shortcut from the Shortcuts app and give you its new iCloud link for
+index.html and help.html.
+Start with a short plan before any code.
+Update CLAUDE.md/FEATURES.md (and MERGE.md: what the beta taught us) and commit when done.
+```

@@ -63,7 +63,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | 12 | Strava capacity | Apply for more than 10 athletes | Decide whose Strava app after merge | S |
 | 13 | Program Designer | Admin tool to draft 6/9-week programs (TSS ramp, recency, instructors) | Sean's per-class data, after merge | L |
 | 14 | Early-bird Saturday ride | Second group ride slot | Demand | S |
-| 15 | Verified by sync | Blue check on a rider's name when a sync shows their Peloton account holds that name (Peloton user id kept); fixes the name's casing, follows renames, adds the one verified holder without the picker, offers to link two accounts of one person (MERGE.md Decisions, Dec 9) | — (!57 merged Dec 9) | M |
+| 15 | Verified by sync | Beta first (PROMPTS.md Feature 15), then the merged site. Blue check on a rider's name when a sync shows their Peloton account holds that name (Peloton user id kept); fixes the name's casing, follows renames, adds the one verified holder without the picker, offers to link two accounts of one person (MERGE.md Decisions, Dec 9) | — (!57 merged Dec 9) | M |
 | — | Reddit sign-in | Deferred: Reddit approval unlikely (see CLAUDE.md) | Reddit | — |
 | — | Recommendations ("mind tricks") | Deprioritized | — | M |
 
