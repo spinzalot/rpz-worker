@@ -1,6 +1,6 @@
 # Features
 
-Status as of Dec 8, 2026. Sizes: S = one short session, M = one full session, L = several.
+Status as of Dec 9, 2026. Sizes: S = one short session, M = one full session, L = several.
 Read CLAUDE.md first; merge work also needs MERGE.md.
 
 ## Done
@@ -45,7 +45,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
 | Phase 2a follow-ups | MR !54 merged Dec 8 (bdb1e4de), live on staging (Dec 8). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit); his staging preview build of 08baeb36 showed Failed | Sean | S |
-| Merge phase 2b: buddies, friends, group ride | **Merged Dec 9 as !56.** Follow-ups (size guard, RSVP retention, username pick, review nits) on Sean's branch `claude/rpz-2b-followups` (d6efab89, 3cd652bd; check and test:all pass) | Sean's review of MR !57 (opened Dec 9) | S |
+| Merge phase 2b: buddies, friends, group ride | **Merged Dec 9 as !56.** Follow-ups in MR !57 (size guard, RSVP retention, username picker, review nits); Sean reviewed (approve with fixes) and fixed his findings (c18459e6) | Jim confirms the username picker to Sean himself; then Sean merges | S |
 
 ## To build (suggested order)
 
@@ -63,8 +63,9 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | 12 | Strava capacity | Apply for more than 10 athletes | Decide whose Strava app after merge | S |
 | 13 | Program Designer | Admin tool to draft 6/9-week programs (TSS ramp, recency, instructors) | Sean's per-class data, after merge | L |
 | 14 | Early-bird Saturday ride | Second group ride slot | Demand | S |
+| 15 | Verified by sync | Blue check on a rider's name when a sync shows their Peloton account holds that name (Peloton user id kept); fixes the name's casing, follows renames, adds the one verified holder without the picker, offers to link two accounts of one person (MERGE.md Decisions, Dec 9) | !57 merged | M |
 | — | Reddit sign-in | Deferred: Reddit approval unlikely (see CLAUDE.md) | Reddit | — |
 | — | Recommendations ("mind tricks") | Deprioritized | — | M |
 
 Suggested order: 1 → 3 (before the beta grows), then merge 5b → 5c → 6 (with 9) → 7 → 8 by
-Jan 4; 10-14 after the merge.
+Jan 4; 10-15 after the merge (15's server part can follow !57 sooner).

@@ -204,6 +204,10 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
         synced?), the page sends `pick`; Nobody riders can't be added. Separate commit so Sean can drop it.
       - Deferred: friend-search rate limit, to share whatever rule `/power-on` gets.
       - UI phase must handle `POST /friends` 409 `choices` → a picker, then resend with `pick`.
+      - Sean reviewed Dec 9 (approve with fixes, nothing blocking) and fixed every finding himself (c18459e6): the
+        holders read skips Nobody riders and a pick must be one of the oldest 10 addable holders; the guard counts
+        bytes; a test takes the rebuild's over-the-guard branch; "never past 2 MB". **Waiting on Jim to confirm the
+        picker to Sean himself** (#58 is `no-autopilot`; a comment from the MR author's account didn't count).
 **Phase 2b as built (Dec 8), for the UI phase and the data move:**
 - Routes (`src/rpz/buddies.ts`, registered in `rider-api.ts`): `GET /buddies/:id`, `GET /friends`,
   `GET /friends/search?q=`, `POST /friends {username, on}`, `GET /group-ride?key=sat`, `POST /group-ride {key?,
@@ -222,7 +226,8 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   sorts (Jim, Dec 8: "Browser drops"). Friends entries are `{username, sharing, accounts}` (a name several accounts
   use is listed once). Group ride adds `others: {in, maybe}` (replies the viewer may not see by name).
 - **Choices (Jim, Dec 8):** RSVP names follow visibility (Everyone; Friends: riders they list; always yourself);
-  friend search matches the start of a name (index range), not "contains"; adding a name lists every account using it.
+  friend search matches the start of a name (index range), not "contains"; adding a name lists every account using it
+  (replaced Dec 9 by the picker, !57: several holders → choose one).
 - **Figures** (each scenario names its rider; `measure:rows -- --rpz --riders 50,300,1000`): buddies view 15–20 rows at any count;
   rebuild 44k/244k/803k at 50/300/1,000 riders; entry about 2,900–3,600 rows (hand mark 3,551, ordinary sync with 3
   new 4,475, settings 969, join 958, start sharing 5,283); friends 15, search ≤ 43, add/remove 26/27; group ride
@@ -312,6 +317,23 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   live in Settings › Classes on sourdoughrides.com. Rides Sync on iPhone/iPad is the Shortcut only (most iOS riders
   are expected to use it); the bookmark stays for Chrome on computers; the CSV download stays as the backup.
   The beta keeps its current Sync panel and Settings until cutover.
+- Dec 9 (Jim): **Verified by sync**, a follow-up after !57 (FEATURES.md). Typed Peloton usernames can be squatted:
+  the picker covers several holders of a name, not a squatter who joins first. Rides Sync already reads Peloton's
+  `/api/me` (`me.id`, `me.username`) on Peloton's own site. Design:
+  - A sync carrying `me.id` and `me.username` whose name matches the account's typed name (case ignored) marks the
+    account verified and stores the Peloton user id (new column; privacy page names it when it ships).
+  - The first verified sync takes Peloton's exact casing of the name.
+  - Later syncs of a verified account follow renames: same Peloton id, new name → the stored name updates (friend
+    lists point at accounts, so they follow). A rename never takes a name another verified account holds: keep the
+    old name and flag it.
+  - A **blue** check on the rider's name chip (friends, search, buddies, picker); green ✓ already means a ridden
+    class and gray ✓ a hand mark.
+  - Adding by name: exactly one verified holder → add it, no picker; none verified → add as today, marked "not
+    verified yet"; several holders → the picker shows the checks.
+  - Two accounts with the same Peloton id are one person (Google + Discord): offer to link them.
+  - Limit: the server trusts what the browser sends, so a determined rider could forge a sync; it raises the bar
+    from typing a name to forging a request, enough for this community. Invite links (send a friend a link over
+    Discord) only if sign-ups open beyond the community.
 
 ## Open questions
 - Reddit sign-in (deferred): would need Sean's provider CHECK widened.
