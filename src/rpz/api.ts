@@ -38,6 +38,7 @@ const MAX_CSV = 8 * 1024 * 1024;
 const SYNC_TARGETED_MAX = 150;   // cycling rides in a file read with only nearby classes (an ordinary sync sends a few dozen)   // a full Peloton history is about 1 MB
 const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
 const USERNAME_RE = /^[A-Za-z0-9_.-]{1,40}$/;
+const PELOTON_ID_RE = /^[0-9a-f]{32}$/;
 
 import { UserError } from './errors';
 import { sendFeedback, listFeedback, deleteFeedback } from './feedback';
@@ -118,16 +119,17 @@ function groupByKey(classes: ClassRow[]): Map<string, ClassRow[]> {
 
 // ---------- friends list ----------
 
-type FriendListRow = { peloton_username: string; visibility: string; buddy_opt_in: number; lists_me: number };
+type FriendListRow = { peloton_username: string; visibility: string; buddy_opt_in: number; lists_me: number; verified_on: string | null };
 /** My friends list, and whether each one shares with me. The inner lookup is one primary-key
  *  seek per friend, and the outer side is my own short list, not a growing table. */
 const friendsQuery = (riderId: string) =>
   qb.selectFrom('friends as f').innerJoin('riders as r', 'r.rider_id', 'f.friend_id')
-    .select(['r.peloton_username', 'r.visibility', 'r.buddy_opt_in',
+    .select(['r.peloton_username', 'r.visibility', 'r.buddy_opt_in', 'r.verified_on',
       sql<number>`exists (select 1 from friends f2 where f2.rider_id = r.rider_id and f2.friend_id = ${riderId})`.as('lists_me')])
     .where('f.rider_id', '=', riderId).where('r.status', '=', 'Active').limit(500);
 const buildFriends = (rows: FriendListRow[]) => rows.map((f) => ({
   username: f.peloton_username,
+  verified: !!f.verified_on,
   sharing: visibilityOf(f) === 'Everyone' || (visibilityOf(f) === 'Friends' && !!f.lists_me),
 })).sort((a, b) => a.username.localeCompare(b.username));
 
@@ -190,6 +192,8 @@ function buildMe(rows: unknown[][], user: User) {
       .map((p) => ({ provider: p, name: (ids || []).find((i) => i.provider === p)!.name })),
     rider: r ? {
       pelotonUsername: r.peloton_username, discordName: r.discord_name, visibility: visibilityOf(r),
+      // Verified by sync (Rides Sync's Peloton account matched); the id lets the page check a renamed account's rides.
+      verified: !!r.verified_on, verifiedOn: r.verified_on || '', pelotonUserId: r.peloton_user_id || '',
       lastSync: r.last_sync_on || '', lastRideAt: Number(last[0]?.last) || 0,
       strava: stravaStatus(strava[0]),
       // Saved Peloton power (Settings, off by default) and which rides are saved.
@@ -427,7 +431,7 @@ export function buddiesQuery(riderId: string, challengeId: string, selected: str
   ];
   const mineQueries = [
     // Active riders, always fresh (one short table, hundreds of rows): who shares with whom must never lag.
-    qb.selectFrom('riders').select(['rider_id', 'peloton_username', 'discord_name', 'visibility', 'buddy_opt_in', 'status'])
+    qb.selectFrom('riders').select(['rider_id', 'peloton_username', 'discord_name', 'visibility', 'buddy_opt_in', 'status', 'verified_on'])
       .where('status', '=', 'Active').limit(5000),
     qb.selectFrom('completions').select(['rider_id', 'class_key', 'ridden_at']).where('rider_id', '=', riderId)
       .where('class_key', 'in', keysOf).limit(20000),
@@ -466,7 +470,7 @@ async function withBuddies<const P extends readonly Part<unknown>[]>(db: D1Datab
 
 function buildBuddies(rows: unknown[][], riderId: string, selected: string[], includePrograms: boolean) {
   const [riders, chs, allClasses, rides, manual, friends] = rows as [
-    Pick<RiderRow, 'rider_id' | 'peloton_username' | 'discord_name' | 'visibility' | 'buddy_opt_in' | 'status'>[],
+    Pick<RiderRow, 'rider_id' | 'peloton_username' | 'discord_name' | 'visibility' | 'buddy_opt_in' | 'status' | 'verified_on'>[],
     ChallengeRow[], ClassRow[], { rider_id: string; class_key: string; ridden_at: number }[],
     { rider_id: string; peloton_class_id: string }[], { rider_id: string; friend_id: string }[]];
   const me = riders.find((r) => r.rider_id === riderId);
@@ -522,7 +526,8 @@ function buildBuddies(rows: unknown[][], riderId: string, selected: string[], in
 
   return {
     visibility: visibilityOf(me),
-    riders: others.map((r) => ({ username: r.peloton_username, discord: r.discord_name || '', friend: myList.has(r.rider_id) }))
+    riders: others.map((r) => ({ username: r.peloton_username, discord: r.discord_name || '', friend: myList.has(r.rider_id),
+      verified: !!r.verified_on }))
       .sort((a, b) => a.username.localeCompare(b.username)),
     classes: list,
   };
@@ -537,7 +542,7 @@ function buildBuddies(rows: unknown[][], riderId: string, selected: string[], in
  * so two syncs at the same moment can't double-count and no lock is needed.
  */
 export async function apiSync(db: D1Database, riderId: string, user: User, csvText: string,
-                              opts: { full?: boolean; from?: number } = {}) {
+                              opts: { full?: boolean; from?: number; peloton?: PelotonAccount | null } = {}) {
   if (!csvText || csvText.length < 50) throw new UserError('That file looks empty. Pick your Peloton workouts CSV.');
   let parsed;
   try { parsed = readCsvRides(csvText, 'Your file'); } catch (e) { throw new UserError(e instanceof Error ? e.message : String(e)); }
@@ -552,6 +557,14 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
     ? spans.map(([lo, hi]) => qb.selectFrom('classes').selectAll().where('air_epoch', '>=', lo).where('air_epoch', '<=', hi).limit(5000))
     : [qb.selectFrom('classes').selectAll().where('challenge_id', 'in', active).orderBy('seq').limit(20000)];
   const times = parsed.rides.map((r) => r.riddenAt).filter((t): t is number => t !== null);
+  // Rides Sync's Peloton account (absent for a workouts file): who already holds that Peloton id, and who else holds
+  // its username. Unique index riders_by_peloton_id and index riders_by_username: one seek each, 0-1 rows.
+  const p = opts.peloton || null;
+  const verifyQueries = p ? [
+    qb.selectFrom('riders').select(['rider_id', 'peloton_username']).where('peloton_user_id', '=', p.id).limit(2),
+    qb.selectFrom('riders').select(['rider_id', 'peloton_username']).where(sql`peloton_username collate nocase`, '=', p.name)
+      .where('rider_id', '!=', riderId).limit(1),
+  ] : [];
   const fromAt = times.length ? Math.min(...times) : Number.MAX_SAFE_INTEGER;
   const rows = (await run(db, [{
     queries: [
@@ -562,6 +575,7 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
       qb.selectFrom('completions').select(['class_key', 'ridden_at']).where('rider_id', '=', riderId)
         .where('ridden_at', '>=', fromAt).limit(50000),
       addedSinceSyncQuery(riderId),
+      ...verifyQueries,
       ...classQueries,
     ],
     build: (r) => r,
@@ -569,8 +583,10 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
   const [riders, challenges, rules, before, addedSince] = rows as [RiderRow[], ChallengeRow[], { ord: number; title_contains: string; type: string }[],
     { class_key: string; ridden_at: number }[], { challenge_id: string; air_from: number }[]];
   const rider = requireRider(riders[0]);
+  type Holder = Pick<RiderRow, 'rider_id' | 'peloton_username'>;
+  const v = verification(rider, p, (p ? rows[5] : []) as Holder[], (p ? rows[6] : []) as Holder[]);   // throws before any write
   const seen = new Set<string>(), activeIds = new Set(challenges.map((c) => c.id));
-  const classes = (rows.slice(5) as ClassRow[][]).flat()
+  const classes = (rows.slice(5 + verifyQueries.length) as ClassRow[][]).flat()
     .filter((c) => { if (!activeIds.has(c.challenge_id)) return false; const k = c.challenge_id + '|' + c.peloton_class_id; if (seen.has(k)) return false; seen.add(k); return true; });
 
   const m = matchParsed(parsed, classes.filter((c) => !c.retired), typeClassifier(rules));
@@ -601,7 +617,7 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
     for (const a of addedSince) if (Number(a.air_from) < from) ids.add(a.challenge_id);
     owed = [...ids].sort().join(',');
   }
-  writes.push(qb.updateTable('riders').set({ last_sync_on: new Date().toISOString(), full_owed: owed }).where('rider_id', '=', riderId));
+  writes.push(qb.updateTable('riders').set({ last_sync_on: new Date().toISOString(), full_owed: owed, ...v.set }).where('rider_id', '=', riderId));
   const counts = touched.flatMap((ch) => [
     qb.selectFrom('classes').selectAll().where('challenge_id', '=', ch.id).where('type', '!=', 'Other').limit(5000),
     // Index (class_key, rider_id): one seek per class. No ORDER BY (see progressQuery).
@@ -612,7 +628,11 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
     { queries: writes, build: () => null },
     meQuery(riderId, user),
     { queries: counts, build: (r) => r },
-  ] as const);
+  ] as const).catch((e) => {
+    // Two accounts verifying the same Peloton account at the same moment: the unique index stops the second.
+    if (/UNIQUE/i.test(String(e)) && /peloton_user_id/.test(String(e))) throw new UserError(TAKEN_ID(p!.name));
+    throw e;
+  });
 
   // What changed, per touched challenge, within each count window (retired and program classes included).
   const tally = (rides: { key: string; riddenAt: number }[], win: ReturnType<typeof countWindow>) => {
@@ -621,7 +641,7 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
     return t;
   };
   const newly: { id: string; challenge: string; titles: string[] }[] = [];
-  const lines = [`${rider.peloton_username}: ${m.cycling} cycling rides in file, ${m.matched} matched` +
+  const lines = [`${v.set.peloton_username || rider.peloton_username}: ${m.cycling} cycling rides in file, ${m.matched} matched` +
     (m.viaUtc ? ` (${m.viaUtc} with an export time off by 30+ min` + (m.guessed ? `, ${m.guessed} of them to classes with no known instructor` : '') + ')' : '') +
     `, ${added.length} new.`];
   const addedAt = new Set(added.map((r) => r.riddenAt));
@@ -646,7 +666,40 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
     m.misses.slice(0, 8).forEach((x) => lines.push('    ' + x));
     if (m.misses.length > 8) lines.push('    ...');
   }
-  return { report: lines.join('\n'), newly, me };
+  if (v.notice) lines.push('  ' + v.notice);
+  return { report: lines.join('\n'), newly, me, verify: { status: v.status, notice: v.notice } };
+}
+
+/** The Peloton account Rides Sync read (/api/me): its user id and username. */
+export interface PelotonAccount { id: string; name: string }
+const TAKEN_ID = (name: string) => `Peloton account ${name} is already verified on another RPZ Challenges account. ` +
+  'Sign in the way you did before, or sign in there and link this sign-in method from Settings ⚙. Nothing was synced.';
+/**
+ * What a sync from Rides Sync proves (Dec 9). First time: the Peloton username must match mine (case ignored), and
+ * the Peloton id is stored with the date and Peloton's casing of the name. Later: the same id with a new username is
+ * a rename, unless another account holds that name. One Peloton id belongs to one account. Throws before any write.
+ */
+export function verification(rider: RiderRow, p: PelotonAccount | null,
+    idHolders: Pick<RiderRow, 'rider_id' | 'peloton_username'>[], nameHolders: Pick<RiderRow, 'rider_id' | 'peloton_username'>[]):
+    { set: Partial<Pick<RiderRow, 'peloton_user_id' | 'verified_on' | 'peloton_username'>>; status: string; notice: string } {
+  if (!p) return { set: {}, status: rider.verified_on ? 'verified' : '', notice: '' };
+  if (idHolders.some((r) => r.rider_id !== rider.rider_id)) throw new UserError(TAKEN_ID(p.name));
+  const sameName = p.name.toLowerCase() === rider.peloton_username.toLowerCase();
+  if (rider.peloton_user_id && rider.peloton_user_id !== p.id) {
+    throw new UserError(`Those rides are from Peloton account ${p.name}, not the one verified for ${rider.peloton_username}. Nothing was synced.`);
+  }
+  if (!rider.peloton_user_id) {
+    if (!sameName) throw new UserError(`Those rides are from Peloton account ${p.name}, but you're signed in here as ${rider.peloton_username}. Nothing was synced.`);
+    return { set: { peloton_user_id: p.id, verified_on: new Date().toISOString(), peloton_username: p.name }, status: 'new',
+      notice: `Verified: this sync came from Peloton account ${p.name}, so your name now shows a blue check.` };
+  }
+  if (p.name === rider.peloton_username) return { set: {}, status: 'verified', notice: '' };
+  if (sameName) return { set: { peloton_username: p.name }, status: 'verified', notice: '' };   // only the casing changed
+  if (nameHolders.length) {
+    return { set: {}, status: 'kept', notice: `Your Peloton username is now ${p.name}, but another RPZ Challenges account uses that name, ` +
+      `so you're still ${rider.peloton_username} here.` };
+  }
+  return { set: { peloton_username: p.name }, status: 'renamed', notice: `Renamed: your Peloton username is now ${p.name}, and so is your name here.` };
 }
 
 // ---------- join and settings ----------
@@ -766,7 +819,7 @@ export function nextGroupRide(key: string, now: number) {
   return { key, id: key + '-' + ymd, date: ymd, startsAt: startOf(ymd), label: def.label, slot: def.slot };
 }
 
-interface RsvpRow { rider_id: string; status: string; peloton_username: string }
+interface RsvpRow { rider_id: string; status: string; peloton_username: string; verified_on: string | null }
 function groupRideParts(riderId: string, ride: ReturnType<typeof nextGroupRide>) {
   return {
     queries: [
@@ -781,7 +834,7 @@ function groupRideParts(riderId: string, ride: ReturnType<typeof nextGroupRide>)
         .where('ch.kind', '=', 'Program').where('ch.status', '=', 'Active')
         .where('ch.count_from', '<=', ride.date).where('ch.count_to', '>=', ride.date).groupBy('c.challenge_id'),
       qb.selectFrom('group_rsvps as g').innerJoin('riders as r', 'r.rider_id', 'g.rider_id')
-        .select(['g.rider_id', 'g.status', 'r.peloton_username']).where('g.event_id', '=', ride.id).orderBy('g.updated_on'),
+        .select(['g.rider_id', 'g.status', 'r.peloton_username', 'r.verified_on']).where('g.event_id', '=', ride.id).orderBy('g.updated_on'),
       // Only my rides of the candidate classes (a handful of rows, not my whole history).
       qb.selectFrom('completions').select('class_key').where('rider_id', '=', riderId)
         .where('class_key', 'in', qb.selectFrom('challenges as ch').crossJoin('classes as c').whereRef('c.challenge_id', '=', 'ch.id').select('c.class_key')
@@ -807,7 +860,7 @@ function groupRideParts(riderId: string, ride: ReturnType<typeof nextGroupRide>)
         program: pick ? { id: pick.challenge_id, name: pick.name, week: pick.week } : null,
         class: pick ? { id: pick.peloton_class_id, title: pick.title, instructor: pick.instructor, len: pick.length_min,
                         type: pick.type, done } : null,
-        rsvps: rsvps.filter((r) => r.status !== 'out').map((r) => ({ name: r.peloton_username, status: r.status })),
+        rsvps: rsvps.filter((r) => r.status !== 'out').map((r) => ({ name: r.peloton_username, status: r.status, verified: !!r.verified_on })),
         out: rsvps.filter((r) => r.status === 'out').length,
         mine: rsvps.find((r) => r.rider_id === riderId)?.status || '',
         now: Date.now(),
@@ -844,13 +897,13 @@ export async function apiGroupRsvp(db: D1Database, riderId: string, key: string,
 /** Riders sharing with Everyone whose username contains q, plus an exact username match for anyone. */
 export async function apiFriendSearch(db: D1Database, riderId: string, q: unknown) {
   const query = String(q ?? '').trim().toLowerCase();
-  if (query.length < 2) return { results: [] as string[] };
+  if (query.length < 2) return { results: [] as string[], verified: [] as string[] };
   const like = '%' + query.replace(/[\\%_]/g, (ch) => '\\' + ch) + '%';
   const [[riders, results]] = await run(db, [{ queries: [
     riderQuery(riderId),
     // The riders table is short and grows slowly (hundreds of rows); a LIKE scan of it is the
     // documented exception, bounded by LIMIT.
-    qb.selectFrom('riders as r').select('r.peloton_username')
+    qb.selectFrom('riders as r').select(['r.peloton_username', 'r.verified_on'])
       .where('r.status', '=', 'Active').where('r.rider_id', '!=', riderId)
       .where((eb) => eb.not(eb.exists(eb.selectFrom('friends as f').select('f.friend_id')
         .whereRef('f.friend_id', '=', 'r.rider_id').where('f.rider_id', '=', riderId))))
@@ -862,9 +915,10 @@ export async function apiFriendSearch(db: D1Database, riderId: string, q: unknow
         ]),
       ]))
       .orderBy(sql`lower(r.peloton_username)`).limit(20),
-  ], build: (rows) => rows as [RiderRow[], { peloton_username: string }[]] }] as const);
+  ], build: (rows) => rows as [RiderRow[], { peloton_username: string; verified_on: string | null }[]] }] as const);
   requireRider(riders[0]);
-  return { results: results.map((r) => r.peloton_username) };
+  // Names stay plain strings (older pages); the verified ones are listed beside them.
+  return { results: results.map((r) => r.peloton_username), verified: results.filter((r) => r.verified_on).map((r) => r.peloton_username) };
 }
 
 /** Adds a rider to my friends list by Peloton username. One round trip: look up, insert, read the list. */
@@ -1092,6 +1146,11 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
     if (action === 'sync' && (typeof req.csvText !== 'string' || req.csvText.length > MAX_CSV)) {
       return c.json({ ok: false, error: 'That file is too big or not a CSV.' }, 400);
     }
+    // Rides Sync's Peloton account comes as a pair, or not at all (a workouts file).
+    if (action === 'sync' && (req.pelotonUserId !== undefined || req.pelotonUsername !== undefined) &&
+        !(PELOTON_ID_RE.test(String(req.pelotonUserId ?? '')) && USERNAME_RE.test(String(req.pelotonUsername ?? '')))) {
+      return c.json({ ok: false, error: 'That Peloton link is damaged. Tap Rides Sync on Peloton again.' }, 400);
+    }
     const selected = Array.isArray(req.buddies) ? req.buddies.map(String) : (req.buddy ? [String(req.buddy)] : []);
     if (selected.length > 50 || !selected.every((u) => USERNAME_RE.test(u))) {
       return c.json({ ok: false, error: 'Bad rider list.' }, 400);
@@ -1134,7 +1193,8 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
         case 'progress': data = await apiProgress(db, riderId, challengeId, !!req.includeRetired, programs); break;
         case 'buddies': data = await apiBuddies(db, riderId, challengeId, selected, programs); break;
         case 'sync': data = await apiSync(db, riderId, user, req.csvText as string,
-          { full: req.full === undefined ? undefined : req.full === true, from: Number(req.from) || 0 }); break;
+          { full: req.full === undefined ? undefined : req.full === true, from: Number(req.from) || 0,
+            peloton: req.pelotonUserId ? { id: String(req.pelotonUserId), name: String(req.pelotonUsername) } : null }); break;
         case 'join': data = await apiJoin(db, riderId, user, req.pelotonUsername, req.discordName); break;
         case 'settings': data = await apiSettings(db, riderId, user, req.discordName,
           req.visibility || (req.buddyOptIn ? 'Everyone' : 'Nobody')); break;

@@ -60,7 +60,7 @@ Its own CLAUDE.md holds the Help/Privacy/What's new rules.
 | `challenges` | `id` (`P29`, `CW-PZ`, `PZ60Plus`) | name, kind (`Program`/`Library`), count window, status, `library_refreshed_on`, `hidden_by_default` |
 | `classes` | (`challenge_id`, `peloton_class_id`) | `class_key`, title, instructor, length, type, `air_epoch`, week/slot (programs), retired, `added_on`, seq |
 | `type_rules` | `ord` | title-substring → type (PZ, PZE, PZMax…) |
-| `riders` | `rider_id` (`google:<sub>` / `discord:<id>`) | Peloton username, visibility, challenge view, `last_sync_on`, `power_save`, `full_owed` |
+| `riders` | `rider_id` (`google:<sub>` / `discord:<id>`) | Peloton username, visibility, challenge view, `last_sync_on`, `power_save`, `full_owed`, `peloton_user_id` (unique when set), `verified_on` |
 | `identities` | (`provider`, `subject`) | sign-in methods → `rider_id` |
 | `completions` | (`rider_id`, `ridden_at`) | matched rides only: `class_key`, source |
 | `manual` | (`rider_id`, `challenge_id`, `peloton_class_id`) | hand marks (gray ✓): program days and library classes |
@@ -73,7 +73,7 @@ Its own CLAUDE.md holds the Help/Privacy/What's new rules.
 | `usage_daily`, `usage_riders`, `usage_cf` | day | usage meter + imported Cloudflare totals |
 
 Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `classes_by_week`,
-`completions_by_key (class_key, rider_id)`, `riders_by_username`. **class_key** =
+`completions_by_key (class_key, rider_id)`, `riders_by_username`, `riders_by_peloton_id` (unique, partial). **class_key** =
 `snap30min(air_epoch)|length|lowercased title` (see match.ts).
 
 **Migrations:** add `migrations/NNNN_name.sql`; Workers Builds applies on deploy. Data changes
@@ -86,6 +86,7 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 - `POST /` with `{action, token, …}` → `{ok, data | error, ms}`. Actions must be in `ACTIONS`:
   - Session: `signin`, `link`, `unlink`, `boot` (profile + challenge + progress in one), `me`
   - Progress: `progress`, `buddies`, `sync`, `toggleManual`, `challengeView`, `join`, `settings`
+    (`sync` takes optional `pelotonUserId` + `pelotonUsername` from Rides Sync, a pair or neither, and answers `verify`)
   - Friends: `friendSearch`, `friendAdd`, `friendRemove`
   - Group ride: `groupRide`, `groupRsvp`
   - Graphs: `image` (proxies Sean's PNG), `power`, `recentRides`, `rideTraces`, `stravaConnect`,
@@ -147,7 +148,16 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   (`build-shortcut.sh`), re-share the Shortcut from the Shortcuts app and put its new iCloud link in index.html
   (Sync panel) and help.html. When riders must update, bump `VERSION` in peloton-sync.js and
   `RIDES_SYNC_VERSION` in index.html together (older bookmarks/Shortcuts then get the update message). Current:
-  v6, link https://www.icloud.com/shortcuts/f3467bc52443478ab53b21f7deb5d3b0 (shown on iPhone/iPad only).
+  v7 (Dec 9, `&pid=`); link https://www.icloud.com/shortcuts/f3467bc52443478ab53b21f7deb5d3b0 (shown on iPhone/iPad only)
+  is still the v6 Shortcut until Jim re-shares it and the new link goes into index.html and help.html.
+- **Verified by sync (Dec 9):** Rides Sync sends `&u=` + `&pid=` (Peloton `/api/me` id, 32 hex); the page passes them
+  with `sync`. First sync whose name matches (case ignored) stores `peloton_user_id`, `verified_on` and Peloton's casing;
+  same id + new name = rename unless another account holds it (kept, `verify.notice` says so); an id held by another
+  account, or a verified rider's rides from another id, is refused before any write. The page compares a verified
+  rider's rides by id (not name), and doesn't skip a sync as "nothing new" while verification is due. CSV syncs verify
+  nothing. Lists carry `verified` (friends, buddies `riders`, group-ride `rsvps`; `friendSearch` adds `verified: [names]`
+  beside its plain `results`); `me.rider` has `verified`, `verifiedOn`, `pelotonUserId` (own only). Cost: two index
+  seeks, ~3 rows read more than a file sync, no extra writes. Blue check = `.vchk`/`vchk()` in index.html.
 - **Strava**: 10 athletes until Strava approves more; UI shows "pending Strava expansion".
 - **Max HR** comes from Peloton via `&mhr=` (device-only); field names `customized_max_heart_rate` /
   `default_max_heart_rate` not yet confirmed live.

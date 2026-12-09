@@ -31,7 +31,7 @@ it('records in / maybe / out for the current ride only', async () => {
   let r = await apiGroupRsvp(e.RPZ_DB, ME, 'sat', 'sat-2026-12-19', 'in', FRI_NOON);
   expect(r.mine).toBe('in');
   r = await apiGroupRsvp(e.RPZ_DB, BUDDY, 'sat', 'sat-2026-12-19', 'maybe', FRI_NOON);
-  expect(r.rsvps).toEqual([{ name: 'spinzalot', status: 'in' }, { name: 'TheFinder', status: 'maybe' }]);
+  expect(r.rsvps).toEqual([{ name: 'spinzalot', status: 'in', verified: false }, { name: 'TheFinder', status: 'maybe', verified: false }]);
   r = await apiGroupRsvp(e.RPZ_DB, BUDDY, 'sat', 'sat-2026-12-19', 'out', FRI_NOON);
   expect(r).toMatchObject({ out: 1, rsvps: [{ name: 'spinzalot', status: 'in' }] });
   r = await apiGroupRsvp(e.RPZ_DB, ME, 'sat', 'sat-2026-12-19', '', FRI_NOON);   // take it back

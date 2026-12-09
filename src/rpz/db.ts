@@ -19,6 +19,8 @@ export interface RiderRow {
   joined_on: string | null; last_sync_on: string | null; status: string; visibility: string; challenge_view: string;
   power_save?: number;
   full_owed?: string;
+  peloton_user_id?: string | null;   // Peloton's user id, set by the first verified sync (unique when set)
+  verified_on?: string | null;
 }
 export interface CompletionRow { rider_id: string; ridden_at: number; class_key: string; source: string }
 export interface FriendRow { rider_id: string; friend_id: string; added_on: string | null }

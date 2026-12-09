@@ -1,6 +1,6 @@
 # Features
 
-Status as of Dec 8, 2026. Sizes: S = one short session, M = one full session, L = several.
+Status as of Dec 9, 2026. Sizes: S = one short session, M = one full session, L = several.
 Read CLAUDE.md first; merge work also needs MERGE.md.
 
 ## Done
@@ -31,12 +31,17 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 - Merge phase 1: rider tables in Sean's RPZ_DB (MR !53, merged Dec 7; his review changes in MERGE.md)
 - Merge phase 2a built (Dec 7): profile, progress, sync (full sync in 500-ride parts), hand marks, saved power and
   `/power-on` on Sean's worker; MR !54 opened Dec 7
+- **Verified by sync** (Dec 9): Rides Sync v7 sends the Peloton user id (`&pid=`); the first matching sync stores it
+  (migration 0022), renames follow the id, one Peloton id per account; blue check in friends, friend search, buddies,
+  group ride; Settings › Account shows the status (worker `verify.test.ts`, browser `tests/verified.py`)
 - Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all six (Dec 6: `manual_library`)
 
 ## In progress / waiting on someone
 
 | Feature | Goal | Waiting on | Size |
 |---|---|---|---|
+| Rides Sync v7 Shortcut | Re-share the Shortcut (v7, `&pid=`) and put its new iCloud link in index.html (Sync panel) and help.html | Jim re-shares from the Shortcuts app | S |
+| Verified by sync: beta test | Beta riders update Rides Sync and sync; check blue checks and a real Peloton rename | Beta riders | S |
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
@@ -48,6 +53,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | # | Feature | Goal | Depends on | Size |
 |---|---|---|---|---|
 | 1 | Browser tests: keep them current | Add a section or script per rider-facing change (start from `harness.py`, list it in `run_all.py`) | — | S |
+| 2 | Name reclaim (verified owner vs unverified holder) | Plan in MERGE.md "Verified names: open plan"; build only after Jim's OK | Jim's answers | M |
 | 3 | Program 30 setup | Load the 9-week Program 30 (starts Mon Jan 4, 2027): classes, weeks, Saturday rides | Program 30 class list from Blake/Clarisa | S |
 | 5b | Merge phase 2b: buddies API | Buddies (snapshot), friends, group ride | rows-read scenarios | M |
 | 5c | Merge phase 2c: Strava + cleanup | Strava overlay (encrypted tokens), Jim's admin views, leftovers | — (2a merged Dec 8) | M |

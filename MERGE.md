@@ -224,6 +224,45 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   "Ported unchanged" is now checked: `scripts/compare-match-port.ts <merged worker dir>` runs this repo's
   match.ts/dates.ts and the port on the same random input (Dec 8: 13,000 files, ~830k comparisons, no differences).
 
+- Dec 9 (Jim): **Verified by sync** in the beta first, then in the merge. Rides Sync sends the Peloton user id
+  (`/api/me` id, `&pid=`); the first sync whose Peloton username matches the rider's (case ignored) stores the id and
+  date and takes Peloton's casing; same id + new username = rename (unless another account holds the name: keep the
+  old one and say so); one Peloton id per account (a second account is refused: sign in the way you did before, or
+  link). Blue check (green = ridden, gray = hand mark) on verified names in friends, friend search, buddies, group ride.
+  CSV syncs verify nothing. Out of scope for now: automatic account linking, invite links, follow-an-RPZ-account check.
+
+## Verified names: what the beta build taught us (Dec 9)
+- Schema for the merge: Sean's `riders` needs `peloton_user_id TEXT` + `verified_on TEXT` and a **unique partial
+  index** (`WHERE peloton_user_id IS NOT NULL`); the data move copies both columns. `peloton_username` stays non-unique
+  (`COLLATE NOCASE`), which fits: the id, not the name, is what's unique.
+- Cost: verification is two index seeks in the sync's first round trip (who holds this id; who else holds this
+  name), ~3 rows read more than a file sync, and no extra writes (the columns ride along on the `riders` update that
+  already stamps `last_sync_on`). The unique index also settles two accounts verifying at once (caught → clear message).
+- Phase 2a's `POST /sync` (one part of a full sync per request) should verify on **any** part: it's the same rider
+  and id each time, and a first sync that's refused must be refused before the first part writes anything.
+- The page must compare a verified rider's rides by **Peloton id**, not name, or a Peloton rename is refused on the
+  page before the server ever sees it. Older bookmarks send no id: they still sync by name (and get the update nudge).
+- The page's "nothing new" shortcut skipped the sync entirely; it must not while verification is due, or existing
+  riders with no new rides never get verified.
+- Response shapes: adding `verified` to objects is harmless; a list of plain strings (friend search) stays strings,
+  with a separate `verified: [names]`, so an older page keeps working during the deploy gap.
+- Still to learn from the beta: Peloton's real ids/usernames all pass `^[0-9a-f]{32}$` / `^[A-Za-z0-9_.-]{1,40}$`
+  (anything else gets "That Peloton link is damaged"), and a real Peloton rename end to end.
+
+## Verified names: open plan (name reclaim; not built, needs Jim's OK)
+Today `join` refuses a name another account holds. Proposal for when the real owner is locked out by an
+unverified holder:
+1. `join` with a name held only by **unverified** accounts succeeds, flagged (`riders.name_claim = 1`); a verified
+   holder still refuses (as now). Both accounts show the name; neither has the check yet.
+2. The **first verified sync** for that name wins: it sets the id as usual and, in the same transaction, marks every
+   other unverified account with that name `name_lost = 1` (no data moves; rides stay with each account).
+3. A `name_lost` account sees "Another rider verified this Peloton name. Pick the name you use on Peloton" at boot,
+   and must rename (join-style check) before it can sync; buddies/friends show it as "(name pending)".
+4. Name lookups that assume one account (`friendAdd`, exact friend search, `/power-on?u=`) prefer the verified one
+   and skip `name_lost` ones.
+Questions: allow claimed duplicates at all, or only after an admin looks? Forced rename vs automatic suffix for the
+loser? Should friends who listed the loser be told?
+
 ## Open questions
 - Buddies snapshot: full rebuild on every write (Sean's Dec 6 plan) vs patching the writer's entry (see
   Buddies above: 36% vs 1.7% of D1 reads at 1,000 riders). Decided in the buddies MR; doesn't block phase 1.

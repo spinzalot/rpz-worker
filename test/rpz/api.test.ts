@@ -32,7 +32,7 @@ describe('me', () => {
     const me = await apiMe(c.db, ME, user);
     expect(c.trips()).toBe(1);
     expect(me.rider).toMatchObject({ pelotonUsername: 'spinzalot', visibility: 'Everyone', lastRideAt: 1794000000 });
-    expect(me.friends).toEqual([{ username: 'TheFinder', sharing: true }]);
+    expect(me.friends).toEqual([{ username: 'TheFinder', verified: false, sharing: true }]);
     const p29 = me.challenges.find((x) => x.id === 'P29')!;
     expect(p29.week1).toBe('2026-11-09');
     expect(me.challenges.find((x) => x.id === 'OLD')!.hidden).toBe(false);   // hidden by default, shown by +OLD
@@ -138,7 +138,7 @@ describe('buddies', () => {
     expect(c.trips()).toBe(1);
     expect(b.visibility).toBe('Everyone');
     // Hermit shares with nobody; TheFinder is Friends-only and has me on their list.
-    expect(b.riders).toEqual([{ username: 'TheFinder', discord: '', friend: true }]);
+    expect(b.riders).toEqual([{ username: 'TheFinder', discord: '', friend: true, verified: false }]);
     // Done: a1 (one ride of the twin key), b1 (manual). Retired r1 and Other x1 never appear.
     expect(b.classes.map((x) => x.id)).toEqual(['a2']);
     expect(b.classes[0].buddies).toEqual(['TheFinder']);

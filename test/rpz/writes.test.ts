@@ -81,10 +81,10 @@ describe('friends', () => {
     const c = counting(e.RPZ_DB);
     const added = await apiFriendAdd(c.db, ME, 'hermit');
     expect(c.trips()).toBe(1);
-    expect(added.friends).toEqual([{ username: 'Hermit', sharing: false }, { username: 'TheFinder', sharing: true }]);
+    expect(added.friends).toEqual([{ username: 'Hermit', verified: false, sharing: false }, { username: 'TheFinder', verified: false, sharing: true }]);
     const again = await apiFriendAdd(e.RPZ_DB, ME, 'Hermit');   // no duplicate
     expect(again.friends).toHaveLength(2);
-    expect((await apiFriendRemove(e.RPZ_DB, ME, 'Hermit')).friends).toEqual([{ username: 'TheFinder', sharing: true }]);
+    expect((await apiFriendRemove(e.RPZ_DB, ME, 'Hermit')).friends).toEqual([{ username: 'TheFinder', verified: false, sharing: true }]);
   });
   it('explains a missing rider or adding yourself', async () => {
     await expect(apiFriendAdd(e.RPZ_DB, ME, 'nobody-here')).rejects.toThrow(/No rider/);
