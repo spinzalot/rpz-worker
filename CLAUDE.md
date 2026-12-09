@@ -66,7 +66,7 @@ Its own CLAUDE.md holds the Help/Privacy/What's new rules.
 | `manual` | (`rider_id`, `challenge_id`, `peloton_class_id`) | hand marks (gray ✓): program days and library classes |
 | `friends` | (`rider_id`, `friend_id`) | one-way friend lists |
 | `group_rsvps` | (`event_id`, `rider_id`) | Saturday ride In/Maybe/Out |
-| `strava_links` | `rider_id` | Strava tokens (10-athlete limit) |
+| `strava_links` | `rider_id` | Strava tokens (999-athlete capacity) |
 | `power_traces` | (`rider_id`, `workout_id`) | last 5 rides' watts/HR/cadence, FTP, title |
 | `feedback` | `id` | rider notes |
 | `admins`, `admin_riders` | email / rider_id | who is admin |
@@ -150,7 +150,11 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   (Sync panel) and help.html. When riders must update, bump `VERSION` in peloton-sync.js and
   `RIDES_SYNC_VERSION` in index.html together (older bookmarks/Shortcuts then get the update message). Current:
   v6, link https://www.icloud.com/shortcuts/f3467bc52443478ab53b21f7deb5d3b0 (shown on iPhone/iPad only).
-- **Strava**: 10 athletes until Strava approves more; UI shows "pending Strava expansion".
+- **Strava**: Strava approved 999 athletes (Dec 8, 2026); Connect is open to every rider (no gate in worker or UI).
+  App rate limits (shared by all riders): overall 600 / 15 min, 6,000 / day; reads (GETs) 300 / 15 min, 3,000 / day.
+  Cost in reads: Graph ⚡ from a class = 2 (activity search + streams); Recent rides = 1 per page of 10, graphing one = 1;
+  Connect = 1. Token refreshes and deauthorize are POSTs (overall only). Saved Peloton power is used first and costs none;
+  the page caches each graph for the session. A 429 shows "Strava is busy… try again in 15 minutes".
 - **Max HR** comes from Peloton via `&mhr=` (device-only); field names `customized_max_heart_rate` /
   `default_max_heart_rate` not yet confirmed live.
 - **Hand marks (gray ✓):** one `toggleManual` for both kinds. Programs: long-press a grid day (`toggleManual(week, slot)`).
