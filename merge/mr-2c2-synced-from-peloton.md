@@ -1,6 +1,6 @@
 <!-- MR description for Sean's repo, branch claude/rpz-synced-from-peloton → main (commit d2aad440, one commit on
      9008c0f7, !57's merge). Title: "RPZ: synced from Peloton (Peloton user id on syncs, /power-on, friend adds)"
-     MR A of the Dec 10 schedule. NOT OPENED YET: waiting for Jim's go.
+     MR A of the Dec 10 schedule. Opened as MR !59 on Dec 10 (Jim's go).
      `check` and `test:all` passed locally on the identical tree (Dec 10, Node 22: 1,720 pool tests, 163 Node tests,
      script tests); the pushed tree was downloaded and diffed against it (identical). No Workers Builds status has
      reached GitLab since Dec 3. Figures: `npm run measure:rows -- --rpz --riders 50,300,1000`, 2026-12-10, on this

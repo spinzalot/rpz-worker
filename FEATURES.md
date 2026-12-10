@@ -50,7 +50,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
-| MR A: Synced from Peloton on Sean's worker | Open the MR (text drafted); Sean reviews | Jim's go, then Sean | S |
+| MR A: Synced from Peloton on Sean's worker | MR !59 opened Dec 10; Sean reviews and merges | Sean | S |
 | Phase 2a follow-ups | MR !54 merged Dec 8 (bdb1e4de), live on staging (Dec 8). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit); his staging preview build of 08baeb36 showed Failed | Sean | S |
 
 ## Merge schedule (Jim, Dec 10): one MR a day, users move Dec 20
@@ -59,7 +59,7 @@ Beta freeze from Dec 11: fixes only; new work goes to Sean's site. Session start
 
 | # | When | MR (Sean's worker) | Holds | Size |
 |---|---|---|---|---|
-| A | Dec 10 (**built**: branch `claude/rpz-synced-from-peloton` d2aad440, MR text `merge/mr-2c2-synced-from-peloton.md`; open on Jim's go) | 2c-2 Synced from Peloton (server) | `riders.peloton_user_id` + partial unique index; sync id/name rules, newer sync wins; `synced` on every rider list; add-friend rule (one synced holder → no picker); `/power-on` by id, username kept; tests through real routes; measure:rows | M |
+| A | Dec 10 (**built**: branch `claude/rpz-synced-from-peloton` d2aad440, MR text `merge/mr-2c2-synced-from-peloton.md`; **MR !59 opened Dec 10**) | 2c-2 Synced from Peloton (server) | `riders.peloton_user_id` + partial unique index; sync id/name rules, newer sync wins; `synced` on every rider list; add-friend rule (one synced holder → no picker); `/power-on` by id, username kept; tests through real routes; measure:rows | M |
 | B | Dec 11-12 | 2c Strava Connect | connect/disconnect, AES-GCM encrypted tokens, 10-athlete limit, Strava graph routes, `strava_links` mapping; port checklist of every beta action (ported / later / dropped) | M |
 | — | Dec 12 | No MR: Settings and Help outline | A fresh Settings layout and task-based Help (Android and iPhone steps) for Jim to mark up; C builds to it | S |
 | C | Dec 13-15 | Phase 3a: front end, core | Programs/Challenges pages (Option B), progress grid, class lists, hand marks; Sync panel by device (iPhone/iPad Shortcut only, Android bookmark typed in the address bar + CSV, computers drag the bookmark, CSV everywhere); full sync in chunks (9); Settings › Classes switches; join; Help/Privacy to the outline | L |

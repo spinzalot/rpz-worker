@@ -193,7 +193,7 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   rebuilt only when missing or stale. **A migration there that adds, retires or changes a challenge's classes deletes
   that challenge's `buddies_snapshot` row.** The buddies view sends done lists; the page drops the viewer's own done
   classes. Friend search matches the start of a name; RSVP names follow visibility. Shapes: MERGE.md "Phase 2b as built".
-- **Merged synced from Peloton (MR A, Sean's worker, Dec 10; branch `claude/rpz-synced-from-peloton`, not merged):**
+- **Merged synced from Peloton (MR A, Sean's worker, Dec 10; branch `claude/rpz-synced-from-peloton`, MR !59, not merged):**
   `riders.peloton_user_id` + `synced_on` (beta `verified_on`), rule `pelotonCheck` in `riders.ts`; sync answers
   `peloton: {status, notice}`; lists carry `synced`; friend search answers `[{username, synced}]`; picker choices
   `{id, joined, rides, synced}`; snapshot entries carry `s`. Shapes: MERGE.md "Synced from Peloton as built".
