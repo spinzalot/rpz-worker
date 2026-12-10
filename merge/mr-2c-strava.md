@@ -1,6 +1,6 @@
-<!-- MR description for Sean's repo, branch claude/rpz-strava → main (commit 4c100b3b, one commit on 37c53812, !59's
-     merge). Title: "RPZ: Strava for Graph ⚡ (connect, sealed tokens, power, recent rides, traces)"
-     MR B of the Dec 10 schedule. NOT OPENED: waiting for Jim's go.
+<!-- MR description for Sean's repo, branch claude/rpz-strava → main (commits 4c100b3b + 1938ddcc on 37c53812, !59's
+     merge; 1938ddcc changes comments and README only: Strava's limit is 999). Title: "RPZ: Strava for Graph ⚡ (connect, sealed tokens, power, recent rides, traces)"
+     MR B of the Dec 10 schedule. Opened as MR !60 on Dec 11 (Jim's go).
      `check` and `test:all` passed locally on the identical tree (Dec 11, Node 22: 1,756 pool tests, 163 Node tests,
      script tests); the pushed tree was downloaded and diffed against it (identical). No Workers Builds status has
      reached GitLab since Dec 3. Figures: `npm run measure:rows -- --rpz --riders 50,300,1000`, 2026-12-11, on this
@@ -21,11 +21,14 @@ routes yet (phase 3).
 - **Connect is now a server round trip** (`/strava/start` → Strava → `/strava/callback`), like Discord sign-in: a
   state cookie, so a link someone else started can't be completed in your browser. The beta's page posted the code
   itself, with no state check.
-- **The cap is 999** (`STRAVA_MAX_ATHLETES`, Jim's choice; Strava still allows 10 until it approves more). It is
-  checked before the rider goes to Strava, and held in the write (an insert guarded by the count), because the
-  code is traded between the two. A token for a link the write refuses is revoked at once. Strava's own limit
-  answers the trade with an error, read as `strava-full` when it is a 403 or names the limit. That answer's shape
-  is assumed, not seen live.
+- **The cap is 999** (`STRAVA_MAX_ATHLETES`): Strava raised Jim's app to 999 athletes. It is checked before the
+  rider goes to Strava, and held in the write (an insert guarded by the count), because the code is traded between
+  the two. A token for a link the write refuses is revoked at once. If Strava refuses anyway, the trade's error (a
+  403, or one naming the limit) also comes back as `strava-full`; that answer's shape is assumed, not seen live.
+- **No number reaches riders.** The routes send only the `strava-full` outcome; the page (phase 3) words it without
+  a limit. Jim watches the count (`select count(*) from strava_links`) and asks Strava for more at 900, then
+  `STRAVA_MAX_ATHLETES` goes up with it. The comment in the applied `0004_riders.sql` still says 10; I left the
+  migration as merged.
 - **Delete revokes Strava's access too** (Jim's choice): `/delete` removes the link in its one batch (`RETURNING`
   the sealed tokens), then calls Strava's deauthorize. Best effort: a failure or a token that won't open still
   deletes. Disconnect does the same, and now **refreshes an expired access token before revoking**. Strava refuses
@@ -124,7 +127,7 @@ rider count.
   ≈ 180k rows read; Strava graphs at 200 a day ≈ 30k. Under 0.001% of 25B. Rows written: 1 per connect,
   disconnect or refresh (a refresh every 6 hours of use).
 - **Requests:** the same routes the beta served, now on your worker. Each Strava route makes 1 to 3 subrequests to
-  Strava. Strava's own per-app rate limits (shared by every rider) bind long before the cap does.
+  Strava. Strava's per-app request rate limits are shared by every rider.
 - **CPU:** 0.7 ms (45 min) to 2.7 ms (4 h) for a traces answer, Node 22 warm:
   `node --experimental-strip-types scripts/bench-strava-traces.ts [minutes]`. AES-GCM on a 40-byte token: µs.
 - **Storage:** one row per connected rider (~300 bytes). **Cache policy:** `no-store`, like every `/rpz` path.

@@ -245,14 +245,15 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
       commit on 9008c0f7); `check` and `test:all` pass locally on the identical tree (1,720 pool, 163 Node tests; the
       pushed tree downloaded and diffed: identical). MR text in `merge/mr-2c2-synced-from-peloton.md`. **MR !59 opened
       Dec 10** (Jim's go); **Sean merged it Dec 10, 05:11 UTC.** Every rule was broken once and a test failed (41 breaks). As built, below.
-- [x] **2c Strava Connect (MR B, Dec 11):** built on `claude/rpz-strava` (**4c100b3b**, one commit on 37c53812, !59's
-      merge); `check` and `test:all` pass locally on the identical tree (1,756 pool, 163 Node tests; the pushed tree
-      downloaded and diffed: identical). MR text in `merge/mr-2c-strava.md`. **MR not opened yet (waiting for Jim's
-      go).** 27 rules broken once each, every one caught (two tests fixed on the way). As built, below. Admin views and
+- [x] **2c Strava Connect (MR B, Dec 11):** built on `claude/rpz-strava` (**4c100b3b** + **1938ddcc**, comments and
+      README only: Strava's limit is 999; on 37c53812, !59's merge); `check` and `test:all` pass locally on the
+      identical tree (1,756 pool, 163 Node tests; the pushed tree downloaded and diffed: identical). MR text in
+      `merge/mr-2c-strava.md`. **MR !60 opened Dec 11** (Jim's go). 27 rules broken once each, every one caught (two tests fixed on the way). As built, below. Admin views and
       feedback moved to D; the port checklist is below.
 **Strava as built (Dec 11, MR B), for the UI phase and the data move:**
-- Jim's choices (Dec 11): the cap is **999** on the server (`STRAVA_MAX_ATHLETES`, nobody exempt; Strava itself still
-  allows 10 until it approves more, and its refusal comes back as `strava-full`); connect is a **server round trip**
+- Jim's choices (Dec 11): the cap is **999** on the server (`STRAVA_MAX_ATHLETES`, nobody exempt), **Strava's own
+  limit for Jim's app (raised to 999)**; a refusal from Strava comes back as `strava-full` too. **No number is shown
+  to riders.** Jim watches the count and asks Strava for more at **900**, then raises `STRAVA_MAX_ATHLETES` with it; connect is a **server round trip**
   with a state cookie (like Discord); Jim's Strava app's callback domain moves to sourdoughrides.com **at the user
   move (Dec 20)**, with `STRAVA_CLIENT_ID = "298650"` set then (empty until then: the Strava routes answer 503);
   **account delete revokes** the app's Strava access (best effort).
@@ -266,8 +267,9 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   heartrate, cadences}` as the beta did. Errors `{error}` with 409 (not connected, access removed), 404, 429, 502,
   503 (not set up). Profile rider adds `strava: {connected, name?, ftp?}`.
 - **The UI phase (D):** Settings › Graphs reads `profile.rider.strava`; Connect is a plain link to
-  `/rpz/api/strava/start` (`?mobile=1` on touch); Settings reads `#rpz=strava-…` for the toast; "Pending Strava
-  expansion" shows after `strava-full` (no count is sent: it would read every link on each profile). The saved-ride
+  `/rpz/api/strava/start` (`?mobile=1` on touch); Settings reads `#rpz=strava-…` for the toast; `strava-full` gets a
+  message with no number and no "pending expansion" wording (no count is sent: it would read every link on each
+  profile). D's admin view shows the Strava connect count, for the 900 check. The saved-ride
   half of Recent rides is `profile.rider.powerRides` + `GET /power/:workoutId` (2a). /privacy must cover the Strava
   link (Sean's privacy page has no Strava yet).
 - **Tokens:** sealed `v1.<iv>.<ct>` (AES-GCM, secret `STRAVA_TOKEN_KEY`, random IV per write, account id + column as
@@ -279,7 +281,7 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   `scripts/bench-strava-traces.ts` in Sean's repo.
 
 **Port checklist: every beta action (Dec 11)** (`ACTIONS` in `src/rpz/api.ts`, plus `GET /power-on`). Ported = on
-Sean's worker, merged unless marked B (built, MR not opened). Nothing is unaccounted for.
+Sean's worker, merged unless marked B (MR !60, open). Nothing is unaccounted for.
 
 | Beta action | Status | On Sean's worker |
 |---|---|---|

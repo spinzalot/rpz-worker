@@ -167,7 +167,9 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   `verified`, `verifiedOn`, `pelotonUserId` (own only). Wording to riders: "synced from this Peloton account", never
   "verified". Cost: two index seeks, ~3 rows read more than a file sync; one extra write only when taking a shared
   id. Blue check = `.vchk`/`vchk()` in index.html.
-- **Strava**: 10 athletes until Strava approves more; UI shows "pending Strava expansion".
+- **Strava**: Jim's Strava app allows 999 athletes (raised Dec 2026); never show riders a limit or a number. At 900
+  connects, ask Strava for more. The beta's page still grays Connect for non-admins with "Pending Strava expansion"
+  (a beta fix, not done yet).
 - **Max HR** comes from Peloton via `&mhr=` (device-only); field names `customized_max_heart_rate` /
   `default_max_heart_rate` not yet confirmed live.
 - **Hand marks (gray ✓):** one `toggleManual` for both kinds. Programs: long-press a grid day (`toggleManual(week, slot)`).
@@ -197,7 +199,7 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   `riders.peloton_user_id` + `synced_on` (beta `verified_on`), rule `pelotonCheck` in `riders.ts`; sync answers
   `peloton: {status, notice}`; lists carry `synced`; friend search answers `[{username, synced}]`; picker choices
   `{id, joined, rides, synced}`; snapshot entries carry `s`. Shapes: MERGE.md "Synced from Peloton as built".
-- **Merged Strava (MR B, Sean's worker, built Dec 11; branch `claude/rpz-strava`, not opened yet):** `src/rpz/strava.ts`
+- **Merged Strava (MR B, Sean's worker, Dec 11; branch `claude/rpz-strava`, MR !60 open):** `src/rpz/strava.ts`
   + `strava-api.ts`; tokens sealed AES-GCM (secret `STRAVA_TOKEN_KEY`, random IV, account id + column as associated
   data; the data move seals the beta's with `sealToken`); connect = `GET /strava/start` → Strava → `/strava/callback`
   (state cookie) → `/settings#rpz=strava-<outcome>`; cap `STRAVA_MAX_ATHLETES` 999; `/delete` and disconnect revoke

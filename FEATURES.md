@@ -59,7 +59,7 @@ Beta freeze from Dec 11: fixes only; new work goes to Sean's site. Session start
 | # | When | MR (Sean's worker) | Holds | Size |
 |---|---|---|---|---|
 | A | Dec 10 (**built**: branch `claude/rpz-synced-from-peloton` d2aad440, MR text `merge/mr-2c2-synced-from-peloton.md`; **MR !59 merged Dec 10**) | 2c-2 Synced from Peloton (server) | `riders.peloton_user_id` + partial unique index; sync id/name rules, newer sync wins; `synced` on every rider list; add-friend rule (one synced holder → no picker); `/power-on` by id, username kept; tests through real routes; measure:rows | M |
-| B | Dec 11-12 (**built**: branch `claude/rpz-strava` 4c100b3b, MR text `merge/mr-2c-strava.md`; **not opened**, waiting for Jim's go) | 2c Strava Connect | connect/disconnect, AES-GCM encrypted tokens, 10-athlete limit, Strava graph routes, `strava_links` mapping; port checklist of every beta action (ported / later / dropped) | M |
+| B | Dec 11-12 (**built**: branch `claude/rpz-strava` 1938ddcc, MR text `merge/mr-2c-strava.md`; **MR !60 opened Dec 11**) | 2c Strava Connect | connect/disconnect, AES-GCM encrypted tokens, 999-athlete cap (no number shown to riders), Strava graph routes, `strava_links` mapping; port checklist of every beta action (ported / later / dropped) | M |
 | — | Dec 12 | No MR: Settings and Help outline | A fresh Settings layout and task-based Help (Android and iPhone steps) for Jim to mark up; C builds to it | S |
 | C | Dec 13-15 | Phase 3a: front end, core | Programs/Challenges pages (Option B), progress grid, class lists, hand marks; Sync panel by device (iPhone/iPad Shortcut only, Android bookmark typed in the address bar + CSV, computers drag the bookmark, CSV everywhere); full sync in chunks (9); Settings › Classes switches; join; Help/Privacy to the outline | L |
 | D | Dec 16-17 | Phase 3b: social, graphs, beta parity | buddies, friends with the picker, blue check, Saturday ride, Graph ⚡ (Saved power, Strava), Recent rides, Max HR, admin views via Sean's roles, feedback to Discord | L |
@@ -75,7 +75,7 @@ Beta freeze from Dec 11: fixes only; new work goes to Sean's site. Session start
 | 2 | Name reclaim (owner vs a holder without the check) | Plan in MERGE.md "Synced from Peloton: open plan"; build only after Jim's OK | Jim's answers | M |
 | 10 | Timer `#at=` MR | Late joiners start the Sean timer where the group is | Sean deploys `#at=` | S |
 | 11 | Library challenges as filters | Define a challenge by instructor/type/length instead of a class list (e.g. all of Denis's PZ rides) | Sean's DB copy | M |
-| 12 | Strava capacity | Apply for more than 10 athletes | Decide whose Strava app after merge | S |
+| 12 | Strava capacity | Strava raised the app to 999 (Dec 2026); ask for more when connects reach 900 | Connect count (D's admin view) | S |
 | 13 | Program Designer | Admin tool to draft 6/9-week programs (TSS ramp, recency, instructors) | Sean's per-class data, after merge | L |
 | 14 | Early-bird Saturday ride | Second group ride slot | Demand | S |
 | — | Reddit sign-in | Deferred: Reddit approval unlikely (see CLAUDE.md) | Reddit | — |
