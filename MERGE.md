@@ -27,13 +27,14 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - **Sean's code**: don't share outside his repo without asking; his AGENTS.md rules apply to MRs.
 - **Sean's repo** is private: never write its address or owner in this public repo. Cloud sessions find where it
   is and how to reach it (GitLab API, not git) in the RPZ Challenges environment's description (get_environment). Work only
-  in its `worker/`; its CI is Cloudflare Workers Builds (`check` + `test:all` on every branch push), but no status
-  has reached GitLab since Dec 3: download its `worker/`, run `npm ci` (Greenflagged), `npm run check` and
-  `npm run test:all`, and push with the commits API only after they pass.
+  in its `worker/`; its CI is Cloudflare Workers Builds (`check` + `test:all` on every branch push), and builds report to GitLab
+  again as "Workers Builds: staging" (seen on !57 Dec 9, and on !60 and `main` Dec 10, both success). Still, before
+  pushing: download its `worker/`, run `npm ci` (Greenflagged), `npm run check` and `npm run test:all`, and push with
+  the commits API only after they pass.
 - **MR text and commits for Sean's repo (his !55 review):** no Claude session link (Co-Authored-By only); findings
   first, short bullets; every claim that a test pins something is checked by breaking that thing and seeing the
   test fail; only figures he can rerun from his repo (`measure:rows`, or a script shown in the MR).
-- **Checking staging:** no build status reaches GitLab, so check staging itself (for example
+- **Checking staging:** a green build is not a working deploy, so check staging itself (for example
   `GET /rpz/api/power-on?u=test` answers `{"on":false}` when the route, the `RPZ_SIGNIN` flag and RPZ_DB's rider
   tables are there) or Cloudflare's Deployments page. Its Cloudflare preview builds have shown Failed more than once
   (08baeb36, cf9e0a0) without blocking a merge.
@@ -89,6 +90,18 @@ Each phase's full record (branches, commits, Sean's fix-ups, issues): docs/HISTO
 ### 4. Data move (MR E)
 - [ ] Export/transform script + dry run on staging
 - [ ] Count and spot-check
+- [ ] **Tester-only opening** (added to E by Jim, Dec 10; plan from Dec 9, unchanged):
+    - **Validator gate:** `RPZ_SIGNIN` gains `testers` (between `off` and `on`): rider routes answer only accounts with a
+    `tester` (or `admin`) role in `account_roles`, others 409 "not open yet" with nothing written; an invite link
+    (`?rpz=<code>`) sets a cookie that shows the RPZ menu and sign-in. Keep the role in the session at sign-in so the
+    check costs no read. Jim grants roles by hand. Waves: validators (~Dec 21), all imported beta riders (~Dec 28),
+    everyone (Jan 4). Ask Sean where the flag lives so it can change without a deploy.
+    The waves' dates come from before the Dec 10 schedule moved riders to Dec 20: set them in E's plan.
+- [ ] **Trial import into production** (added to E by Jim, Dec 10; plan from Dec 9, unchanged):
+    - **Validation needs data:** run the phase 4 import as a trial on production RPZ_DB before validators start (all
+    beta riders, so buddies aren't empty), then again at cutover for what changed since; rides and hand marks are
+    keyed rows, so a second import is harmless.
+    So the import must be safe to run twice (insert-or-ignore / upsert on each table's key), which also helps a rollback.
 
 ### 5. Cutover
 - [ ] Program 30 classes loaded

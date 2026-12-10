@@ -16,7 +16,7 @@ sourdoughrides.com on Sun Dec 20; Program 30 starts Mon Jan 4, 2027.
 
 ## Next
 
-- Beta fix: Strava open to every rider (PROMPTS.md "Beta fix: Strava open to every rider"; not on redditpz main yet)
+- Beta fix: Strava open to every rider (PROMPTS.md; built Dec 8 as redditpz 7d0bd11, never merged: start from it)
 - Settings and Help outline for Jim to mark up (Dec 12, no MR)
 - **C** · Front end, core (Dec 13-15); first split docs/target/SOURDOUGH.md (FEATURES.md "Docs upkeep")
 
@@ -35,6 +35,8 @@ Full schedule: FEATURES.md.
 
 ## Open questions
 
+- E: dates for the tester waves (the Dec 9 notes had ~Dec 21 / ~Dec 28 / Jan 4, before the move date became Dec 20). (Jim)
+- Test Strava end to end before Dec 20 with a test Strava app on staging, or first test it on Dec 20? (Jim)
 - Name reclaim (MERGE.md "Open plans"): allow claimed duplicates at all, or only after an admin looks? Forced
   rename or automatic suffix for the loser? Tell friends who listed the loser? (Jim)
 

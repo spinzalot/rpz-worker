@@ -41,6 +41,11 @@ Goal: Strava raised Jim's Strava app's limit from 10 to 999 athletes, so every b
 Riders must never see a limit or a number (no "10", no "999", no "pending Strava expansion"). Jim watches the count
 and asks Strava for more at 900.
 In scope (redditpz):
+- Start from commit 7d0bd11 on redditpz branch claude/modest-pascal-ul86x9 (built Dec 8, never merged): it already
+  opens Connect for every rider, says "Strava off" in the summary, and updates tests/app_power.py, Help and What's
+  new. Cherry-pick it onto main and resolve the help.html conflict (its What's new entry is dated Tue, Dec 8: move
+  it under today's date). Then check it against every point below and finish what it misses (its h-graphs data-k
+  still has "strava limit, strava seats").
 - index.html renderStrava(): drop `pending` (Connect grayed out for non-admins) and its "Pending Strava expansion"
   text; every signed-in rider gets the working Connect with Strava button. The Settings › Graphs summary line
   (updateSetSummaries, `sumGraphs`) says "Strava off" instead of "Strava pending" when not connected. Remove the
@@ -126,7 +131,8 @@ links (re-encrypted), saved power, and drops email/usage/admin; counts and three
 steps; staging dry run Dec 18-19; the Dec 20 run book for Sean (import on prod, RPZ_SIGNIN on). In rpz-worker and
 redditpz: a read-only switch and a banner pointing to sourdoughrides.com; Rides Sync VERSION 8 pointed at
 sourdoughrides.com (bookmarklet and Shortcut rebuilt; I re-share the Shortcut and give you the new link);
-announcement drafts (Discord, Reddit).
+announcement drafts (Discord, Reddit). Also the tester-only opening and the trial import into production
+(MERGE.md "4. Data move"): propose the wave dates first.
 Out of scope: schema or API changes beyond what the import needs; new features.
 Start with a short plan before any code. Ask me anything the docs don't settle; don't guess.
 Run the checks in each repo; push to Sean's repo with the commits API only after they pass. Follow the

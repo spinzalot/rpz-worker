@@ -133,3 +133,7 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
 - **Dec 10** · Jim · [process] Documentation split into layers: CLAUDE.md (imports ACTIVE_WORK.md) always loaded;
   FEATURES.md and MERGE.md by task; docs/ for reference and history. Why: a merge session loaded ≈ 22-25k tokens of
   docs before starting; now ≈ 6.5k. Rule lives in: CLAUDE.md "Where to read next" and "End of session".
+- **Dec 10** · Jim · [merge][process] MR E also holds the tester-only opening (`RPZ_SIGNIN` testers, invite link,
+  waves) and a trial import into production before testers start, run again at cutover (both from the Dec 9 notes on
+  branch `claude/happy-newton-tbogq2`, never merged). Wave dates to set in E's plan. Still open: testing Strava end to
+  end before Dec 20 (a test Strava app on staging). Plan lives in: MERGE.md "4. Data move".
