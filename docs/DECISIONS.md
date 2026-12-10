@@ -137,3 +137,6 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
   waves) and a trial import into production before testers start, run again at cutover (both from the Dec 9 notes on
   branch `claude/happy-newton-tbogq2`, never merged). Wave dates to set in E's plan. Still open: testing Strava end to
   end before Dec 20 (a test Strava app on staging). Plan lives in: MERGE.md "4. Data move".
+- **Dec 10** · Jim · [merge] Test Strava end to end on staging with a separate test Strava app before Dec 20 (the
+  Dec 9 plan's idea). Why: otherwise Strava on sourdoughrides.com is first tried on move day. Production still gets
+  only Jim's app on Dec 20. Replaces: "Still open" in the entry above. Plan lives in: MERGE.md "Strava test on staging".

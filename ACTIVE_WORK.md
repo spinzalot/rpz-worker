@@ -3,7 +3,7 @@
 <!-- Always loaded (imported by CLAUDE.md): keep under 3 KB. Update at the end of every session.
      Done items older than a week move to docs/HISTORY.md; answered questions become docs/DECISIONS.md entries. -->
 
-As of Thu Dec 10, 2026 (docs reorganization session; MR states checked on GitLab).
+As of Thu Dec 10, 2026 (MR states checked on GitLab).
 
 **Mode:** beta freeze from Dec 11: fixes only in the beta; new work goes to Sean's site. Riders move to
 sourdoughrides.com on Sun Dec 20; Program 30 starts Mon Jan 4, 2027.
@@ -27,6 +27,7 @@ Full schedule: FEATURES.md.
 | Feature | Goal | Waiting on | Size |
 |---|---|---|---|
 | MR B (!60) Strava Connect | Review and merge | Sean | — |
+| Strava test on staging | Test Strava app (callback = staging host); then staging vars/secrets after !60 | Jim, then Sean | S |
 | Synced from Peloton: beta test | Beta riders update Rides Sync (Dec 10 Shortcut link is in) and sync; check blue checks and a real Peloton rename | Beta riders | S |
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
@@ -36,7 +37,6 @@ Full schedule: FEATURES.md.
 ## Open questions
 
 - E: dates for the tester waves (the Dec 9 notes had ~Dec 21 / ~Dec 28 / Jan 4, before the move date became Dec 20). (Jim)
-- Test Strava end to end before Dec 20 with a test Strava app on staging, or first test it on Dec 20? (Jim)
 - Name reclaim (MERGE.md "Open plans"): allow claimed duplicates at all, or only after an admin looks? Forced
   rename or automatic suffix for the loser? Tell friends who listed the loser? (Jim)
 

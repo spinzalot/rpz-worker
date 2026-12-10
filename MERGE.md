@@ -67,6 +67,21 @@ Each phase's full record (branches, commits, Sean's fix-ups, issues): docs/HISTO
 
 ## Phases to come
 
+### Strava test on staging (Jim, Dec 10): before Dec 20
+- [ ] Jim creates a **test Strava app** from a second Strava account, Authorization Callback Domain = the staging
+      host (the RPZ Challenges environment's allowed host). A new app's one-athlete capacity is enough.
+- [ ] After !60 merges, Sean sets **staging only**: `STRAVA_CLIENT_ID` = the test app's id (`[vars]`), and the
+      secrets `STRAVA_CLIENT_SECRET` (the test app's) and `STRAVA_TOKEN_KEY` (a staging key). No code change: !60
+      builds the redirect from `APP_BASE_URL` or the request's origin (`baseUrl` in `src/rpz/api.ts`).
+- [ ] Test on staging: connect (phone and computer), Graph ⚡ from Strava, Recent rides, a ride's traces,
+      disconnect, account delete (revokes at Strava), and `strava-full` / cancelled outcomes. With D's UI if it is
+      there; at the latest in E's staging dry run (Dec 18-19).
+- Production stays empty until Dec 20, then gets **Jim's app** (298650) with its secret: never the test app, or
+  the riders' carried tokens won't refresh. From the Dec 9 plan:
+    - **Staging tests with a separate test app** (from a second Strava account, callback domain = the staging host;
+      a new app's one-athlete capacity is enough). The beta's Strava keeps working throughout.
+      Production must use Jim's app, never the test app, or carried tokens won't refresh.
+
 ### 3. UI (MRs C and D)
 - [x] Mockup agreed with Sean (Dec 5; answers in docs/DECISIONS.md): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
 - [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right

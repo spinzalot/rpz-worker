@@ -14,7 +14,7 @@ behaviour: docs/beta/ARCHITECTURE.md. Why it is this way: docs/DECISIONS.md.
 | A Synced from Peloton | §1, §3 (sync, friends), §5, §6 |
 | B Strava | §1, §2 (`strava_links`, encryption), §3 (route mapping, conventions), §6 |
 | C Front end, core | §3 (2a shapes, Synced from Peloton as built), MERGE.md "Phases to come" |
-| D Social, graphs | §3 (2b shapes, follow-ups, picker, Synced from Peloton, Strava as built), §4 |
+| D Social, graphs | §3 (2b shapes, follow-ups, picker, Synced from Peloton, Strava as built), §4; MERGE.md "Strava test on staging" |
 | E User migration | §2, §3 (Synced from Peloton and Strava as built: columns, `sealToken`), §4, §5 |
 | F Program 30 | §4 (the snapshot delete rule) |
 
