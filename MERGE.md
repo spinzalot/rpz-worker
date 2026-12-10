@@ -244,7 +244,7 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [x] **2c-2 Synced from Peloton (MR A, Dec 10):** built on `claude/rpz-synced-from-peloton` (**d2aad440**, one
       commit on 9008c0f7); `check` and `test:all` pass locally on the identical tree (1,720 pool, 163 Node tests; the
       pushed tree downloaded and diffed: identical). MR text in `merge/mr-2c2-synced-from-peloton.md`. **MR !59 opened
-      Dec 10** (Jim's go). Every rule was broken once and a test failed (41 breaks). As built, below.
+      Dec 10** (Jim's go); **Sean merged it Dec 10, 05:11 UTC.** Every rule was broken once and a test failed (41 breaks). As built, below.
 - [ ] 2c: Strava (encrypted tokens), Jim's admin views via Sean's roles, feedback (if wanted), check
       every action is ported or dropped
 **Synced from Peloton as built (Dec 10, MR A), for the UI phase and the data move:**
