@@ -46,7 +46,7 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 
 | Feature | Goal | Waiting on | Size |
 |---|---|---|---|
-| Synced from Peloton: Shortcut + beta test | Jim re-shares the Dec 10 Shortcut (`&pid=` on `/power-on`) and the new link goes in index.html and help.html; beta riders update and sync; check blue checks and a real Peloton rename | Jim, beta riders | S |
+| Synced from Peloton: beta test | Beta riders update Rides Sync (Dec 10 Shortcut link is in) and sync; check blue checks and a real Peloton rename | Beta riders | S |
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |

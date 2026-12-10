@@ -152,8 +152,7 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   (Sync panel) and help.html. When riders must update, bump `VERSION` in peloton-sync.js and
   `RIDES_SYNC_VERSION` in index.html together (older bookmarks/Shortcuts then get the update message). Current:
   v7 (Dec 9, `&pid=`; Dec 10: `&pid=` on `/power-on` too, same version); link
-  https://www.icloud.com/shortcuts/942ac2042eaa4f8397eb8b99168b5ea3 (shown on iPhone/iPad only) has the Dec 9 code until
-  Jim re-shares the Dec 10 build.
+  https://www.icloud.com/shortcuts/a2ba2316dac04ce99cbca9fb5861d34b (Dec 10 build; shown on iPhone/iPad only).
   Each re-share makes a new link (a snapshot); old links keep serving the old code. Paste the code into the Shortcut from
   the file (raw GitHub or the file itself), not from chat: a chat copy came through cut short ("Unexpected end of script").
 - **Synced from Peloton (blue check; Dec 9, Sean's rules Dec 10):** Rides Sync sends `&u=` + `&pid=` (Peloton `/api/me`
