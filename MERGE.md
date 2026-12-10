@@ -334,6 +334,18 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   - Limit: the server trusts what the browser sends, so a determined rider could forge a sync; it raises the bar
     from typing a name to forging a request, enough for this community. Invite links (send a friend a link over
     Discord) only if sign-ups open beyond the community.
+- Dec 10, **Sean's answers on verified by sync** (they override the Dec 9 design where they differ):
+  - Schema: `riders.peloton_user_id`, nullable, with a **partial unique index** (where not null).
+  - **Linking two accounts needs a sign-in to both.** The id comes from the browser and can be forged; a forged id
+    must never be enough to merge into someone's account. A shared id may only *suggest* linking.
+  - **A sync claiming an id another account holds: the newer sync wins**; the other account loses its id and its
+    check. (Refusing would let one forged sync lock the real rider out for good.)
+  - Wording: the check, Help and Privacy say **"synced from this Peloton account"**, never "verified identity".
+  - Same MR: **`/power-on` looks riders up by Peloton id** (Rides Sync sends it); keep the username lookup for older
+    Rides Sync versions until they're gone.
+  - Follow-an-RPZ-account check: left until forged syncs are a real problem.
+  - Where: its own MR on Sean's worker (not inside 2c's Strava/admin MR), with the server parts; the page parts go
+    with phase 3. The beta gets it first (PROMPTS.md Feature 15), with the same rules.
 
 ## Open questions
 - Reddit sign-in (deferred): would need Sean's provider CHECK widened.
