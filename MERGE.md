@@ -56,8 +56,8 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 | 2a follow-up | RPZ scenarios in `npm run measure:rows` | **!55 merged Dec 8** (2d6cf035) | SOURDOUGH §6; `merge/mr-02a1-rpz-measure-rows.md` |
 | 2b Social | Buddies (entry updates), friends, group ride | **!56 merged Dec 9** (cb362faf) | SOURDOUGH §3, §4; `merge/mr-02b-buddies-friends-group-ride.md` |
 | 2b follow-ups | Snapshot size guard, RSVP retention, friend picker | **!57 merged Dec 9** (9008c0f7) | SOURDOUGH §3; `merge/mr-02c-2b-followups.md` |
-| A (2c-2) | Synced from Peloton (server) | Scheduled Dec 10 | ACTIVE_WORK.md; SOURDOUGH §5 |
-| B (2c) | Strava Connect + port checklist | Scheduled Dec 11-12 | Below |
+| A (2c-2) | Synced from Peloton (server) | **!59 merged Dec 10** (37c53812) | SOURDOUGH §3, §5; `merge/mr-2c2-synced-from-peloton.md` |
+| B (2c) | Strava Connect + port checklist | **!60 opened Dec 10**, waiting on Sean | SOURDOUGH §3; `merge/mr-2c-strava.md`; port checklist below |
 | C, D (3a, 3b) | Front end on Sean's site | Scheduled Dec 13-17 | Below |
 | E | User migration | Scheduled Dec 18-20 | Below; "Data migration" |
 | F, G | Program 30 classes; polish | Scheduled ~Dec 28; Dec 21-Jan 3 | FEATURES.md |
@@ -65,10 +65,6 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 Each phase's full record (branches, commits, Sean's fix-ups, issues): docs/HISTORY.md "Merge timeline".
 
 ## Phases to come
-
-### 2c: Strava (MR B)
-- [ ] Strava (encrypted tokens) and a check that every beta action is ported or dropped (the port checklist
-      below). Jim's admin views and feedback moved from 2c to D (Dec 10).
 
 ### 3. UI (MRs C and D)
 - [x] Mockup agreed with Sean (Dec 5; answers in docs/DECISIONS.md): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
@@ -126,7 +122,38 @@ Each phase's full record (branches, commits, Sean's fix-ups, issues): docs/HISTO
 
 ## Port checklist
 
-Every rpz-worker action: ported (which MR), coming in D, or dropped. MR B fills this in.
+**Port checklist: every beta action (Dec 11)** (`ACTIONS` in `src/rpz/api.ts`, plus `GET /power-on`). Ported = on
+Sean's worker, merged unless marked B (MR !60, open). Nothing is unaccounted for.
+
+| Beta action | Status | On Sean's worker |
+|---|---|---|
+| `signin` | ported (Sean's sign-in) | `POST /signin/google`, `GET /discord/start` + `/discord/callback` |
+| `link` | ported (Sean's sign-in) | `POST /link/google`, `GET /discord/start?mode=link` |
+| `unlink` | ported (Sean's sign-in) | `POST /unlink` (also new: `/signout`, `/delete`) |
+| `me`, `boot` | ported, 2a (!54) | `GET /profile?challenge=ID` (profile + that challenge's progress); account and methods in Sean's `GET /me` |
+| `progress` | ported, 2a | `GET /progress/:id?retired=1&programs=0` |
+| `sync` | ported, 2a + A (!59) | `POST /sync` (500-ride parts; `pelotonUserId`/`pelotonUsername`) |
+| `join` | ported, 2a | `POST /join` |
+| `settings` | ported, 2a | `POST /settings` |
+| `challengeView` | ported, 2a | `POST /challenge-view` |
+| `toggleManual` | ported, 2a | `POST /manual {challengeId, classId, on}` |
+| `powerSave` | ported, 2a | `POST /power-save` |
+| `savePower` | ported, 2a | `POST /power` |
+| `powerTrace` | ported, 2a | `GET /power/:workoutId` |
+| `GET /power-on` | ported, 2a + A | `GET /power-on?u=&pid=` |
+| `buddies` | ported, 2b (!56) | `GET /buddies/:id` (snapshot replaces the 5-minute cache) |
+| `friendSearch`, `friendAdd`, `friendRemove` | ported, 2b + !57 + A | `GET /friends/search?q=`, `POST /friends {username, on, pick?}`, `GET /friends` |
+| `groupRide`, `groupRsvp` | ported, 2b | `GET /group-ride?key=sat`, `POST /group-ride` |
+| `stravaConnect` | ported, **B** | `GET /strava/start` + `/strava/callback` |
+| `stravaDisconnect` | ported, **B** | `POST /strava/disconnect` |
+| `power` | ported, **B** | `GET /strava/power?rodeAt=&len=` |
+| `recentRides` | ported: saved rides 2a, Strava **B** | `profile.rider.powerRides`; `GET /strava/recent?page=` |
+| `rideTraces` | ported: saved 2a, Strava **B** | `GET /power/:workoutId`; `GET /strava/activity/:id?len=` |
+| `feedback` | **coming in D** | a route posting to the Discord channel (webhook), no table (Dec 6) |
+| `adminList` | **coming in D** | admin views (sign-ups, methods, Strava) under Sean's roles (`/rpz/admin`); Sean's `/admin/signups` already lists accounts |
+| `adminFeedback`, `adminFeedbackDelete` | **dropped** | no feedback table (Dec 6): the Discord channel is the list |
+| `image` | **dropped** | same origin after the merge (Sean's CDN) |
+| `adminUsage`, `adminCfImport` (and the usage meter) | **dropped** | Sean owns usage; cost comes from each MR |
 
 ## Open plans
 

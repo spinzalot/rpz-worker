@@ -5,7 +5,7 @@ each session's scope, not instructions: their file references ("Read CLAUDE.md",
 describe the docs as they were then. Current prompts: PROMPTS.md.
 
 Done: Feature 1 (browser tests), Feature 2 (library hand marks), Merge phase 1, 2a, 2a follow-up, 2b, 2b part 2,
-Feature 15 (Synced from Peloton, beta). Replaced: Feature 3 (Program 30 in the beta; riders move Dec 20, so it is
+Feature 15 (Synced from Peloton, beta), MR A (!59), MR B (!60 opened). Replaced: Feature 3 (Program 30 in the beta; riders move Dec 20, so it is
 MR F on Sean's worker), Feature 9 (full sync in chunks; now part of MR C).
 
 ## Feature 1: Browser tests, one shared setup
@@ -175,4 +175,48 @@ After the push: I re-share the Rides Sync Shortcut from the Shortcuts app and gi
 index.html and help.html.
 Start with a short plan before any code.
 Update CLAUDE.md/FEATURES.md (and MERGE.md: what the beta taught us) and commit when done.
+```
+
+## B. Merge 2c: Strava Connect + port checklist, Dec 11-12
+```
+Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker, branch claude/jolly-bohr-laifv8, which is ahead of main) first. Sean's repo: where it is and how to reach it (GitLab
+API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
+This is MR B of the Dec 10 schedule (FEATURES.md "Merge schedule"). MR A (!59, synced from Peloton) merged Dec 10;
+start from Sean's current main.
+Goal: the Strava overlay on Sean's worker, and a checklist of every beta action so nothing is lost before Dec 20.
+In scope: Strava connect/disconnect, the Strava part of the power, recent rides and ride traces routes, the
+strava_links mapping, the 10-athlete limit ("pending Strava expansion"); access and refresh tokens stored
+encrypted (AES-GCM, key in a Worker secret, random IV per row), never logged or returned (MERGE.md, Sean's
+review changes); tests through the real routes; measure:rows. A checklist in MERGE.md of every rpz-worker action:
+ported (which MR), coming in D, or dropped (image, usage and admin import are dropped).
+Out of scope: admin views and feedback (MR D), UI, data move.
+Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/{strava,api,power}.ts (reference).
+Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Update MERGE.md/
+FEATURES.md, commit, and draft the MR text (no Claude session link, findings first, short bullets, every "a test
+pins X" claim checked by breaking X), but don't open the MR until I say so.
+```
+
+## A. Merge 2c-2: Synced from Peloton (Peloton user id), Dec 10
+```
+Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker) first: MERGE.md "Decisions log", Dec 9 (design) and Dec 10
+(Sean's answers, which win, and the MR schedule), and "Synced from Peloton: what the beta build taught us".
+Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's
+description (get_environment); follow its worker/AGENTS.md.
+This is MR A of the Dec 10 schedule. The beta has it (live Dec 10): port its rules and tests from
+rpz-worker src/rpz/api.ts (verification(), apiSync, the verified flags), src/rpz/power.ts (powerOnFor) and
+test/rpz/verify.test.ts + power.test.ts. Sean's worker names the flag `synced`, not `verified`.
+Goal: Sean's worker learns which Peloton account each rider syncs from, so friend adds and /power-on rely on the
+Peloton user id instead of a typed name.
+In scope: migration in migrations-rpz/ (riders.peloton_user_id, nullable, partial unique index); POST /sync takes
+the Peloton id and username (a pair or neither): a match marks the account (casing from Peloton), same id + new
+name follows the rename unless another account holds the name, an id another account holds moves to the newer
+sync (the other loses it), refusals before any write; `synced` on every route that lists riders; the add-friend
+rule (one synced holder → added without the picker); /power-on by id, username kept for older Rides Sync; tests
+through the real routes, each claim checked by breaking it; measure:rows scenarios for the changed routes; README.
+Out of scope: linking accounts (needs a sign-in to both, later), the page (phase 3), Rides Sync itself.
+Wording: "synced from this Peloton account", never "verified identity".
+Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Update MERGE.md/
+FEATURES.md, commit, and draft the MR text, but don't open the MR until I say so.
 ```

@@ -99,6 +99,17 @@ docs/target/SOURDOUGH.md; current phase status is in MERGE.md.
 - [x] Follow-ups (!57, merged Dec 9 as 9008c0f7): what they added and Sean's fixes (c18459e6) are in
       docs/target/SOURDOUGH.md "Phase 2b follow-ups as built".
 
+### MRs A and B (!59, !60)
+- [x] **2c-2 Synced from Peloton (MR A, Dec 10):** built on `claude/rpz-synced-from-peloton` (**d2aad440**, one
+      commit on 9008c0f7); `check` and `test:all` pass locally on the identical tree (1,720 pool, 163 Node tests; the
+      pushed tree downloaded and diffed: identical). MR text in `merge/mr-2c2-synced-from-peloton.md`. **MR !59 opened
+      Dec 10** (Jim's go); **Sean merged it Dec 10, 05:11 UTC.** Every rule was broken once and a test failed (41 breaks). As built, below.
+- [x] **2c Strava Connect (MR B, Dec 11):** built on `claude/rpz-strava` (**4c100b3b** + **1938ddcc**, comments and
+      README only: Strava's limit is 999; on 37c53812, !59's merge); `check` and `test:all` pass locally on the
+      identical tree (1,756 pool, 163 Node tests; the pushed tree downloaded and diffed: identical). MR text in
+      `merge/mr-2c-strava.md`. **MR !60 opened Dec 11** (Jim's go). 27 rules broken once each, every one caught (two tests fixed on the way). As built, below. Admin views and
+      feedback moved to D; the port checklist is below.
+
 ### Moving 2b onto main (Dec 8): what the move found
 - **Move onto main (Dec 8) found:** the figures are unchanged; settings and hand marks were always measured as the
   1,000-ride rider (the old text said 300); join under a taken name is 957; the friend search's `q.length < 2`

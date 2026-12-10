@@ -13,9 +13,9 @@ behaviour: docs/beta/ARCHITECTURE.md. Why it is this way: docs/DECISIONS.md.
 |---|---|
 | A Synced from Peloton | §1, §3 (sync, friends), §5, §6 |
 | B Strava | §1, §2 (`strava_links`, encryption), §3 (route mapping, conventions), §6 |
-| C Front end, core | §3 (2a shapes), MERGE.md "Phases to come" |
-| D Social, graphs | §3 (2b shapes, follow-ups, picker), §4 |
-| E User migration | §2, §4 (snapshot after import), §5 (schema) |
+| C Front end, core | §3 (2a shapes, Synced from Peloton as built), MERGE.md "Phases to come" |
+| D Social, graphs | §3 (2b shapes, follow-ups, picker, Synced from Peloton, Strava as built), §4 |
+| E User migration | §2, §3 (Synced from Peloton and Strava as built: columns, `sealToken`), §4, §5 |
 | F Program 30 | §4 (the snapshot delete rule) |
 
 Contents: §1 At a glance · §2 Data: tables and identity · §3 Routes and response shapes · §4 Buddies snapshot as
@@ -37,6 +37,14 @@ built · §5 Synced from Peloton on Sean's side · §6 Cost figures
   rewrites only the writer's entry in D1; the whole row is rebuilt only when missing or stale. The buddies view
   sends done lists; the page drops the viewer's own done classes. Friend search matches the start of a name; RSVP
   names follow visibility.
+- **Synced from Peloton (MR A, !59, merged Dec 10):** `riders.peloton_user_id` + `synced_on` (beta `verified_on`),
+  rule `pelotonCheck` in `riders.ts`; sync answers `peloton: {status, notice}`; lists carry `synced`; friend search
+  answers `[{username, synced}]`; picker choices `{id, joined, rides, synced}`; snapshot entries carry `s`.
+- **Strava (MR B, !60, open):** `src/rpz/strava.ts` + `strava-api.ts`; tokens sealed AES-GCM (secret
+  `STRAVA_TOKEN_KEY`, random IV, account id + column as associated data; the data move seals the beta's with
+  `sealToken`); connect = `GET /strava/start` → Strava → `/strava/callback` (state cookie) →
+  `/settings#rpz=strava-<outcome>`; cap `STRAVA_MAX_ATHLETES` 999; `/delete` and disconnect revoke at Strava.
+  `STRAVA_CLIENT_ID` stays empty (routes 503) until the Strava app's callback domain moves on Dec 20.
 
 ## §2 Data: tables and identity
 
@@ -149,6 +157,56 @@ built · §5 Synced from Peloton on Sean's side · §6 Cost figures
         holders read skips Nobody riders and a pick must be one of the oldest 10 addable holders; the guard counts
         bytes; a test takes the rebuild's over-the-guard branch; "never past 2 MB". **!57 merged Dec 9** (19:54 UTC, as
         9008c0f7); Sean closed #58 as decided (the picker).
+
+### Synced from Peloton as built (MR A, !59, merged Dec 10)
+- Schema (`migrations-rpz/0005_peloton_account.sql`): `riders.peloton_user_id`, `riders.synced_on` (the beta's
+  `verified_on`), partial unique index `riders_by_peloton_id`. **The data move copies both** (`verified_on` →
+  `synced_on`).
+- `POST /sync` body adds `pelotonUserId` + `pelotonUsername` (both or neither; else 400). Answer adds
+  `peloton: {status, notice}`, status `""` / `new` / `synced` / `renamed` / `kept` (the beta's `verify`, with
+  `verified` → `synced`). Refusals are 409 with `{error}`. Rule: `pelotonCheck` in `riders.ts`, the beta's
+  `verification()`. Its notices say "another account here", and don't suggest linking (later).
+- Profile rider adds `synced`, `syncedOn`, `pelotonUserId`. Lists: friends entries and buddies riders add `synced`;
+  group-ride `rsvps` add `synced`; **friend search answers objects** `results: [{username, synced}]`; `POST /friends`
+  choices are `{id, joined, rides, synced}` (`rides` = has synced rides, was `synced` in !57).
+- Friend add: several holders and exactly one synced → that one is added (200); otherwise 409 `choices`, synced
+  holders first. `/power-on?u=&pid=`: by id first; the name fallback skips accounts synced from another id.
+- Snapshot entries gain `s` (1/0); the profile-only entry update now writes `u`, `d`, `v`, `s`. A sync runs it only
+  when name or check changes (and for the account losing an id).
+- Figures: an ordinary Rides Sync sync once synced 243 (+3 over a file, no extra write); first sync 1,162, rename
+  1,161, takeover 2,084; `/power-on` by id 5; friend search 45 (+2), settings 985 and join again 989 (+3). Month at
+  1,000 riders ≈ 90k rows read plus ≈ 1.2M once.
+- `measure-rpz.ts` scenarios may have a `teardown` (puts back ids and names); `rows-read-d1.ts` records writes too.
+
+### Strava as built (MR B, !60, open)
+- Jim's choices (Dec 11): the cap is **999** on the server (`STRAVA_MAX_ATHLETES`, nobody exempt), **Strava's own
+  limit for Jim's app (raised to 999)**; a refusal from Strava comes back as `strava-full` too. **No number is shown
+  to riders.** Jim watches the count and asks Strava for more at **900**, then raises `STRAVA_MAX_ATHLETES` with it; connect is a **server round trip**
+  with a state cookie (like Discord); Jim's Strava app's callback domain moves to sourdoughrides.com **at the user
+  move (Dec 20)**, with `STRAVA_CLIENT_ID = "298650"` set then (empty until then: the Strava routes answer 503);
+  **account delete revokes** the app's Strava access (best effort).
+- Routes (`src/rpz/strava-api.ts`, client and queries `src/rpz/strava.ts`): `GET /strava/start?mobile=1` (302 to
+  Strava; `mobile=1` uses `/oauth/mobile/authorize`, the page sends it on touch devices as the beta did),
+  `GET /strava/callback` (302 to `/settings#rpz=strava-<outcome>`: connected, cancelled, expired, failed, full,
+  scope, signed-out, join-first), `POST /strava/disconnect` → `{profile}`, `GET /strava/power?rodeAt=&len=`
+  (was `power`), `GET /strava/recent?page=` (was `recentRides`' Strava part; `{rides: [{id, name, start, secs,
+  sport, power, hr, classId, classTitle, lengthMin}]}`), `GET /strava/activity/:id?len=` (was `rideTraces`' Strava
+  part; `{id, ftp, watts, heartrate, cadences}`). Power answers `{id, name, start, avgWatts, cadence, hr, ftp, watts,
+  heartrate, cadences}` as the beta did. Errors `{error}` with 409 (not connected, access removed), 404, 429, 502,
+  503 (not set up). Profile rider adds `strava: {connected, name?, ftp?}`.
+- **The UI phase (D):** Settings › Graphs reads `profile.rider.strava`; Connect is a plain link to
+  `/rpz/api/strava/start` (`?mobile=1` on touch); Settings reads `#rpz=strava-…` for the toast; `strava-full` gets a
+  message with no number and no "pending expansion" wording (no count is sent: it would read every link on each
+  profile). D's admin view shows the Strava connect count, for the 900 check. The saved-ride
+  half of Recent rides is `profile.rider.powerRides` + `GET /power/:workoutId` (2a). /privacy must cover the Strava
+  link (Sean's privacy page has no Strava yet).
+- **Tokens:** sealed `v1.<iv>.<ct>` (AES-GCM, secret `STRAVA_TOKEN_KEY`, random IV per write, account id + column as
+  associated data); **the data move (E) seals the beta's plaintext tokens with `sealToken(key, account_id, column,
+  token)`** for the new account id, and copies athlete id, name, FTP, expiry, `connected_on`. No key rotation: a new
+  key means every rider reconnects.
+- Figures: profile and every route answering with it +2 rows (1,356 → 1,358); start 15, callback 29, disconnect 58,
+  power 5 (6 with a refresh), recent 37, activity 5. Traces CPU 0.7 ms (45 min) / 2.7 ms (4 h):
+  `scripts/bench-strava-traces.ts` in Sean's repo.
 
 ## §4 Buddies snapshot as built
 

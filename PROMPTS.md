@@ -34,43 +34,34 @@ Start with a short plan before any code. Follow the end-of-session steps in CLAU
 
 Every merge prompt ends with the same limits, written out in full so each one pastes on its own.
 
-## A. Merge 2c-2: Synced from Peloton (Peloton user id), Dec 10
+## Beta fix: Strava open to every rider (Strava raised the app to 999), Dec 11
 ```
-Merge MR A. Read MERGE.md, then docs/target/SOURDOUGH.md §1, §3, §5, §6 and docs/DECISIONS.md Dec 9 (design) and
-Dec 10 (Sean's answers, which win); the beta's rules are docs/beta/ARCHITECTURE.md "Synced from Peloton".
-This is MR A of the Dec 10 schedule. The beta has it (live Dec 10): port its rules and tests from
-rpz-worker src/rpz/api.ts (verification(), apiSync, the verified flags), src/rpz/power.ts (powerOnFor) and
-test/rpz/verify.test.ts + power.test.ts. Sean's worker names the flag `synced`, not `verified`.
-Goal: Sean's worker learns which Peloton account each rider syncs from, so friend adds and /power-on rely on the
-Peloton user id instead of a typed name.
-In scope: migration in migrations-rpz/ (riders.peloton_user_id, nullable, partial unique index); POST /sync takes
-the Peloton id and username (a pair or neither): a match marks the account (casing from Peloton), same id + new
-name follows the rename unless another account holds the name, an id another account holds moves to the newer
-sync (the other loses it), refusals before any write; `synced` on every route that lists riders; the add-friend
-rule (one synced holder → added without the picker); /power-on by id, username kept for older Rides Sync; tests
-through the real routes, each claim checked by breaking it; measure:rows scenarios for the changed routes; README.
-Out of scope: linking accounts (needs a sign-in to both, later), the page (phase 3), Rides Sync itself.
-Wording: "synced from this Peloton account", never "verified identity".
-Start with a short plan before any code. Ask me anything the docs don't settle; don't guess.
-Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Follow the
-end-of-session steps in CLAUDE.md, and draft the MR text, but don't open the MR until I say so.
-```
-
-## B. Merge 2c: Strava Connect + port checklist, Dec 11-12
-```
-Merge MR B. Read MERGE.md, then docs/target/SOURDOUGH.md §1, §2, §3, §6.
-This is MR B of the Dec 10 schedule (FEATURES.md "Merge schedule").
-Goal: the Strava overlay on Sean's worker, and a checklist of every beta action so nothing is lost before Dec 20.
-In scope: Strava connect/disconnect, the Strava part of the power, recent rides and ride traces routes, the
-strava_links mapping, the 10-athlete limit ("pending Strava expansion"); access and refresh tokens stored
-encrypted (AES-GCM, key in a Worker secret, random IV per row), never logged or returned (SOURDOUGH §2, Sean's
-review changes); tests through the real routes; measure:rows. A checklist in MERGE.md of every rpz-worker action:
-ported (which MR), coming in D, or dropped (image, usage and admin import are dropped).
-Out of scope: admin views and feedback (MR D), UI, data move.
-Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/{strava,api,power}.ts (reference).
-Start with a short plan before any code. Ask me anything the docs don't settle; don't guess.
-Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Follow the
-end-of-session steps in CLAUDE.md, and draft the MR text, but don't open the MR until I say so.
+Read docs/beta/ARCHITECTURE.md "Hand marks, Strava, Max HR"; redditpz/CLAUDE.md applies (Help/Privacy/What's new). This is a beta fix allowed under the Dec 11 freeze.
+Goal: Strava raised Jim's Strava app's limit from 10 to 999 athletes, so every beta rider can now connect Strava.
+Riders must never see a limit or a number (no "10", no "999", no "pending Strava expansion"). Jim watches the count
+and asks Strava for more at 900.
+In scope (redditpz):
+- index.html renderStrava(): drop `pending` (Connect grayed out for non-admins) and its "Pending Strava expansion"
+  text; every signed-in rider gets the working Connect with Strava button. The Settings › Graphs summary line
+  (updateSetSummaries, `sumGraphs`) says "Strava off" instead of "Strava pending" when not connected. Remove the
+  "10 riders" comment.
+- What happens if Strava ever refuses a connect (its limit reached): check how connectStrava's return path
+  (stravaConnect action) shows the error today; it must read as a plain "Strava couldn't connect right now, try
+  again later" kind of message with no number. Ask me before changing worker code for it.
+- help.html: the Graphs topic (h-graphs) and Settings topic: no "pending", no limit; data-k drops "pending, strava
+  expansion, strava limit, 10 riders" and keeps words riders search for (strava, connect strava). New What's new
+  entry under today's date (move `open` to it): every rider can now connect Strava. Older What's new entries stay
+  as they were (history).
+- tests/app_power.py asserts the grayed-out button and "Pending Strava expansion": update it to check every rider
+  (admin or not) gets an enabled Connect button and no limit text; run python3 tests/run_all.py.
+- grep both repos' rider-facing files (index.html, help.html, privacy.html) for "10 riders", "pending", "expansion",
+  "limit" near Strava; nothing may remain. privacy.html changes only if it mentions the limit.
+- rpz-worker: no server cap exists in the beta (check src/rpz/strava.ts and api.ts stravaConnect to confirm);
+  admin Strava list stays as is.
+Out of scope: Sean's worker (MR !60 already has the 999 cap and no rider-facing number), the merged UI.
+Plan briefly first. Commit redditpz as spinzalot <spinzalot88@gmail.com>, push to main only after I say so (it
+deploys the live beta in ~1 min); then follow the end-of-session steps in CLAUDE.md (the Strava line in docs/beta/ARCHITECTURE.md says this
+fix is not done yet).
 ```
 
 ## Settings and Help outline (no MR), Dec 12
@@ -199,7 +190,8 @@ Follow the end-of-session steps in CLAUDE.md.
 ## Feature 12: Strava capacity
 ```
 Feature 12. Read docs/beta/ARCHITECTURE.md "Hand marks, Strava, Max HR" and docs/target/SOURDOUGH.md §2 (Strava).
-Goal: apply to Strava for more than 10 athletes, after deciding whose Strava app is used after the merge.
+Goal: when Strava connects reach 900, ask Strava to raise Jim's app above its 999 athletes (MR B kept Jim's app,
+moving its callback domain to sourdoughrides.com on Dec 20).
 In scope: the application text, screenshots list, privacy/brand checks.
 Out of scope: code.
 Start with a short plan before any drafting.

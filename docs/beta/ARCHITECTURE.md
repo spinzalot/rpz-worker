@@ -69,7 +69,7 @@ D1 database `rpz`.
 | `manual` | (`rider_id`, `challenge_id`, `peloton_class_id`) | hand marks (gray ✓): program days and library classes |
 | `friends` | (`rider_id`, `friend_id`) | one-way friend lists |
 | `group_rsvps` | (`event_id`, `rider_id`) | Saturday ride In/Maybe/Out |
-| `strava_links` | `rider_id` | Strava tokens (10-athlete limit) |
+| `strava_links` | `rider_id` | Strava tokens (Jim's app: 999 athletes) |
 | `power_traces` | (`rider_id`, `workout_id`) | last 5 rides' watts/HR/cadence, FTP, title |
 | `feedback` | `id` | rider notes |
 | `admins`, `admin_riders` | email / rider_id | who is admin |
@@ -138,7 +138,14 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 - Why it works this way (forged syncs, lock-out): docs/DECISIONS.md Dec 9 and Dec 10.
 
 ### Hand marks, Strava, Max HR
-- **Strava**: 10 athletes until Strava approves more; UI shows "pending Strava expansion".
+- **Strava**: Jim's Strava app allows 999 athletes (raised Dec 2026); never show riders a limit or a number. At 900
+  connects, ask Strava for more. The beta's page still grays Connect for non-admins with "Pending Strava expansion"
+  (a beta fix, not done yet: PROMPTS.md "Beta fix: Strava open to every rider").
+  App rate limits (shared by all riders; noted Dec 8): overall 600 / 15 min, 6,000 / day; reads (GETs) 300 / 15 min,
+  3,000 / day. Cost in reads: Graph ⚡ from a class = 2 (activity search + streams); Recent rides = 1 per page of 10,
+  graphing one = 1; Connect = 1. Token refreshes and deauthorize are POSTs (overall only). Saved Peloton power is used
+  first and costs none; the page caches each graph for the session. A 429 shows "Strava is busy… try again in 15
+  minutes".
 - **Max HR** comes from Peloton via `&mhr=` (device-only); field names `customized_max_heart_rate` /
   `default_max_heart_rate` not yet confirmed live.
 - **Hand marks (gray ✓):** one `toggleManual` for both kinds. Programs: long-press a grid day (`toggleManual(week, slot)`).

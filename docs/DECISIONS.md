@@ -107,6 +107,13 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
   - iPhone/iPad on Sean's site: the Shortcut only, no bookmarklet (Dec 8, kept).
   - Admin views and feedback move from 2c to D. The beta freezes from Dec 11 (fixes only) and goes read-only on Dec 20.
 
+- Dec 10 (Jim), MR A choices: the add-friend picker's old `synced` (has synced rides) is renamed `rides`, and
+  `synced` means synced from the Peloton account; friend search answers `[{username, synced}]` objects (no page
+  reads it yet, so no strings-plus-list as in the beta).
+- Dec 11 (Jim), MR B choices: Strava cap 999 enforced by the server (not 10, nobody exempt); connect as a server
+  start/callback with a state cookie; the Strava app's callback domain moves at the user move (Dec 20); account
+  delete revokes Strava access (best effort). Admin feedback list/delete are dropped (the Discord channel is the list).
+
 ## Decisions that were recorded elsewhere (moved Dec 10)
 
 - **Undated** · Jim · [privacy] No passwords, ever; Jim's email stays private. Rule lives in: CLAUDE.md
