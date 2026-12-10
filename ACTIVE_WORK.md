@@ -16,8 +16,9 @@ sourdoughrides.com on Sun Dec 20; Program 30 starts Mon Jan 4, 2027.
 
 ## Next
 
+- **Settings and Help outline**: draft out Dec 10 (link in MERGE.md 3. UI). Jim marks it up (Q1-Q8); then the
+  approved outline goes into MERGE.md 3. UI.
 - Beta fix: Strava open to every rider (PROMPTS.md; built Dec 8 as redditpz 7d0bd11, never merged: start from it)
-- Settings and Help outline for Jim to mark up (Dec 12, no MR)
 - **C** · Front end, core (Dec 13-15); first split docs/target/SOURDOUGH.md (FEATURES.md "Docs upkeep")
 
 Full schedule: FEATURES.md.
@@ -45,6 +46,6 @@ Full schedule: FEATURES.md.
 - Dec 10: MR A (!59, Synced from Peloton on Sean's worker) merged; MR B (!60, Strava) opened
 - Dec 10: Synced from Peloton live in the beta with Sean's Dec 10 rules (Rides Sync v7, Dec 10 Shortcut link)
 - Dec 10: MR schedule A-G agreed; beta freeze from Dec 11
-- Dec 10: docs reorganized into layers (CLAUDE.md + this file always loaded; docs/ for reference)
+- Dec 10: docs reorganized into layers
 - Dec 9: !56 (buddies, friends, group ride) and !57 (2b follow-ups) merged
 - Dec 8: !54 (rider routes) and !55 (rows-read scenarios) merged

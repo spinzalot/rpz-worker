@@ -99,6 +99,8 @@ Each phase's full record (branches, commits, Sean's fix-ups, issues): docs/HISTO
       `completion()` handling (call it at once when defined, then keep working in the page) must stay; both builds
       come from the one file.
 - [ ] Settings and Help outline (Dec 12, no MR): once Jim approves it, it is saved here so MR C builds to it.
+      Draft published Dec 10 for Jim to mark up: https://claude.ai/artifact/GFJ129TAdrh3XjqpM7A2u7 (codes T, S, H,
+      M, Q; 8 open questions Q1-Q8).
 - Help, Privacy and What's new on Sean's site follow the rules in redditpz/CLAUDE.md "Keep Help and Privacy in step
   with the app", adapted to his /help and /privacy.
 
