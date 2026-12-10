@@ -241,8 +241,32 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   check was redundant (`USERNAME_RE` needs 2+) and is gone; one scenario-name lookup in `measure-rpz.test.ts`
   followed the renames. Rebuilding the whole row on every write would be up to ≈ 37B rows a month (803k a write),
   not the ≈ 9B (36%) the draft quoted from !53's 177k.
+- [x] **2c-2 Synced from Peloton (MR A, Dec 10):** built on `claude/rpz-synced-from-peloton` (**d2aad440**, one
+      commit on 9008c0f7); `check` and `test:all` pass locally on the identical tree (1,720 pool, 163 Node tests; the
+      pushed tree downloaded and diffed: identical). MR text in `merge/mr-2c2-synced-from-peloton.md`. **Not opened:
+      waiting for Jim's go.** Every rule was broken once and a test failed (41 breaks). As built, below.
 - [ ] 2c: Strava (encrypted tokens), Jim's admin views via Sean's roles, feedback (if wanted), check
       every action is ported or dropped
+**Synced from Peloton as built (Dec 10, MR A), for the UI phase and the data move:**
+- Schema (`migrations-rpz/0005_peloton_account.sql`): `riders.peloton_user_id`, `riders.synced_on` (the beta's
+  `verified_on`), partial unique index `riders_by_peloton_id`. **The data move copies both** (`verified_on` →
+  `synced_on`).
+- `POST /sync` body adds `pelotonUserId` + `pelotonUsername` (both or neither; else 400). Answer adds
+  `peloton: {status, notice}`, status `""` / `new` / `synced` / `renamed` / `kept` (the beta's `verify`, with
+  `verified` → `synced`). Refusals are 409 with `{error}`. Rule: `pelotonCheck` in `riders.ts`, the beta's
+  `verification()`. Its notices say "another account here", and don't suggest linking (later).
+- Profile rider adds `synced`, `syncedOn`, `pelotonUserId`. Lists: friends entries and buddies riders add `synced`;
+  group-ride `rsvps` add `synced`; **friend search answers objects** `results: [{username, synced}]`; `POST /friends`
+  choices are `{id, joined, rides, synced}` (`rides` = has synced rides, was `synced` in !57).
+- Friend add: several holders and exactly one synced → that one is added (200); otherwise 409 `choices`, synced
+  holders first. `/power-on?u=&pid=`: by id first; the name fallback skips accounts synced from another id.
+- Snapshot entries gain `s` (1/0); the profile-only entry update now writes `u`, `d`, `v`, `s`. A sync runs it only
+  when name or check changes (and for the account losing an id).
+- Figures: an ordinary Rides Sync sync once synced 243 (+3 over a file, no extra write); first sync 1,162, rename
+  1,161, takeover 2,084; `/power-on` by id 5; friend search 45 (+2), settings 985 and join again 989 (+3). Month at
+  1,000 riders ≈ 90k rows read plus ≈ 1.2M once.
+- `measure-rpz.ts` scenarios may have a `teardown` (puts back ids and names); `rows-read-d1.ts` records writes too.
+
 ### 3. UI
 - [x] Mockup agreed with Sean (Dec 5; answers in the Decisions log): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
 - [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right
@@ -350,6 +374,9 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - Dec 10: the beta follows Sean's answers (newer sync takes a shared id, `/power-on` by id, "synced from this Peloton
   account" wording); beta rules and lessons below. Internal names stay `verified`/`verified_on` in the beta; Sean's
   worker uses `synced`.
+- Dec 10 (Jim), MR A choices: the add-friend picker's old `synced` (has synced rides) is renamed `rides`, and
+  `synced` means synced from the Peloton account; friend search answers `[{username, synced}]` objects (no page
+  reads it yet, so no strings-plus-list as in the beta).
 - Dec 10 (Jim), **MR schedule**: about one MR a day (holidays may slow it); users move on Dec 20, the start of the
   two weeks between programs, with Sean's site caught up to the beta first. A 2c-2 Synced from Peloton (Dec 10);
   B 2c Strava Connect + a port checklist of every beta action (Dec 11-12); Settings and Help outline, no MR (Dec 12);
