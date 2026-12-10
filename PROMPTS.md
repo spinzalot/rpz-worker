@@ -31,7 +31,7 @@ Start with a short plan before any code.
 Update CLAUDE.md/FEATURES.md and commit when done.
 ```
 
-## Feature 3: Program 30 setup
+## Feature 3: Program 30 setup (beta; on Sean's worker use F)
 ```
 Read CLAUDE.md (rpz-worker) first.
 Goal: load Program 30 (9 weeks, starts Mon Jan 4, 2027) so it's the current Program on Jan 4.
@@ -123,36 +123,27 @@ Update the MR text to Sean's !55 review preferences: no Claude session link, sho
 Push as a new branch from main with the commits API only after check and test:all pass. Update MERGE.md/FEATURES.md, commit, push. Don't open the MR until I say so.
 ```
 
-## Merge phase 2c: Strava and final cleanup
-```
-Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
-Goal: the Strava overlay on Sean's worker, and whatever rider back end is left after MRs 2a and 2b.
-In scope: stravaConnect/stravaDisconnect, Strava power (the power route) and the Strava part of
-recentRides/rideTraces; access and refresh tokens stored encrypted (AES-GCM, key in a Worker secret,
-random IV per row), never logged or returned (MERGE.md, Sean's review changes). Admin: Jim's views
-(sign-ups and methods, who has connected Strava) behind Sean's account_roles admin role and /rpz/admin.
-Feedback: to a Discord channel per MERGE.md, if Sean wants a route for it. Check every rpz-worker action
-is ported or deliberately dropped (image, usage and admin actions are dropped).
-Out of scope: UI, data move.
-Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/{strava,api,feedback}.ts.
-Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
-Update MERGE.md/FEATURES.md, commit, and draft the MR text (Sean's template, cost section filled in), but don't open the MR until I say so.
-```
+## Merge schedule (Dec 10): A-G below, in order. FEATURES.md "Merge schedule" has the dates.
 
-## Merge 2c-2: Synced from Peloton (Peloton user id)
+Every MR prompt below starts with the same lines; they are written out in full so each one pastes on its own.
+
+## A. Merge 2c-2: Synced from Peloton (Peloton user id), Dec 10
 ```
-Read CLAUDE.md and MERGE.md (rpz-worker) first: "Decisions log", Dec 9 (design) and Dec 10 (Sean's answers, which
-win). Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's
-description (get_environment); follow its worker/AGENTS.md. If the beta has it (FEATURES.md 15), port its rules
-and tests; what the beta taught us is in MERGE.md.
+Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker) first: MERGE.md "Decisions log", Dec 9 (design) and Dec 10
+(Sean's answers, which win, and the MR schedule), and "Synced from Peloton: what the beta build taught us".
+Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's
+description (get_environment); follow its worker/AGENTS.md.
+This is MR A of the Dec 10 schedule. The beta has it (live Dec 10): port its rules and tests from
+rpz-worker src/rpz/api.ts (verification(), apiSync, the verified flags), src/rpz/power.ts (powerOnFor) and
+test/rpz/verify.test.ts + power.test.ts. Sean's worker names the flag `synced`, not `verified`.
 Goal: Sean's worker learns which Peloton account each rider syncs from, so friend adds and /power-on rely on the
 Peloton user id instead of a typed name.
 In scope: migration in migrations-rpz/ (riders.peloton_user_id, nullable, partial unique index); POST /sync takes
-the Peloton id and username: a match marks the account (casing from Peloton), same id + new name follows the rename
-unless another account holds the name, an id another account holds moves to the newer sync (the other loses it);
-`synced` (a flag) on every route that lists riders, the add-friend rules (one synced holder → added without the
-picker); /power-on by id, username kept for older Rides Sync; tests through the real routes, each claim checked by
-breaking it; measure:rows scenarios for the changed routes; README.
+the Peloton id and username (a pair or neither): a match marks the account (casing from Peloton), same id + new
+name follows the rename unless another account holds the name, an id another account holds moves to the newer
+sync (the other loses it), refusals before any write; `synced` on every route that lists riders; the add-friend
+rule (one synced holder → added without the picker); /power-on by id, username kept for older Rides Sync; tests
+through the real routes, each claim checked by breaking it; measure:rows scenarios for the changed routes; README.
 Out of scope: linking accounts (needs a sign-in to both, later), the page (phase 3), Rides Sync itself.
 Wording: "synced from this Peloton account", never "verified identity".
 Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
@@ -160,44 +151,123 @@ Run npm ci, npm run check, npm run test:all; push with the commits API only afte
 FEATURES.md, commit, and draft the MR text, but don't open the MR until I say so.
 ```
 
-## Merge phase 3: UI
+## B. Merge 2c: Strava Connect + port checklist, Dec 11-12
 ```
-Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
-Goal: Programs and Challenges pages on sourdoughrides.com matching the mockup Sean approved
-(https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM; his answers are in MERGE.md's Decisions log, Dec 5: Option B, top bar on program pages): progress
-grid, class details with graph, buddies, group ride card, settings (Graphs, feedback), Help/Privacy merged.
-In scope: Sean's page templates/styles, Rides Sync bookmarklet pointed at sourdoughrides.com.
-Out of scope: API changes (phase 2), data move.
-Files: Sean's worker/src/app.tsx, worker/src/rpz/pages.tsx, public assets; redditpz/index.html (reference).
-Start with a short plan before any code.
-Update MERGE.md/FEATURES.md and commit when done.
-```
-
-## Merge phase 4: Data move
-```
-Read CLAUDE.md and MERGE.md (rpz-worker) first.
-Goal: move beta riders' data into Sean's RPZ_DB with no re-sync: export, transform, import, verify.
-In scope: a script in rpz-worker/scripts/ (rider_id → account_id, drop email/usage/admin), a dry run on
-Sean's staging, counts and 3 riders spot-checked, rollback steps.
-Out of scope: schema or API changes.
-Files: rpz-worker/scripts/, migrations (reference), MERGE.md.
-Start with a short plan before any code.
-Update MERGE.md/FEATURES.md and commit when done.
+Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab
+API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
+This is MR B of the Dec 10 schedule (FEATURES.md "Merge schedule").
+Goal: the Strava overlay on Sean's worker, and a checklist of every beta action so nothing is lost before Dec 20.
+In scope: Strava connect/disconnect, the Strava part of the power, recent rides and ride traces routes, the
+strava_links mapping, the 10-athlete limit ("pending Strava expansion"); access and refresh tokens stored
+encrypted (AES-GCM, key in a Worker secret, random IV per row), never logged or returned (MERGE.md, Sean's
+review changes); tests through the real routes; measure:rows. A checklist in MERGE.md of every rpz-worker action:
+ported (which MR), coming in D, or dropped (image, usage and admin import are dropped).
+Out of scope: admin views and feedback (MR D), UI, data move.
+Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/{strava,api,power}.ts (reference).
+Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Update MERGE.md/
+FEATURES.md, commit, and draft the MR text, but don't open the MR until I say so.
 ```
 
-## Merge phase 5: Cutover
+## Settings and Help outline (no MR), Dec 12
 ```
-Read CLAUDE.md and MERGE.md (rpz-worker) first.
-Goal: go live on sourdoughrides.com before Program 30 (Jan 4, 2027).
-In scope: final data move, RPZ_SIGNIN on in prod (Sean), beta read-only with a banner pointing to
-sourdoughrides.com, announcement drafts (Discord, Reddit), rollback window plan.
-Out of scope: new features.
-Files: redditpz/index.html (banner, read-only), rpz-worker (read-only switch), MERGE.md.
-Start with a short plan before any code.
-Update MERGE.md/FEATURES.md and commit when done.
+Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker) first, and redditpz's CLAUDE.md.
+Goal: before the front end moves to Sean's site, a cleaner Settings layout and task-based Help that I mark up.
+In scope: a published page (artifact) with (1) every beta setting today, where it lives and what it does;
+(2) a proposed Settings layout for Sean's site, grouped by what a rider is trying to do, with plain wording;
+(3) a Help outline by task ("Get your rides in", "Find ride buddies", "Saturday ride", "Graphs", "Your data"),
+with separate sync steps for iPhone/iPad (Shortcut only, no bookmarklet), Android (bookmark typed in the address
+bar, CSV backup) and computers (drag the bookmark); (4) what moves, merges or goes away. Use redditpz index.html,
+help.html and privacy.html as the source; questions riders asked (Foof on Android) as examples.
+Out of scope: code changes in either repo; Sean's repo.
+Start with a short plan. Save the approved outline into MERGE.md (phase 3) so MR C builds to it.
 ```
 
-## Feature 9: Full sync in chunks
+## C. Merge phase 3a: front end, core, Dec 13-15
+```
+Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker) first, and redditpz's CLAUDE.md. Sean's repo: where it is
+and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment);
+follow its worker/AGENTS.md. This is MR C of the Dec 10 schedule.
+Goal: a rider on sourdoughrides.com can sign in, sync, and see their progress the way the beta shows it.
+In scope: Programs and Challenges pages matching the mockup Sean approved
+(https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM; Option B, top bar on program pages, MERGE.md Dec 5);
+progress grid, class lists, hand marks (gray ✓), join; the Sync panel by device (iPhone/iPad: the Shortcut only;
+Android: the bookmark typed in the address bar, plus CSV; computers: drag the bookmark; CSV backup everywhere);
+full sync in parts (500 rides a request, only the last part records it); Settings › Classes switches; Settings,
+Help and Privacy to the outline in MERGE.md phase 3. Mobile first (iPhone Safari and Android Chrome).
+Out of scope: buddies, friends, group ride, graphs, admin (MR D); data move; Rides Sync's addresses (MR E).
+Files: Sean's worker/src/app.tsx, worker/src/rpz/pages.tsx, public assets; redditpz/index.html and help.html
+(reference).
+Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Update MERGE.md/
+FEATURES.md, commit, and draft the MR text, but don't open the MR until I say so.
+```
+
+## D. Merge phase 3b: social, graphs, beta parity, Dec 16-17
+```
+Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker) first, and redditpz's CLAUDE.md. Sean's repo: where it is
+and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment);
+follow its worker/AGENTS.md. This is MR D of the Dec 10 schedule.
+Goal: everything else a beta rider uses works on sourdoughrides.com, so the Dec 20 move loses nothing.
+In scope: buddies ("Also needs it"), friends with search and the picker, the blue check ("synced from this
+Peloton account"), the Saturday group ride card (countdown, RSVPs, Discord links), Graph ⚡ (Saved power and
+Strava), Recent rides, Max HR; Jim's admin views (sign-ups and methods, who has connected Strava) behind Sean's
+account_roles admin role and /rpz/admin; feedback to a Discord channel (MERGE.md). Close every "coming in D" line
+on MR B's port checklist. Help topics for each, to the outline.
+Out of scope: data move, new features the beta doesn't have.
+Files: Sean's worker/src/app.tsx, worker/src/rpz/*, public assets; redditpz/index.html (reference).
+Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Update MERGE.md/
+FEATURES.md, commit, and draft the MR text, but don't open the MR until I say so.
+```
+
+## E. User migration, Dec 18-20
+```
+Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker) first ("Data migration", "Table mapping"). Sean's repo: where
+it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description
+(get_environment); follow its worker/AGENTS.md. This is MR E of the Dec 10 schedule.
+Goal: beta riders move to sourdoughrides.com on Sun Dec 20 with no re-sync.
+In scope: an import script in Sean's repo (code only: the export never goes into git or chat) that maps rider_id
+→ account_id, keeps sign-in identities, Peloton ids and blue checks, completions, hand marks, friends, Strava
+links (re-encrypted), saved power, and drops email/usage/admin; counts and three riders spot-checked; rollback
+steps; staging dry run Dec 18-19; the Dec 20 run book for Sean (import on prod, RPZ_SIGNIN on). In rpz-worker and
+redditpz: a read-only switch and a banner pointing to sourdoughrides.com; Rides Sync VERSION 8 pointed at
+sourdoughrides.com (bookmarklet and Shortcut rebuilt; I re-share the Shortcut and give you the new link);
+announcement drafts (Discord, Reddit).
+Out of scope: schema or API changes beyond what the import needs; new features.
+Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+Run the checks in each repo; push to Sean's repo with the commits API only after they pass. Update MERGE.md/
+FEATURES.md, commit, and draft the MR text, but don't open the MR or push the beta switch until I say so.
+```
+
+## G. Polish after the move, Dec 21-Jan 3 (one per session)
+```
+Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab
+API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
+This is MR G of the Dec 10 schedule: one small fix per MR.
+Goal: <one of: Settings/Help wording from riders' questions | Android tuning with Foof | migration fallout> —
+I'll paste the riders' reports.
+Out of scope: anything else; add it to FEATURES.md instead.
+Start with a short plan before any code. Run npm ci, npm run check, npm run test:all; push with the commits API
+only after they pass. Update MERGE.md/FEATURES.md, commit, and draft the MR text, but don't open it until I say so.
+```
+
+## F. Program 30 classes on Sean's worker, ~Dec 28
+```
+Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab
+API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
+This is MR F of the Dec 10 schedule.
+Goal: Program 30 (9 weeks, starts Mon Jan 4, 2027) is the current Program on sourdoughrides.com on Jan 4.
+I'll paste the class list (class ids or sourdoughrides.com links, by week and day).
+In scope: one migration in migrations-rpz/ (challenge row, classes with week/slot, keys built like the beta's
+0015/0019, count window, Saturday group ride class) that also deletes P30's buddies_snapshot row; a dry run on a
+local copy; a What's new line on Sean's site.
+Out of scope: UI changes.
+Start with a short plan before any code. Run npm ci, npm run check, npm run test:all; push with the commits API
+only after they pass. Update MERGE.md/FEATURES.md, commit, and draft the MR text, but don't open it until I say so.
+```
+
+## Feature 9: Full sync in chunks (now part of C)
 ```
 Read CLAUDE.md (rpz-worker) first.
 Goal: keep a full sync of a 10K-ride history under the CPU budget per request by sending it in chunks.

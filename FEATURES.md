@@ -52,26 +52,33 @@ Read CLAUDE.md first; merge work also needs MERGE.md.
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
 | Phase 2a follow-ups | MR !54 merged Dec 8 (bdb1e4de), live on staging (Dec 8). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit); his staging preview build of 08baeb36 showed Failed | Sean | S |
 
-## To build (suggested order)
+## Merge schedule (Jim, Dec 10): one MR a day, users move Dec 20
+
+Beta freeze from Dec 11: fixes only; new work goes to Sean's site. Session starters are in PROMPTS.md (by letter).
+
+| # | When | MR (Sean's worker) | Holds | Size |
+|---|---|---|---|---|
+| A | Dec 10 | 2c-2 Synced from Peloton (server) | `riders.peloton_user_id` + partial unique index; sync id/name rules, newer sync wins; `synced` on every rider list; add-friend rule (one synced holder → no picker); `/power-on` by id, username kept; tests through real routes; measure:rows | M |
+| B | Dec 11-12 | 2c Strava Connect | connect/disconnect, AES-GCM encrypted tokens, 10-athlete limit, Strava graph routes, `strava_links` mapping; port checklist of every beta action (ported / later / dropped) | M |
+| — | Dec 12 | No MR: Settings and Help outline | A fresh Settings layout and task-based Help (Android and iPhone steps) for Jim to mark up; C builds to it | S |
+| C | Dec 13-15 | Phase 3a: front end, core | Programs/Challenges pages (Option B), progress grid, class lists, hand marks; Sync panel by device (iPhone/iPad Shortcut only, Android bookmark typed in the address bar + CSV, computers drag the bookmark, CSV everywhere); full sync in chunks (9); Settings › Classes switches; join; Help/Privacy to the outline | L |
+| D | Dec 16-17 | Phase 3b: social, graphs, beta parity | buddies, friends with the picker, blue check, Saturday ride, Graph ⚡ (Saved power, Strava), Recent rides, Max HR, admin views via Sean's roles, feedback to Discord | L |
+| E | Dec 18-20 | User migration | import script in Sean's repo (code only; the export never goes into git); staging dry run Dec 18-19; Dec 20 Sean runs it on prod, `RPZ_SIGNIN` on; beta read-only with a banner; Rides Sync VERSION 8 (sourdoughrides addresses) + new Shortcut link | M |
+| G | Dec 21-Jan 3 | Polish (small MRs) | Settings/Help wording from riders, Android tuning with Foof, migration fallout | S each |
+| F | ~Dec 28 | Program 30 classes | migration in `migrations-rpz/` that also deletes P30's `buddies_snapshot` row; can ride in G | S |
+
+## Other work
 
 | # | Feature | Goal | Depends on | Size |
 |---|---|---|---|---|
 | 1 | Browser tests: keep them current | Add a section or script per rider-facing change (start from `harness.py`, list it in `run_all.py`) | — | S |
 | 2 | Name reclaim (owner vs a holder without the check) | Plan in MERGE.md "Synced from Peloton: open plan"; build only after Jim's OK | Jim's answers | M |
-| 3 | Program 30 setup | Load the 9-week Program 30 (starts Mon Jan 4, 2027): classes, weeks, Saturday rides | Program 30 class list from Blake/Clarisa | S |
-| 5c | Merge phase 2c: Strava + cleanup | Strava overlay (encrypted tokens), Jim's admin views, leftovers | — (2a merged Dec 8) | M |
-| 6 | Merge phase 3: UI | Programs/Challenges pages, graph, group ride, settings in Sean's site (agreed mockup, Option B; ride card and Recent rides switches in Settings › Classes; iPhone/iPad sync = Shortcut only, bookmark for computers, CSV backup: MERGE.md Dec 8) | 2a–2c MRs | L |
-| 7 | Merge phase 4: data move | Export/transform/import beta data; dry run on staging | 2a–2c MRs | M |
-| 8 | Merge phase 5: cutover | Flag on, beta read-only, announce | 6, 7 | S |
-| 9 | Full sync in chunks: the browser side | Server done in 2a (500 rides a request); the page splits the CSV and sends parts in order | 6 (UI) | S |
 | 10 | Timer `#at=` MR | Late joiners start the Sean timer where the group is | Sean deploys `#at=` | S |
 | 11 | Library challenges as filters | Define a challenge by instructor/type/length instead of a class list (e.g. all of Denis's PZ rides) | Sean's DB copy | M |
 | 12 | Strava capacity | Apply for more than 10 athletes | Decide whose Strava app after merge | S |
 | 13 | Program Designer | Admin tool to draft 6/9-week programs (TSS ramp, recency, instructors) | Sean's per-class data, after merge | L |
 | 14 | Early-bird Saturday ride | Second group ride slot | Demand | S |
-| 15 | Synced from Peloton (was "verified by sync") | Beta done Dec 10 (Done above); next Sean's worker (PROMPTS.md "Merge 2c-2", its own MR). A sync stores the rider's Peloton user id; blue check "synced from this Peloton account"; fixes casing, follows renames, newer sync wins a shared id, /power-on by id; linking needs a sign-in to both (Sean, Dec 10; MERGE.md Decisions) | — | M |
 | — | Reddit sign-in | Deferred: Reddit approval unlikely (see CLAUDE.md) | Reddit | — |
 | — | Recommendations ("mind tricks") | Deprioritized | — | M |
 
-Suggested order: 1 → 3 (before the beta grows), then merge 5b → 5c → 6 (with 9) → 7 → 8 by
-Jan 4; 10-15 after the merge (15's server part can follow !57 sooner).
+Old numbers now in the schedule: 3 = F, 5c = B, 6 = C + D, 7 + 8 = E, 9 = C, 15 = A (beta part done Dec 10).

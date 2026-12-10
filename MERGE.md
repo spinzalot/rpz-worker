@@ -350,6 +350,16 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - Dec 10: the beta follows Sean's answers (newer sync takes a shared id, `/power-on` by id, "synced from this Peloton
   account" wording); beta rules and lessons below. Internal names stay `verified`/`verified_on` in the beta; Sean's
   worker uses `synced`.
+- Dec 10 (Jim), **MR schedule**: about one MR a day (holidays may slow it); users move on Dec 20, the start of the
+  two weeks between programs, with Sean's site caught up to the beta first. A 2c-2 Synced from Peloton (Dec 10);
+  B 2c Strava Connect + a port checklist of every beta action (Dec 11-12); Settings and Help outline, no MR (Dec 12);
+  C phase 3a front-end core (Dec 13-15); D phase 3b social, graphs and beta parity (Dec 16-17); E user migration
+  (staging dry run Dec 18-19, prod Dec 20); G polish (Dec 21-Jan 3); F Program 30 classes (~Dec 28, class list after
+  Christmas). Details: FEATURES.md "Merge schedule".
+  - Settings and Help are reorganized and reworded on Sean's site (outline first, Jim marks it up), not in the beta.
+  - Android gets its own Sync steps in C and tuning with Foof in G.
+  - iPhone/iPad on Sean's site: the Shortcut only, no bookmarklet (Dec 8, kept).
+  - Admin views and feedback move from 2c to D. The beta freezes from Dec 11 (fixes only) and goes read-only on Dec 20.
 
 ## Synced from Peloton: what the beta build taught us (Dec 9-10)
 - Schema for the merge: Sean's `riders` needs `peloton_user_id TEXT` + `verified_on TEXT` and a **unique partial
