@@ -153,9 +153,10 @@ FEATURES.md, commit, and draft the MR text, but don't open the MR until I say so
 
 ## B. Merge 2c: Strava Connect + port checklist, Dec 11-12
 ```
-Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab
+Read CLAUDE.md, MERGE.md and FEATURES.md (rpz-worker, branch claude/jolly-bohr-laifv8, which is ahead of main) first. Sean's repo: where it is and how to reach it (GitLab
 API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
-This is MR B of the Dec 10 schedule (FEATURES.md "Merge schedule").
+This is MR B of the Dec 10 schedule (FEATURES.md "Merge schedule"). MR A (!59, synced from Peloton) merged Dec 10;
+start from Sean's current main.
 Goal: the Strava overlay on Sean's worker, and a checklist of every beta action so nothing is lost before Dec 20.
 In scope: Strava connect/disconnect, the Strava part of the power, recent rides and ride traces routes, the
 strava_links mapping, the 10-athlete limit ("pending Strava expansion"); access and refresh tokens stored
@@ -166,7 +167,8 @@ Out of scope: admin views and feedback (MR D), UI, data move.
 Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/{strava,api,power}.ts (reference).
 Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
 Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Update MERGE.md/
-FEATURES.md, commit, and draft the MR text, but don't open the MR until I say so.
+FEATURES.md, commit, and draft the MR text (no Claude session link, findings first, short bullets, every "a test
+pins X" claim checked by breaking X), but don't open the MR until I say so.
 ```
 
 ## Settings and Help outline (no MR), Dec 12
