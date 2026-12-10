@@ -245,8 +245,71 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
       commit on 9008c0f7); `check` and `test:all` pass locally on the identical tree (1,720 pool, 163 Node tests; the
       pushed tree downloaded and diffed: identical). MR text in `merge/mr-2c2-synced-from-peloton.md`. **MR !59 opened
       Dec 10** (Jim's go); **Sean merged it Dec 10, 05:11 UTC.** Every rule was broken once and a test failed (41 breaks). As built, below.
-- [ ] 2c: Strava (encrypted tokens), Jim's admin views via Sean's roles, feedback (if wanted), check
-      every action is ported or dropped
+- [x] **2c Strava Connect (MR B, Dec 11):** built on `claude/rpz-strava` (**4c100b3b**, one commit on 37c53812, !59's
+      merge); `check` and `test:all` pass locally on the identical tree (1,756 pool, 163 Node tests; the pushed tree
+      downloaded and diffed: identical). MR text in `merge/mr-2c-strava.md`. **MR not opened yet (waiting for Jim's
+      go).** 27 rules broken once each, every one caught (two tests fixed on the way). As built, below. Admin views and
+      feedback moved to D; the port checklist is below.
+**Strava as built (Dec 11, MR B), for the UI phase and the data move:**
+- Jim's choices (Dec 11): the cap is **999** on the server (`STRAVA_MAX_ATHLETES`, nobody exempt; Strava itself still
+  allows 10 until it approves more, and its refusal comes back as `strava-full`); connect is a **server round trip**
+  with a state cookie (like Discord); Jim's Strava app's callback domain moves to sourdoughrides.com **at the user
+  move (Dec 20)**, with `STRAVA_CLIENT_ID = "298650"` set then (empty until then: the Strava routes answer 503);
+  **account delete revokes** the app's Strava access (best effort).
+- Routes (`src/rpz/strava-api.ts`, client and queries `src/rpz/strava.ts`): `GET /strava/start?mobile=1` (302 to
+  Strava; `mobile=1` uses `/oauth/mobile/authorize`, the page sends it on touch devices as the beta did),
+  `GET /strava/callback` (302 to `/settings#rpz=strava-<outcome>`: connected, cancelled, expired, failed, full,
+  scope, signed-out, join-first), `POST /strava/disconnect` → `{profile}`, `GET /strava/power?rodeAt=&len=`
+  (was `power`), `GET /strava/recent?page=` (was `recentRides`' Strava part; `{rides: [{id, name, start, secs,
+  sport, power, hr, classId, classTitle, lengthMin}]}`), `GET /strava/activity/:id?len=` (was `rideTraces`' Strava
+  part; `{id, ftp, watts, heartrate, cadences}`). Power answers `{id, name, start, avgWatts, cadence, hr, ftp, watts,
+  heartrate, cadences}` as the beta did. Errors `{error}` with 409 (not connected, access removed), 404, 429, 502,
+  503 (not set up). Profile rider adds `strava: {connected, name?, ftp?}`.
+- **The UI phase (D):** Settings › Graphs reads `profile.rider.strava`; Connect is a plain link to
+  `/rpz/api/strava/start` (`?mobile=1` on touch); Settings reads `#rpz=strava-…` for the toast; "Pending Strava
+  expansion" shows after `strava-full` (no count is sent: it would read every link on each profile). The saved-ride
+  half of Recent rides is `profile.rider.powerRides` + `GET /power/:workoutId` (2a). /privacy must cover the Strava
+  link (Sean's privacy page has no Strava yet).
+- **Tokens:** sealed `v1.<iv>.<ct>` (AES-GCM, secret `STRAVA_TOKEN_KEY`, random IV per write, account id + column as
+  associated data); **the data move (E) seals the beta's plaintext tokens with `sealToken(key, account_id, column,
+  token)`** for the new account id, and copies athlete id, name, FTP, expiry, `connected_on`. No key rotation: a new
+  key means every rider reconnects.
+- Figures: profile and every route answering with it +2 rows (1,356 → 1,358); start 15, callback 29, disconnect 58,
+  power 5 (6 with a refresh), recent 37, activity 5. Traces CPU 0.7 ms (45 min) / 2.7 ms (4 h):
+  `scripts/bench-strava-traces.ts` in Sean's repo.
+
+**Port checklist: every beta action (Dec 11)** (`ACTIONS` in `src/rpz/api.ts`, plus `GET /power-on`). Ported = on
+Sean's worker, merged unless marked B (built, MR not opened). Nothing is unaccounted for.
+
+| Beta action | Status | On Sean's worker |
+|---|---|---|
+| `signin` | ported (Sean's sign-in) | `POST /signin/google`, `GET /discord/start` + `/discord/callback` |
+| `link` | ported (Sean's sign-in) | `POST /link/google`, `GET /discord/start?mode=link` |
+| `unlink` | ported (Sean's sign-in) | `POST /unlink` (also new: `/signout`, `/delete`) |
+| `me`, `boot` | ported, 2a (!54) | `GET /profile?challenge=ID` (profile + that challenge's progress); account and methods in Sean's `GET /me` |
+| `progress` | ported, 2a | `GET /progress/:id?retired=1&programs=0` |
+| `sync` | ported, 2a + A (!59) | `POST /sync` (500-ride parts; `pelotonUserId`/`pelotonUsername`) |
+| `join` | ported, 2a | `POST /join` |
+| `settings` | ported, 2a | `POST /settings` |
+| `challengeView` | ported, 2a | `POST /challenge-view` |
+| `toggleManual` | ported, 2a | `POST /manual {challengeId, classId, on}` |
+| `powerSave` | ported, 2a | `POST /power-save` |
+| `savePower` | ported, 2a | `POST /power` |
+| `powerTrace` | ported, 2a | `GET /power/:workoutId` |
+| `GET /power-on` | ported, 2a + A | `GET /power-on?u=&pid=` |
+| `buddies` | ported, 2b (!56) | `GET /buddies/:id` (snapshot replaces the 5-minute cache) |
+| `friendSearch`, `friendAdd`, `friendRemove` | ported, 2b + !57 + A | `GET /friends/search?q=`, `POST /friends {username, on, pick?}`, `GET /friends` |
+| `groupRide`, `groupRsvp` | ported, 2b | `GET /group-ride?key=sat`, `POST /group-ride` |
+| `stravaConnect` | ported, **B** | `GET /strava/start` + `/strava/callback` |
+| `stravaDisconnect` | ported, **B** | `POST /strava/disconnect` |
+| `power` | ported, **B** | `GET /strava/power?rodeAt=&len=` |
+| `recentRides` | ported: saved rides 2a, Strava **B** | `profile.rider.powerRides`; `GET /strava/recent?page=` |
+| `rideTraces` | ported: saved 2a, Strava **B** | `GET /power/:workoutId`; `GET /strava/activity/:id?len=` |
+| `feedback` | **coming in D** | a route posting to the Discord channel (webhook), no table (Dec 6) |
+| `adminList` | **coming in D** | admin views (sign-ups, methods, Strava) under Sean's roles (`/rpz/admin`); Sean's `/admin/signups` already lists accounts |
+| `adminFeedback`, `adminFeedbackDelete` | **dropped** | no feedback table (Dec 6): the Discord channel is the list |
+| `image` | **dropped** | same origin after the merge (Sean's CDN) |
+| `adminUsage`, `adminCfImport` (and the usage meter) | **dropped** | Sean owns usage; cost comes from each MR |
 **Synced from Peloton as built (Dec 10, MR A), for the UI phase and the data move:**
 - Schema (`migrations-rpz/0005_peloton_account.sql`): `riders.peloton_user_id`, `riders.synced_on` (the beta's
   `verified_on`), partial unique index `riders_by_peloton_id`. **The data move copies both** (`verified_on` →
@@ -387,6 +450,10 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   - Android gets its own Sync steps in C and tuning with Foof in G.
   - iPhone/iPad on Sean's site: the Shortcut only, no bookmarklet (Dec 8, kept).
   - Admin views and feedback move from 2c to D. The beta freezes from Dec 11 (fixes only) and goes read-only on Dec 20.
+
+- Dec 11 (Jim), MR B choices: Strava cap 999 enforced by the server (not 10, nobody exempt); connect as a server
+  start/callback with a state cookie; the Strava app's callback domain moves at the user move (Dec 20); account
+  delete revokes Strava access (best effort). Admin feedback list/delete are dropped (the Discord channel is the list).
 
 ## Synced from Peloton: what the beta build taught us (Dec 9-10)
 - Schema for the merge: Sean's `riders` needs `peloton_user_id TEXT` + `verified_on TEXT` and a **unique partial
