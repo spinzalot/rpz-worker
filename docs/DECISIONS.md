@@ -1,0 +1,128 @@
+# Decisions
+
+Why things are the way they are: each product, architecture and merge decision with its date, who made it and
+the reason. Search it (grep a date, tag or word); never loaded at startup.
+
+Rules for this file:
+- Newest last. Never change an old entry's decision: add a new entry that says what it replaces.
+- The rule that results from a decision lives in CLAUDE.md, docs/beta/ARCHITECTURE.md, docs/target/SOURDOUGH.md
+  or MERGE.md; the entry here keeps the date, who and why.
+- Open questions live in ACTIVE_WORK.md until answered; then they become an entry here.
+- Entries up to Dec 10, 2026 are the old MERGE.md log, word for word, so their references point to where things
+  were then: "lessons below" = docs/target/SOURDOUGH.md §5, "PROMPTS.md Feature 15" = docs/PROMPTS_ARCHIVE.md,
+  the schedule = FEATURES.md. New entries use this format:
+
+```
+- **Dec 10** · Sean · [merge][identity] The decision. Why: one line. Replaces: <entry>, if any.
+  Rule lives in: <file § section>.
+```
+Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
+
+## Log (moved from MERGE.md, Dec 2-10)
+
+- Dec 2: rider data in a separate D1 (`RPZ_DB`); sign-in Google + Discord; sign-in at bottom of ☰ menu and in Settings.
+- Dec 2: MRs build against Sean's production site, not preview.sourdoughrides.com.
+- Dec 2: timer `#at=` sync is its own MR.
+- Dec 3: "Programs" and "Challenges" are separate pages/menu items.
+- Dec 5: Jan 4 target is realistic; beta data carries over (Sean).
+- Dec 5: Program 30 is a 9-week program starting Mon Jan 4, 2027.
+- Dec 5: Program page mockup (https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM), Sean's answers to its 8 questions:
+  1. Styling: keep RPZ Challenges' look (green done tiles, zone strips) inside a sourdoughrides card.
+  2. Split view (calendar left, classes right) for signed-in riders on computers and sideways phones: yes.
+  3. **Option B**: the RPZ class pane and lists on the right (Next ride first; Ridden/Aired, Show done; Sean's
+     zone-labeled graph; Graph, Peloton, Timer buttons), not his Next Ride card + schedule (A).
+  4. Calendar narrows the right side (day, week, weekday, everything): yes.
+  5. Compact full-width teal program header on phones (nothing hidden): yes.
+  6. Menu: **add the top bar (☰) to program pages**, scrolling with the page like the rest of the site.
+  7. Zone strips on by default, with the Zones button to turn them off.
+  8. Page stays cached for everyone; signed-in progress loads from /rpz/api in the browser, space held: yes.
+- Dec 5: Usage tracking is Sean's to own; we offer ours. Feedback must land where both Jim and Sean see it. Jim needs admin visibility (sign-ups, methods, Strava) via Sean's planned roles.
+- Dec 6: Sean's answers to the open questions:
+  1. One route per action; base stays `/rpz/api`. Use his cookie session; drop the body token. `/power-on` CORS OK.
+  2. `account_id` is `crypto.randomUUID()`; (provider, subject) lives in `identities` (PK), CHECK google/discord. Migration looks riders up there, else inserts account + identity.
+  3. Rider profile in a separate table keyed by account_id, ON DELETE CASCADE; /privacy updated for whatever is stored.
+  4. Challenge/class lists start as RPZ_DB tables, derived from his tables later; filter definitions need allow-listed fields, plan and rows read.
+  5. Saved power (HR/cadence included) fine in D1 as-is.
+  6. Buddies: snapshot row per challenge, rebuilt on sync (not on read), replaces the cache.
+  7. Feedback to a Discord channel (his contact form too). Usage: neither (his Claude infers cost from the MR). Jim gets the admin role (roles being built). Strava app stays Jim's.
+- Dec 6 (Jim, phase 1 schema): keep our table names in RPZ_DB (profile table `riders`, keyed by `account_id`);
+  every rider table cascades from `accounts` (friends on both columns); `riders` drops `email`, `buddy_opt_in`
+  (folded into `visibility`, default `Nobody`) and `status`; `joined_on` → `created_at`. Other columns keep
+  their names. `classes`, `manual`, `buddies_snapshot` cascade from `challenges`.
+
+- Dec 8, MR !54 review (Jim): `/power-on` keeps `fresh` (dropping it would need a Rides Sync release for a
+  small edge case); ask Sean for a per-visitor (IP) limit on `/power-on` only, e.g. 30 a minute, by a Cloudflare
+  rule or in code, his choice (Sean deferred it at merge; not done yet). No limits on the signed-in `POST /sync` and `POST /power`. `/join`'s `sharedName`
+  says only that another account uses the name (no count, no sign-in method); the page says "if that's you, sign
+  in the way you did before and link this one".
+  The rows-read table gets a committed tool: RPZ scenarios in Sean's `npm run measure:rows`, in a small MR before 2b
+  (2b's snapshot cost question needs numbers Sean can rerun).
+  "Ported unchanged" is now checked: `scripts/compare-match-port.ts <merged worker dir>` runs this repo's
+  match.ts/dates.ts and the port on the same random input (Dec 8: 13,000 files, ~830k comparisons, no differences).
+- Dec 8 (Jim, for the UI phase): the Progress page switches (Saturday ride card, Recent rides; shown by default)
+  live in Settings › Classes on sourdoughrides.com. Rides Sync on iPhone/iPad is the Shortcut only (most iOS riders
+  are expected to use it); the bookmark stays for Chrome on computers; the CSV download stays as the backup.
+  The beta keeps its current Sync panel and Settings until cutover.
+- Dec 9 (Jim): **Verified by sync**, a follow-up after !57 (FEATURES.md). Typed Peloton usernames can be squatted:
+  the picker covers several holders of a name, not a squatter who joins first. Rides Sync already reads Peloton's
+  `/api/me` (`me.id`, `me.username`) on Peloton's own site. Design:
+  - A sync carrying `me.id` and `me.username` whose name matches the account's typed name (case ignored) marks the
+    account verified and stores the Peloton user id (new column; privacy page names it when it ships).
+  - The first verified sync takes Peloton's exact casing of the name.
+  - Later syncs of a verified account follow renames: same Peloton id, new name → the stored name updates (friend
+    lists point at accounts, so they follow). A rename never takes a name another verified account holds: keep the
+    old name and flag it.
+  - A **blue** check on the rider's name chip (friends, search, buddies, picker); green ✓ already means a ridden
+    class and gray ✓ a hand mark.
+  - Adding by name: exactly one verified holder → add it, no picker; none verified → add as today, marked "not
+    verified yet"; several holders → the picker shows the checks.
+  - Two accounts with the same Peloton id are one person (Google + Discord): offer to link them.
+  - Limit: the server trusts what the browser sends, so a determined rider could forge a sync; it raises the bar
+    from typing a name to forging a request, enough for this community. Invite links (send a friend a link over
+    Discord) only if sign-ups open beyond the community.
+- Dec 10, **Sean's answers on verified by sync** (they override the Dec 9 design where they differ):
+  - Schema: `riders.peloton_user_id`, nullable, with a **partial unique index** (where not null).
+  - **Linking two accounts needs a sign-in to both.** The id comes from the browser and can be forged; a forged id
+    must never be enough to merge into someone's account. A shared id may only *suggest* linking.
+  - **A sync claiming an id another account holds: the newer sync wins**; the other account loses its id and its
+    check. (Refusing would let one forged sync lock the real rider out for good.)
+  - Wording: the check, Help and Privacy say **"synced from this Peloton account"**, never "verified identity".
+  - Same MR: **`/power-on` looks riders up by Peloton id** (Rides Sync sends it); keep the username lookup for older
+    Rides Sync versions until they're gone.
+  - Follow-an-RPZ-account check: left until forged syncs are a real problem.
+  - Where: its own MR on Sean's worker (not inside 2c's Strava/admin MR), with the server parts; the page parts go
+    with phase 3. The beta gets it first (PROMPTS.md Feature 15), with the same rules.
+
+- Dec 10: the beta follows Sean's answers (newer sync takes a shared id, `/power-on` by id, "synced from this Peloton
+  account" wording); beta rules and lessons below. Internal names stay `verified`/`verified_on` in the beta; Sean's
+  worker uses `synced`.
+- Dec 10 (Jim), **MR schedule**: about one MR a day (holidays may slow it); users move on Dec 20, the start of the
+  two weeks between programs, with Sean's site caught up to the beta first. A 2c-2 Synced from Peloton (Dec 10);
+  B 2c Strava Connect + a port checklist of every beta action (Dec 11-12); Settings and Help outline, no MR (Dec 12);
+  C phase 3a front-end core (Dec 13-15); D phase 3b social, graphs and beta parity (Dec 16-17); E user migration
+  (staging dry run Dec 18-19, prod Dec 20); G polish (Dec 21-Jan 3); F Program 30 classes (~Dec 28, class list after
+  Christmas). Details: FEATURES.md "Merge schedule".
+  - Settings and Help are reorganized and reworded on Sean's site (outline first, Jim marks it up), not in the beta.
+  - Android gets its own Sync steps in C and tuning with Foof in G.
+  - iPhone/iPad on Sean's site: the Shortcut only, no bookmarklet (Dec 8, kept).
+  - Admin views and feedback move from 2c to D. The beta freezes from Dec 11 (fixes only) and goes read-only on Dec 20.
+
+## Decisions that were recorded elsewhere (moved Dec 10)
+
+- **Undated** · Jim · [privacy] No passwords, ever; Jim's email stays private. Rule lives in: CLAUDE.md
+  "Rules for every task".
+- **Undated** · Jim · [product] Reddit sign-in deferred: Reddit's approval is unlikely. If it ever lands, Sean's
+  `identities` provider CHECK (google/discord) must be widened. Listed in: FEATURES.md "Deferred".
+- **Undated** (see also Dec 3 above) · Jim · [product] 6/9-week ones are "Programs", library ones "Challenges" (admins care about the
+  difference). Rule lives in: CLAUDE.md "Rules for every task".
+- **Dec 5** · Jim + Sean · [ui] Program page UI: Option B, split view, top bar on program pages (see the Dec 5
+  mockup answers above).
+- **Dec 8** · Jim · [cost][merge] Buddies (MR 2b): each write updates only the writer's entry of
+  `buddies_snapshot`, not a full rebuild (Sean's Dec 6 plan). Why: at 1,000 riders up to ≈ 37B rows read a month
+  rebuilding on every write vs ≈ 160M updating entries. Ship with the view's CPU as is and revisit at 400 riders
+  sharing one challenge (bit sets or a cached view); the MR asked Sean first to confirm entry updates over his
+  Dec 6 plan, and he merged it (!56, Dec 9). Replaces: Dec 6 "rebuilt on sync" (answer 6 above). Rule lives in:
+  docs/target/SOURDOUGH.md "Buddies snapshot as built". Old plan: docs/HISTORY.md.
+- **Dec 10** · Jim · [process] Documentation split into layers: CLAUDE.md (imports ACTIVE_WORK.md) always loaded;
+  FEATURES.md and MERGE.md by task; docs/ for reference and history. Why: a merge session loaded ≈ 22-25k tokens of
+  docs before starting; now ≈ 6.5k. Rule lives in: CLAUDE.md "Where to read next" and "End of session".
