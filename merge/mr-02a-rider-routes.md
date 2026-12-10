@@ -3,7 +3,9 @@
      Figures: local D1 with synthetic data through the real app (a throwaway test, same seed as
      scripts/measure-rpz-db.mjs's shapes: 4 challenges, 446 classes, riders with 300 rides, one with 1,000,
      5 saved rides each), 2026-12-07, at 50, 300 and 1,000 riders; CPU from Node (warm) on the ported code.
-     Request mix: estimated from the beta's 18 requests per active rider-day (no per-action split recorded). -->
+     Request mix: estimated from the beta's 18 requests per active rider-day (no per-action split recorded).
+     Dec 8: the rows-read table is now rerunnable (`npm run measure:rows -- --rpz`); differences from this table are
+     explained in merge/mr-02a1-rpz-measure-rows.md. -->
 ## What and why
 
 The first RPZ rider routes on `RPZ_DB` (merge plan phase 2a), on your cookie session and accounts, one route per

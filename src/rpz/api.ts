@@ -601,6 +601,9 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
   // Writes, the fresh profile, and (after the writes, in the same transaction) each touched challenge's classes
   // and my rides of them. D1 allows 100 bound values per statement, so new rides go in 25 at a time (4 values each).
   const writes: Compilable<unknown>[] = [];
+  // A newer sync takes the Peloton id from the account that held it (first, so the unique index never sees two).
+  if (v.takeFrom) writes.push(qb.updateTable('riders').set({ peloton_user_id: null, verified_on: null })
+    .where('rider_id', '=', v.takeFrom).where('peloton_user_id', '=', p!.id));
   for (let i = 0; i < added.length; i += 25) {
     writes.push(qb.insertInto('completions')
       .values(added.slice(i, i + 25).map((r) => ({ rider_id: riderId, ridden_at: r.riddenAt, class_key: r.key, source: 'sync' })))
@@ -630,7 +633,8 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
     { queries: counts, build: (r) => r },
   ] as const).catch((e) => {
     // Two accounts verifying the same Peloton account at the same moment: the unique index stops the second.
-    if (/UNIQUE/i.test(String(e)) && /peloton_user_id/.test(String(e))) throw new UserError(TAKEN_ID(p!.name));
+    // Another account synced from this Peloton account at the same moment: the unique index stops one of them.
+    if (/UNIQUE/i.test(String(e)) && /peloton_user_id/.test(String(e))) throw new UserError('Another sync from this Peloton account was saving at the same moment. Sync again.');
     throw e;
   });
 
@@ -672,34 +676,41 @@ export async function apiSync(db: D1Database, riderId: string, user: User, csvTe
 
 /** The Peloton account Rides Sync read (/api/me): its user id and username. */
 export interface PelotonAccount { id: string; name: string }
-const TAKEN_ID = (name: string) => `Peloton account ${name} is already verified on another RPZ Challenges account. ` +
-  'Sign in the way you did before, or sign in there and link this sign-in method from Settings ⚙. Nothing was synced.';
 /**
- * What a sync from Rides Sync proves (Dec 9). First time: the Peloton username must match mine (case ignored), and
- * the Peloton id is stored with the date and Peloton's casing of the name. Later: the same id with a new username is
- * a rename, unless another account holds that name. One Peloton id belongs to one account. Throws before any write.
+ * What a sync from Rides Sync shows ("synced from this Peloton account"; Dec 9 design, Sean's Dec 10 answers).
+ * First time: the Peloton username must match mine (case ignored); the Peloton id is stored with the date and
+ * Peloton's casing of the name. Later: the same id with a new username is a rename, unless another account holds
+ * that name. An id another account holds moves to this newer sync (that account loses its id and check): the id comes
+ * from the browser, so refusing would let one forged sync lock the real rider out. A shared id only suggests linking;
+ * linking itself needs a sign-in to both accounts. Throws (before any write) only for rides that aren't mine.
  */
 export function verification(rider: RiderRow, p: PelotonAccount | null,
     idHolders: Pick<RiderRow, 'rider_id' | 'peloton_username'>[], nameHolders: Pick<RiderRow, 'rider_id' | 'peloton_username'>[]):
-    { set: Partial<Pick<RiderRow, 'peloton_user_id' | 'verified_on' | 'peloton_username'>>; status: string; notice: string } {
-  if (!p) return { set: {}, status: rider.verified_on ? 'verified' : '', notice: '' };
-  if (idHolders.some((r) => r.rider_id !== rider.rider_id)) throw new UserError(TAKEN_ID(p.name));
+    { set: Partial<Pick<RiderRow, 'peloton_user_id' | 'verified_on' | 'peloton_username'>>; status: string; notice: string;
+      takeFrom: string } {
+  const none = { set: {}, takeFrom: '' };
+  if (!p) return { ...none, status: rider.verified_on ? 'verified' : '', notice: '' };
   const sameName = p.name.toLowerCase() === rider.peloton_username.toLowerCase();
   if (rider.peloton_user_id && rider.peloton_user_id !== p.id) {
-    throw new UserError(`Those rides are from Peloton account ${p.name}, not the one verified for ${rider.peloton_username}. Nothing was synced.`);
+    throw new UserError(`Those rides are from Peloton account ${p.name}, not the Peloton account ${rider.peloton_username} syncs from. Nothing was synced.`);
   }
   if (!rider.peloton_user_id) {
     if (!sameName) throw new UserError(`Those rides are from Peloton account ${p.name}, but you're signed in here as ${rider.peloton_username}. Nothing was synced.`);
+    const other = idHolders.find((r) => r.rider_id !== rider.rider_id);
     return { set: { peloton_user_id: p.id, verified_on: new Date().toISOString(), peloton_username: p.name }, status: 'new',
-      notice: `Verified: this sync came from Peloton account ${p.name}, so your name now shows a blue check.` };
+      takeFrom: other?.rider_id || '',
+      notice: `Synced from Peloton account ${p.name}: your name now shows a blue check.` + (other
+        ? ' Another RPZ Challenges account had synced from this Peloton account before, and it no longer shows the check. ' +
+          'If both accounts are yours, sign in to one and add the other\'s sign-in from Settings ⚙ › Account to link them.'
+        : '') };
   }
-  if (p.name === rider.peloton_username) return { set: {}, status: 'verified', notice: '' };
-  if (sameName) return { set: { peloton_username: p.name }, status: 'verified', notice: '' };   // only the casing changed
+  if (p.name === rider.peloton_username) return { ...none, status: 'verified', notice: '' };
+  if (sameName) return { set: { peloton_username: p.name }, takeFrom: '', status: 'verified', notice: '' };   // only the casing changed
   if (nameHolders.length) {
-    return { set: {}, status: 'kept', notice: `Your Peloton username is now ${p.name}, but another RPZ Challenges account uses that name, ` +
+    return { ...none, status: 'kept', notice: `Your Peloton username is now ${p.name}, but another RPZ Challenges account uses that name, ` +
       `so you're still ${rider.peloton_username} here.` };
   }
-  return { set: { peloton_username: p.name }, status: 'renamed', notice: `Renamed: your Peloton username is now ${p.name}, and so is your name here.` };
+  return { set: { peloton_username: p.name }, takeFrom: '', status: 'renamed', notice: `Renamed: your Peloton username is now ${p.name}, and so is your name here.` };
 }
 
 // ---------- join and settings ----------
@@ -1112,7 +1123,7 @@ export function rpzApi(verify: Verify = verifyGoogleIdToken, fetcher: typeof fet
 
   // Rides Sync (on Peloton's own site) asks whether to read power for this Peloton username: yes or no only.
   app.get('/power-on', async (c) => {
-    const ans = await powerOnFor(c.env.RPZ_DB, String(c.req.query('u') || ''));
+    const ans = await powerOnFor(c.env.RPZ_DB, String(c.req.query('u') || ''), String(c.req.query('pid') || ''));
     c.header('Access-Control-Allow-Origin', 'https://members.onepeloton.com');
     return c.json(ans);
   });

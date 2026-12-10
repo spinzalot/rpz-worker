@@ -130,7 +130,9 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [x] 2a: profile, join, settings, challenge view, progress, sync (full sync in 500-ride parts), hand marks,
       Peloton saved power, `/power-on`. Branch `claude/rider-routes-2a` pushed Dec 7 (one commit, `check` and
       `test:all` pass locally on the identical tree); MR text in `merge/mr-02a-rider-routes.md`; **MR !54 opened Dec 7**; Sean approved with suggestions Dec 8 and pushed fixes himself (c3d5c4d, 87c7652); **merged Dec 8
-      (bdb1e4de)**. Decisions below.
+      (bdb1e4de)**, **live on staging** (checked Dec 8: `GET /rpz/api/power-on?u=test` answers `{"on":false}`, so the
+      route, the `RPZ_SIGNIN` flag and RPZ_DB's rider tables are there; no build status reaches GitLab, so check
+      staging itself or Cloudflare's Deployments page). Decisions below.
 **Phase 2a as built (Dec 7), for the later phases:**
 - Routes (`src/rpz/rider-api.ts` in Sean's worker; queries `riders.ts`, `power.ts`; `match.ts`, `dates.ts` ported
   unchanged): `GET /profile?challenge=ID` (was `me`/`boot`: profile plus that challenge's progress, no buddies;
@@ -158,17 +160,105 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   claim is gone. `/power-on` is on when any holder has saving on.
 - **Hooks for 2b** (the buddies snapshot): sync's last part (or an unchunked sync) with new rides, `/manual`,
   `/join`, `/settings` (visibility), and account delete in `api.ts`.
-- [ ] 2b: buddies (snapshot: full rebuild vs entry update, hooked into every write), friends, group ride
+- [x] 2a follow-up: RPZ scenarios in Sean's `npm run measure:rows` (`-- --rpz [--riders 50,300,1000]`): a throwaway
+      local RPZ_DB per rider count, seeded (`seedRpz`), every 2a route measured from its own query functions, pinned
+      to the routes by `test/measure-rpz.test.ts`. Branch `claude/rpz-measure-rows` pushed Dec 8 (cf9e0a01, one commit
+      on bdb1e4de; `check` and `test:all` pass locally on the identical tree); MR text in
+      `merge/mr-02a1-rpz-measure-rows.md`; **MR !55 opened Dec 8, merged Dec 8 (2d6cf035)**. Sean's review (blocking: the
+      pool test didn't pin the sync's 150-ride / 40-range rule, as the docs claimed) he fixed himself in a1acd21e:
+      the rule is `syncSpans` in `match.ts`, used by the route and the scenarios; scenario names say which rider
+      (12 of 22 run as the 1,000-ride rider); README run time ~75 s; MR text without the Claude session link (his
+      preference for MR descriptions). Its Cloudflare preview build of cf9e0a0 showed Failed (as 2a's 08baeb36 did).
+      2b (`claude/rider-routes-2b`, on cf9e0a01) must move onto main and adopt this before its MR opens. Findings below.
+**Rows-read scenarios (Dec 8), for 2b and later:**
+- Figures are the same at 50, 300 and 1,000 riders for every route. As a 300-ride rider: profile 54 (+ 1,302 for
+  250-class progress in the same batch), progress 206 / 1,305 (1,000-ride rider: 264 / 1,818), join 51 (second join
+  61), settings 57, challenge view 66, power switch 56, hand mark 7 / 6, power save 27 / 47, trace 5, `/power-on` 3,
+  ordinary sync 240 (3 new in a 250-class challenge: 1,534), 500-ride part 1,492 with none new / 3,409 with 100,
+  last part 2,864 (1,000-ride rider). Each difference from !54's table is explained in the MR text: !54's seed had
+  15 type rules (grid order reads 23, not 8), measured a second join, and its sync files spanned fewer air-time
+  ranges and started near the newest stored rides.
+- A sync reads about 4 rows per air-time range of the file's classes (at most 40 ranges in an ordinary sync), and
+  each part reads the rider's stored rides from its first ride on (a primary-key range): the first part of a
+  re-sync by a 1,000-ride rider reads all 1,002. New riders have nothing stored, so their parts read almost none.
+- 2b adds buddies, friends and group-ride scenarios to `RPZ_SCENARIOS` (scripts/lib/measure-rpz.ts; the seed already
+  has friends and RSVPs); `--sql` measures draft statements against the seeded RPZ_DB.
+- [x] 2b built Dec 8: buddies (entry update, not full rebuild), friends, group ride. First built on !55's cf9e0a01
+      (`claude/rider-routes-2b`, a863ed71); moved onto main as **`claude/rider-routes-2b-main` (d89aaaf6, one commit on
+      2d6cf035)**, adopting a1acd21e (`syncSpans`, scenario names give their rider). `check` and `test:all` pass
+      locally on the identical tree (1,683 pool, 163 Node tests). MR text in `merge/mr-02b-buddies-friends-group-ride.md`,
+      rewritten to Sean's !55 preferences (findings first, short bullets, no session link, each "a test pins X" checked
+      by breaking X); **MR !56 opened Dec 8** (Cloudflare preview build of d89aaaf: succeeded; GitLab pipeline success; mergeable). Jim's pre-MR answers (Dec 8): ship with the view's CPU
+      as is and revisit at 400 riders sharing one challenge (bit sets or a cached view); the MR asks Sean first to
+      confirm entry updates over his Dec 6 rebuild-on-write plan; the old `claude/rider-routes-2b` branch is deleted;
+      the cost section asks Sean for today's baseline figures. Decisions and figures below.
+- [x] **!56 merged Dec 9** (02:46 UTC, as cb362faf) with Sean's own fixes (c208eaf7: dead session 401, prototype keys,
+      rebuild stampede, Nobody no-op writes, retired twins, count window, friends list order). He filed the rest as
+      issues: #58 friend adds trust an unverified username (owner decides), #59 snapshot size guard, #60 RSVP retention.
+- [x] **Follow-ups on `claude/rpz-2b-followups`** (pushed Dec 9, from cb362faf; `check` and `test:all` pass on each
+      commit; **MR !57 opened Dec 9**, note posted on #58):
+      - d6efab89: size guard (`SNAPSHOT_GUARD` 1.9 MB; a full row keeps its old data, the rider's write goes through;
+        closes #59), RSVPs deleted 14 days after the ride by the monthly cron (no daily cron exists; closes #60),
+        group-ride card keeps mine + newest past 1,000 replies, exact search hides Nobody riders, CPU bench script.
+      - 3cd652bd: Jim's choice on #58: several accounts under one username → 409 with `choices` (id, month joined,
+        synced?), the page sends `pick`; Nobody riders can't be added. Separate commit so Sean can drop it.
+      - Deferred: friend-search rate limit, to share whatever rule `/power-on` gets.
+      - UI phase must handle `POST /friends` 409 `choices` → a picker, then resend with `pick`.
+      - Sean reviewed Dec 9 (approve with fixes, nothing blocking) and fixed every finding himself (c18459e6): the
+        holders read skips Nobody riders and a pick must be one of the oldest 10 addable holders; the guard counts
+        bytes; a test takes the rebuild's over-the-guard branch; "never past 2 MB". **!57 merged Dec 9** (19:54 UTC, as
+        9008c0f7); Sean closed #58 as decided (the picker).
+**Phase 2b as built (Dec 8), for the UI phase and the data move:**
+- Routes (`src/rpz/buddies.ts`, registered in `rider-api.ts`): `GET /buddies/:id`, `GET /friends`,
+  `GET /friends/search?q=`, `POST /friends {username, on}`, `GET /group-ride?key=sat`, `POST /group-ride {key?,
+  eventId, status}` (`""` takes an answer back; 409 for a ride no longer shown).
+- **Snapshot: each write rewrites only the writer's entry** (one `json_set` statement computed in D1); the whole row is
+  rebuilt only when missing or stale (classes or dates changed): by the view (second round trip) or by a sync (same
+  statement); a hand mark/join/settings empties a stale row (`{}`). Hooks: sync (each touched challenge, every part),
+  `/manual`, `/join`, `/settings` (name/visibility; Nobody removes), `/delete` (entry removed before the account).
+  Row JSON: `{v, d: [count_from, count_to], w: [from, to] epoch, c: [[id, title, instructor, len, type, air, program,
+  week, slot]…], r: {account_id: {u, d, v, x: [done indexes into c]}}}`.
+- **A migration that adds, retires or changes a challenge's classes must `DELETE FROM buddies_snapshot WHERE
+  challenge_id = …`** (README rule; the write-time comparison catches one that forgets).
+- **Response shapes the UI adapts to:** the buddies view sends `{challenge, visibility, classes: [{id, title,
+  instructor, len, type, air, program, week, slot}], riders: [{username, discord, friend, done: [class indexes]}]}`:
+  the page drops the viewer's done classes (it has their progress), filters by selected riders/programs, counts and
+  sorts (Jim, Dec 8: "Browser drops"). Friends entries are `{username, sharing, accounts}` (a name several accounts
+  use is listed once). Group ride adds `others: {in, maybe}` (replies the viewer may not see by name).
+- **Choices (Jim, Dec 8):** RSVP names follow visibility (Everyone; Friends: riders they list; always yourself);
+  friend search matches the start of a name (index range), not "contains"; adding a name lists every account using it
+  (replaced Dec 9 by the picker, !57: several holders → choose one).
+- **Figures** (each scenario names its rider; `measure:rows -- --rpz --riders 50,300,1000`): buddies view 15–20 rows at any count;
+  rebuild 44k/244k/803k at 50/300/1,000 riders; entry about 2,900–3,600 rows (hand mark 3,551, ordinary sync with 3
+  new 4,475, settings 969, join 958, start sharing 5,283); friends 15, search ≤ 43, add/remove 26/27; group ride
+  125 + 3 per reply. Month at 1,000 riders ≈ 160M rows read (0.6% of 25B) vs up to ≈ 37B rebuilding on every write.
+  Snapshot ≈ 550 bytes per sharing rider + class list: 402 KB at 700 sharing riders (250 classes), 2 MB at ≈ 3,600.
+  View CPU (parse, filter, send; Node 22, method in the MR text): 0.8 ms at 210 sharing riders, 2.5–3 ms at 700
+  (405 KB row, 335 KB answer). The earlier 1.6 ms / 240 KB didn't reproduce. Near the 3 ms average ceiling at 700:
+  well past that on one challenge, split the row or cache the view.
+- **Move onto main (Dec 8) found:** the figures are unchanged; settings and hand marks were always measured as the
+  1,000-ride rider (the old text said 300); join under a taken name is 957; the friend search's `q.length < 2`
+  check was redundant (`USERNAME_RE` needs 2+) and is gone; one scenario-name lookup in `measure-rpz.test.ts`
+  followed the renames. Rebuilding the whole row on every write would be up to ≈ 37B rows a month (803k a write),
+  not the ≈ 9B (36%) the draft quoted from !53's 177k.
 - [ ] 2c: Strava (encrypted tokens), Jim's admin views via Sean's roles, feedback (if wanted), check
       every action is ported or dropped
 ### 3. UI
 - [x] Mockup agreed with Sean (Dec 5; answers in the Decisions log): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
 - [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right
-- [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections
+- [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections. The beta's two Progress page
+      switches (Saturday ride card, 📈 Recent rides; both shown by default, per device) go **inside Settings › Classes**
+      with its other switches, not in a section of their own (Jim, Dec 8). Classes then holds: show retired classes
+      I've done (**off** by default), show Peloton program rides (**on**), 🎉 celebrate new check marks (on), the ride
+      card (on), Recent rides (on). Retired/program match `GET /progress/:id`'s defaults (`?retired=1`, `?programs=0`
+      change them).
 - [ ] Help/Privacy merged into Sean's /help and /privacy (privacy covers everything stored)
-- [ ] Rides Sync bookmarklet pointing at sourdoughrides.com. Note for Sean's MR: `peloton-sync.js` also runs as
-      the "Rides Sync" Apple Shortcut (Run JavaScript on Webpage), so its `completion()` handling (call it at once
-      when defined, then keep working in the page) must stay; both builds come from the one file.
+- [ ] Rides Sync pointing at sourdoughrides.com. **iPhone/iPad: the Shortcut only** (no bookmark set-up, no "Copy
+      the link" step); **computers and Android: the Chrome (or other browser) bookmark**; the Peloton workouts CSV
+      stays on every device as the backup for when a Peloton API change breaks the script (Jim, Dec 8). Note for
+      Sean's MR: `peloton-sync.js` also runs as the "Rides Sync" Apple Shortcut (Run JavaScript on Webpage), so its
+      `completion()` handling (call it at once when defined, then keep working in the page) must stay; both builds
+      come from the one file.
 ### 4. Data move
 - [ ] Export/transform script + dry run on staging
 - [ ] Count and spot-check
@@ -178,8 +268,8 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [ ] Beta read-only + banner pointing to sourdoughrides.com
 - [ ] Rides Sync: the bookmarklet and the Shortcut both have the app URL and the `/power-on` URL built in. Publish a
       new Shortcut (new iCloud link) pointing at sourdoughrides.com, bump `VERSION` (and the app's
-      `RIDES_SYNC_VERSION`) so older bookmarks and Shortcuts get the update message, and put the new link in
-      Sean's Help and Sync UI
+      `RIDES_SYNC_VERSION`) so older bookmarks and Shortcuts get the update message (on iPhone/iPad it points to the
+      new Shortcut, not a new bookmark), and put the new link in Sean's Help and Sync UI
 - [ ] Announce (Discord, Reddit)
 - [ ] Retire rpz-worker after the rollback window
 
@@ -223,23 +313,59 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   (2b's snapshot cost question needs numbers Sean can rerun).
   "Ported unchanged" is now checked: `scripts/compare-match-port.ts <merged worker dir>` runs this repo's
   match.ts/dates.ts and the port on the same random input (Dec 8: 13,000 files, ~830k comparisons, no differences).
+- Dec 8 (Jim, for the UI phase): the Progress page switches (Saturday ride card, Recent rides; shown by default)
+  live in Settings › Classes on sourdoughrides.com. Rides Sync on iPhone/iPad is the Shortcut only (most iOS riders
+  are expected to use it); the bookmark stays for Chrome on computers; the CSV download stays as the backup.
+  The beta keeps its current Sync panel and Settings until cutover.
+- Dec 9 (Jim): **Verified by sync**, a follow-up after !57 (FEATURES.md). Typed Peloton usernames can be squatted:
+  the picker covers several holders of a name, not a squatter who joins first. Rides Sync already reads Peloton's
+  `/api/me` (`me.id`, `me.username`) on Peloton's own site. Design:
+  - A sync carrying `me.id` and `me.username` whose name matches the account's typed name (case ignored) marks the
+    account verified and stores the Peloton user id (new column; privacy page names it when it ships).
+  - The first verified sync takes Peloton's exact casing of the name.
+  - Later syncs of a verified account follow renames: same Peloton id, new name → the stored name updates (friend
+    lists point at accounts, so they follow). A rename never takes a name another verified account holds: keep the
+    old name and flag it.
+  - A **blue** check on the rider's name chip (friends, search, buddies, picker); green ✓ already means a ridden
+    class and gray ✓ a hand mark.
+  - Adding by name: exactly one verified holder → add it, no picker; none verified → add as today, marked "not
+    verified yet"; several holders → the picker shows the checks.
+  - Two accounts with the same Peloton id are one person (Google + Discord): offer to link them.
+  - Limit: the server trusts what the browser sends, so a determined rider could forge a sync; it raises the bar
+    from typing a name to forging a request, enough for this community. Invite links (send a friend a link over
+    Discord) only if sign-ups open beyond the community.
+- Dec 10, **Sean's answers on verified by sync** (they override the Dec 9 design where they differ):
+  - Schema: `riders.peloton_user_id`, nullable, with a **partial unique index** (where not null).
+  - **Linking two accounts needs a sign-in to both.** The id comes from the browser and can be forged; a forged id
+    must never be enough to merge into someone's account. A shared id may only *suggest* linking.
+  - **A sync claiming an id another account holds: the newer sync wins**; the other account loses its id and its
+    check. (Refusing would let one forged sync lock the real rider out for good.)
+  - Wording: the check, Help and Privacy say **"synced from this Peloton account"**, never "verified identity".
+  - Same MR: **`/power-on` looks riders up by Peloton id** (Rides Sync sends it); keep the username lookup for older
+    Rides Sync versions until they're gone.
+  - Follow-an-RPZ-account check: left until forged syncs are a real problem.
+  - Where: its own MR on Sean's worker (not inside 2c's Strava/admin MR), with the server parts; the page parts go
+    with phase 3. The beta gets it first (PROMPTS.md Feature 15), with the same rules.
 
-- Dec 9 (Jim): **Verified by sync** in the beta first, then in the merge. Rides Sync sends the Peloton user id
-  (`/api/me` id, `&pid=`); the first sync whose Peloton username matches the rider's (case ignored) stores the id and
-  date and takes Peloton's casing; same id + new username = rename (unless another account holds the name: keep the
-  old one and say so); one Peloton id per account (a second account is refused: sign in the way you did before, or
-  link). Blue check (green = ridden, gray = hand mark) on verified names in friends, friend search, buddies, group ride.
-  CSV syncs verify nothing. Out of scope for now: automatic account linking, invite links, follow-an-RPZ-account check.
+- Dec 10: the beta follows Sean's answers (newer sync takes a shared id, `/power-on` by id, "synced from this Peloton
+  account" wording); beta rules and lessons below. Internal names stay `verified`/`verified_on` in the beta; Sean's
+  worker uses `synced`.
 
-## Verified names: what the beta build taught us (Dec 9)
+## Synced from Peloton: what the beta build taught us (Dec 9-10)
 - Schema for the merge: Sean's `riders` needs `peloton_user_id TEXT` + `verified_on TEXT` and a **unique partial
   index** (`WHERE peloton_user_id IS NOT NULL`); the data move copies both columns. `peloton_username` stays non-unique
   (`COLLATE NOCASE`), which fits: the id, not the name, is what's unique.
-- Cost: verification is two index seeks in the sync's first round trip (who holds this id; who else holds this
-  name), ~3 rows read more than a file sync, and no extra writes (the columns ride along on the `riders` update that
-  already stamps `last_sync_on`). The unique index also settles two accounts verifying at once (caught → clear message).
-- Phase 2a's `POST /sync` (one part of a full sync per request) should verify on **any** part: it's the same rider
-  and id each time, and a first sync that's refused must be refused before the first part writes anything.
+- Cost: the sync's check is two index seeks in its first round trip (who holds this id; who else holds this name),
+  ~3 rows read more than a file sync, and no extra writes (the columns ride along on the `riders` update that already
+  stamps `last_sync_on`). Taking a shared id costs one more write, only then: clear the other account's id and date
+  **first in the same batch**, so the unique index never sees two holders. The unique index still settles two
+  accounts syncing at the same moment (caught → "Sync again").
+- What's still refused (before any write): rides whose Peloton name doesn't match an account not yet synced, and a
+  synced account's rides from another Peloton id. Phase 2a's `POST /sync` (a full sync in parts) should check on
+  **any** part, so a refused first part writes nothing.
+- `/power-on`: one batch, two statements: by `peloton_user_id`, else by username (`COLLATE NOCASE`). With an id, the
+  username fallback skips accounts synced from another id, so a renamed-into name can't answer for someone else.
+  Rides Sync sends `&pid=` on `/power-on` too (same v7; no version bump: the username still works for older copies).
 - The page must compare a verified rider's rides by **Peloton id**, not name, or a Peloton rename is refused on the
   page before the server ever sees it. Older bookmarks send no id: they still sync by name (and get the update nudge).
 - The page's "nothing new" shortcut skipped the sync entirely; it must not while verification is due, or existing
@@ -249,11 +375,11 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - Still to learn from the beta: Peloton's real ids/usernames all pass `^[0-9a-f]{32}$` / `^[A-Za-z0-9_.-]{1,40}$`
   (anything else gets "That Peloton link is damaged"), and a real Peloton rename end to end.
 
-## Verified names: open plan (name reclaim; not built, needs Jim's OK)
+## Synced from Peloton: open plan (name reclaim; not built, needs Jim's OK)
 Today `join` refuses a name another account holds. Proposal for when the real owner is locked out by an
 unverified holder:
-1. `join` with a name held only by **unverified** accounts succeeds, flagged (`riders.name_claim = 1`); a verified
-   holder still refuses (as now). Both accounts show the name; neither has the check yet.
+1. `join` with a name held only by accounts **without the check** succeeds, flagged (`riders.name_claim = 1`); a
+   holder with the check still refuses (as now). Both accounts show the name; neither has the check yet.
 2. The **first verified sync** for that name wins: it sets the id as usual and, in the same transaction, marks every
    other unverified account with that name `name_lost = 1` (no data moves; rides stay with each account).
 3. A `name_lost` account sees "Another rider verified this Peloton name. Pick the name you use on Peloton" at boot,
@@ -264,6 +390,4 @@ Questions: allow claimed duplicates at all, or only after an admin looks? Forced
 loser? Should friends who listed the loser be told?
 
 ## Open questions
-- Buddies snapshot: full rebuild on every write (Sean's Dec 6 plan) vs patching the writer's entry (see
-  Buddies above: 36% vs 1.7% of D1 reads at 1,000 riders). Decided in the buddies MR; doesn't block phase 1.
 - Reddit sign-in (deferred): would need Sean's provider CHECK widened.

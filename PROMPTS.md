@@ -115,6 +115,14 @@ Start with a short plan before any code. Ask me anything MERGE.md doesn't settle
 Update MERGE.md/FEATURES.md, commit, and draft the MR text (Sean's template, cost section filled in), but don't open the MR until I say so.
 ```
 
+## Merge phase 2b, part 2: move onto main and open the MR
+```
+Read CLAUDE.md and MERGE.md (rpz-worker) first, especially "Phase 2b as built" and the !55 notes. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
+Goal: 2b (buddies, friends, group ride) is built on branch claude/rider-routes-2b (a863ed71), on !55's pre-review head cf9e0a01. !55 merged with Sean's fixes (2d6cf035), so move 2b onto main: download main's worker/, re-apply 2b's commit (diff cf9e0a01..a863ed71), resolve conflicts with Sean's a1acd21e (syncSpans in match.ts used by the sync scenarios; scenario names say which rider they run as, so name 2b's new scenarios the same way; README wording). Then npm ci, npm run check, npm run test:all, and rerun `npm run measure:rows -- --rpz --riders 50,300,1000` to refresh the figures in merge/mr-02b-buddies-friends-group-ride.md and README.
+Update the MR text to Sean's !55 review preferences: no Claude session link, short bullets, lead with findings, every claim about what a test pins must be true (check by breaking the thing it pins).
+Push as a new branch from main with the commits API only after check and test:all pass. Update MERGE.md/FEATURES.md, commit, push. Don't open the MR until I say so.
+```
+
 ## Merge phase 2c: Strava and final cleanup
 ```
 Read CLAUDE.md and MERGE.md (rpz-worker) first. Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's description (get_environment); follow its worker/AGENTS.md.
@@ -129,6 +137,27 @@ Out of scope: UI, data move.
 Files: Sean's worker/src/rpz/*, worker/test/, README; rpz-worker/src/rpz/{strava,api,feedback}.ts.
 Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
 Update MERGE.md/FEATURES.md, commit, and draft the MR text (Sean's template, cost section filled in), but don't open the MR until I say so.
+```
+
+## Merge 2c-2: Synced from Peloton (Peloton user id)
+```
+Read CLAUDE.md and MERGE.md (rpz-worker) first: "Decisions log", Dec 9 (design) and Dec 10 (Sean's answers, which
+win). Sean's repo: where it is and how to reach it (GitLab API, not git) are in the RPZ Challenges environment's
+description (get_environment); follow its worker/AGENTS.md. If the beta has it (FEATURES.md 15), port its rules
+and tests; what the beta taught us is in MERGE.md.
+Goal: Sean's worker learns which Peloton account each rider syncs from, so friend adds and /power-on rely on the
+Peloton user id instead of a typed name.
+In scope: migration in migrations-rpz/ (riders.peloton_user_id, nullable, partial unique index); POST /sync takes
+the Peloton id and username: a match marks the account (casing from Peloton), same id + new name follows the rename
+unless another account holds the name, an id another account holds moves to the newer sync (the other loses it);
+`synced` (a flag) on every route that lists riders, the add-friend rules (one synced holder → added without the
+picker); /power-on by id, username kept for older Rides Sync; tests through the real routes, each claim checked by
+breaking it; measure:rows scenarios for the changed routes; README.
+Out of scope: linking accounts (needs a sign-in to both, later), the page (phase 3), Rides Sync itself.
+Wording: "synced from this Peloton account", never "verified identity".
+Start with a short plan before any code. Ask me anything MERGE.md doesn't settle; don't guess.
+Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Update MERGE.md/
+FEATURES.md, commit, and draft the MR text, but don't open the MR until I say so.
 ```
 
 ## Merge phase 3: UI
@@ -234,4 +263,43 @@ Out of scope: other group ride changes.
 Files: redditpz/index.html (renderRide, loadRide), rpz-worker/src/rpz/api.ts (groupRide).
 Start with a short plan before any code.
 Update CLAUDE.md/FEATURES.md and commit when done.
+```
+
+## Feature 15: Synced from Peloton (beta)
+```
+Read CLAUDE.md (rpz-worker) first, and redditpz's CLAUDE.md; MERGE.md "Decisions log", Dec 9 (design) and Dec 10
+(Sean's answers, which win where they differ).
+Goal: in the beta, a sync proves which Peloton account a rider is: store their Peloton user id and show a blue
+check on verified names, so the beta group can test it before it goes into sourdoughrides.com.
+
+How it works:
+- Rides Sync already reads Peloton's /api/me (me.id, me.username). It also sends the id (&pid=, 32 hex characters)
+  to the app; the page passes the username and id with the `sync` action. CSV syncs carry neither and verify nothing.
+- First verified sync (new riders) or next sync (existing riders): when the Peloton username matches the rider's
+  (case ignored), store the Peloton id and the verified date, and take Peloton's exact casing of the name.
+- Later syncs: same Peloton id with a new username = a rename. Update the stored name, unless another account holds
+  it (keep the old name and say so). The page's check that refuses rides "from Peloton account X" must compare the
+  Peloton id for a verified rider, not the name, or renames are refused.
+- One Peloton id belongs to one account: when a second account syncs with an id another holds, the newer sync wins
+  and the other account loses its id and check (a forged sync must not lock the real rider out). A shared id may
+  suggest linking, but linking always needs a sign-in to both accounts.
+- /power-on looks the rider up by Peloton id (Rides Sync sends it); keep the username lookup for older versions.
+- Blue check (not green: green ✓ is a ridden class, gray ✓ a hand mark) beside verified names in friends, friend
+  search, buddies and the group-ride card. Wording everywhere (check tooltip, Settings, Help, Privacy): "Synced from
+  this Peloton account", never "verified identity". Settings shows the rider's own status ("Synced from Peloton
+  account <name>" or "Sync with Rides Sync to show this").
+- Joining already refuses a name another account holds. Plan how a real owner gets their name back from an
+  unverified holder (suggestion: they may join under it, flagged, and the first verified sync for that name wins;
+  the unverified holder must pick another name). Ask me before building this part.
+
+In scope: migration 0022 (riders.peloton_user_id, unique when set; riders.verified_on), the sync action, the
+responses that list riders (verified flag), peloton-sync.js (&pid=; bump VERSION to 7 and RIDES_SYNC_VERSION in
+index.html so riders update), both builds (build-bookmarklet.sh, build-shortcut.sh), index.html UI, worker tests
+through app.request, browser tests, Help (+ data-k: verified, blue check, badge, synced from Peloton), What's new, privacy.html
+(new data: Peloton user id; date). Measure rows read/written for the changed sync.
+Out of scope: linking accounts from a shared id alone, invite links, the follow-an-RPZ-account check, Sean's worker.
+After the push: I re-share the Rides Sync Shortcut from the Shortcuts app and give you its new iCloud link for
+index.html and help.html.
+Start with a short plan before any code.
+Update CLAUDE.md/FEATURES.md (and MERGE.md: what the beta taught us) and commit when done.
 ```

@@ -97,14 +97,25 @@ export async function powerTraceJson(db: D1Database, riderId: string, workoutId:
 
 /**
  * For the Rides Sync bookmark, which runs on Peloton's site and can't see the rider's settings: is Saved power on for
- * this Peloton username? Answers only yes or no (no rides, no other details), and no for unknown usernames.
+ * this Peloton account? Answers only yes or no (no rides, no other details), and no for unknown accounts.
+ * Rides Sync v7+ sends the Peloton user id (`pid`): the rider synced from it wins (unique index riders_by_peloton_id).
+ * Before an account's first sync from Rides Sync v7, or from older versions (no id), the username decides; with an id,
+ * an account already synced from another Peloton account never answers for this one. One round trip, two seeks.
  */
-export async function powerOnFor(db: D1Database, username: string) {
-  if (!/^[A-Za-z0-9_.-]{1,40}$/.test(username)) return { on: false };
-  const [res] = await db.batch([db.prepare(
-    `select r.power_save, exists (select 1 from power_traces t where t.rider_id = r.rider_id) as has
-       from riders r where r.peloton_username = ? collate nocase and r.status = 'Active' limit 1`).bind(username)]);
-  const r = (res.results || [])[0] as { power_save?: number; has?: number } | undefined;
+export async function powerOnFor(db: D1Database, username: string, pelotonId = '') {
+  const pid = /^[0-9a-f]{32}$/.test(pelotonId) ? pelotonId : '';
+  const byName = /^[A-Za-z0-9_.-]{1,40}$/.test(username);
+  if (!pid && !byName) return { on: false };
+  const cols = `select r.power_save, exists (select 1 from power_traces t where t.rider_id = r.rider_id) as has from riders r`;
+  const stmts: D1PreparedStatement[] = [];
+  if (pid) stmts.push(db.prepare(`${cols} where r.peloton_user_id = ? and r.status = 'Active' limit 1`).bind(pid));
+  if (byName) stmts.push(pid
+    ? db.prepare(`${cols} where r.peloton_username = ? collate nocase and r.status = 'Active'
+                   and (r.peloton_user_id is null or r.peloton_user_id = ?) limit 1`).bind(username, pid)
+    : db.prepare(`${cols} where r.peloton_username = ? collate nocase and r.status = 'Active' limit 1`).bind(username));
+  const res = await db.batch(stmts);
+  type Hit = { power_save?: number; has?: number };
+  const r = res.map((x) => (x.results || [])[0] as Hit | undefined).find(Boolean);
   const on = !!Number(r?.power_save);
   // fresh: on, with nothing saved yet (just turned on, or turned off and on again): send the newest 5 again.
   return on ? { on, fresh: !Number(r?.has) } : { on };

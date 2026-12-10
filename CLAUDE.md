@@ -82,7 +82,8 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 
 ## API (`/rpz/api`)
 
-- `GET /power-on?u=<peloton user>` → `{on}`: Rides Sync asks whether to read power (CORS: Peloton).
+- `GET /power-on?u=<peloton user>&pid=<peloton id>` → `{on}`: Rides Sync asks whether to read power (CORS: Peloton);
+  by Peloton id first, username for older Rides Sync.
 - `POST /` with `{action, token, …}` → `{ok, data | error, ms}`. Actions must be in `ACTIONS`:
   - Session: `signin`, `link`, `unlink`, `boot` (profile + challenge + progress in one), `me`
   - Progress: `progress`, `buddies`, `sync`, `toggleManual`, `challengeView`, `join`, `settings`
@@ -123,9 +124,11 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   Cloud sessions: `pip install playwright==<node playwright version> --break-system-packages`, then run
   with `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers` (no browser download).
 - Usage: Settings › Admin › Usage (rows read per rider per day; free plan 5M rows read/day).
-- Merge cost figures: `node scripts/measure-rpz-db.mjs --worker <Sean's worker dir> --riders N --rides R [--plan]`
-  applies Sean's `migrations-rpz/` to a throwaway local D1, seeds synthetic riders, prints rows read/written
-  and plans per draft query plus buddies snapshot size (needs `npm ci` in Sean's worker first).
+- Merge cost figures for routes on Sean's worker: in his `worker/`, `npm run measure:rows -- --rpz [--riders 50,300,1000]
+  [--only <text>] [--plan] [--sql "…"]` seeds a throwaway local RPZ_DB per rider count and prints rows read/written and
+  plans for every RPZ route (scenarios in `scripts/lib/measure-rpz.ts`, pinned by `test/measure-rpz.test.ts`; ~30 s).
+  Draft SQL before a route exists: `node scripts/measure-rpz-db.mjs --worker <Sean's worker dir> --riders N --rides R
+  [--plan]` (this repo; also prints the buddies snapshot size; needs `npm ci` in Sean's worker first).
 - Port check: `node --experimental-strip-types scripts/compare-match-port.ts <Sean's worker dir> [files]` compares this
   repo's match.ts/dates.ts with the merged copies on random input (exit 1 on any difference). Rerun after editing either.
 
@@ -148,17 +151,23 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   (`build-shortcut.sh`), re-share the Shortcut from the Shortcuts app and put its new iCloud link in index.html
   (Sync panel) and help.html. When riders must update, bump `VERSION` in peloton-sync.js and
   `RIDES_SYNC_VERSION` in index.html together (older bookmarks/Shortcuts then get the update message). Current:
-  v7 (Dec 9, `&pid=`); link https://www.icloud.com/shortcuts/942ac2042eaa4f8397eb8b99168b5ea3 (shown on iPhone/iPad only).
+  v7 (Dec 9, `&pid=`; Dec 10: `&pid=` on `/power-on` too, same version); link
+  https://www.icloud.com/shortcuts/942ac2042eaa4f8397eb8b99168b5ea3 (shown on iPhone/iPad only) has the Dec 9 code until
+  Jim re-shares the Dec 10 build.
   Each re-share makes a new link (a snapshot); old links keep serving the old code. Paste the code into the Shortcut from
   the file (raw GitHub or the file itself), not from chat: a chat copy came through cut short ("Unexpected end of script").
-- **Verified by sync (Dec 9):** Rides Sync sends `&u=` + `&pid=` (Peloton `/api/me` id, 32 hex); the page passes them
-  with `sync`. First sync whose name matches (case ignored) stores `peloton_user_id`, `verified_on` and Peloton's casing;
-  same id + new name = rename unless another account holds it (kept, `verify.notice` says so); an id held by another
-  account, or a verified rider's rides from another id, is refused before any write. The page compares a verified
-  rider's rides by id (not name), and doesn't skip a sync as "nothing new" while verification is due. CSV syncs verify
-  nothing. Lists carry `verified` (friends, buddies `riders`, group-ride `rsvps`; `friendSearch` adds `verified: [names]`
-  beside its plain `results`); `me.rider` has `verified`, `verifiedOn`, `pelotonUserId` (own only). Cost: two index
-  seeks, ~3 rows read more than a file sync, no extra writes. Blue check = `.vchk`/`vchk()` in index.html.
+- **Synced from Peloton (blue check; Dec 9, Sean's rules Dec 10):** Rides Sync sends `&u=` + `&pid=` (Peloton `/api/me`
+  id, 32 hex); the page passes them with `sync`. First sync whose name matches (case ignored) stores `peloton_user_id`,
+  `verified_on` and Peloton's casing; same id + new name = rename unless another account holds it (kept, `verify.notice`
+  says so). An id another account holds moves to the newer sync (that account loses id and check; a shared id only
+  suggests linking, which needs a sign-in to both). Refused before any write: a name mismatch on an account not yet
+  synced, or a synced account's rides from another id. The page compares a synced rider's rides by id (not name), and
+  doesn't skip a sync as "nothing new" while the check is due. CSV syncs give no check. `/power-on?u=&pid=` looks up
+  by id first, then username (skipping accounts synced from another id). Lists carry `verified` (friends, buddies
+  `riders`, group-ride `rsvps`; `friendSearch` adds `verified: [names]` beside its plain `results`); `me.rider` has
+  `verified`, `verifiedOn`, `pelotonUserId` (own only). Wording to riders: "synced from this Peloton account", never
+  "verified". Cost: two index seeks, ~3 rows read more than a file sync; one extra write only when taking a shared
+  id. Blue check = `.vchk`/`vchk()` in index.html.
 - **Strava**: 10 athletes until Strava approves more; UI shows "pending Strava expansion".
 - **Max HR** comes from Peloton via `&mhr=` (device-only); field names `customized_max_heart_rate` /
   `default_max_heart_rate` not yet confirmed live.
@@ -174,9 +183,17 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   in its `worker/`; its CI is Cloudflare Workers Builds (`check` + `test:all` on every branch push), but no status
   has reached GitLab since Dec 3: download its `worker/`, run `npm ci` (Greenflagged), `npm run check` and
   `npm run test:all`, and push with the commits API only after they pass.
+- **MR text and commits for Sean's repo (his !55 review):** no Claude session link (Co-Authored-By only); findings
+  first, short bullets; every claim that a test pins something is checked by breaking that thing and seeing the
+  test fail; only figures he can rerun from his repo (`measure:rows`, or a script shown in the MR).
 - **Merged rider API (phase 2a, Sean's worker):** one route per action under `/rpz/api` in `src/rpz/rider-api.ts`
   (cookie session; plain JSON with `{error}` + status, not our `{ok,data}`). A sync takes at most 500 rides, so a
   full sync goes in parts and only the last part records it. Response shapes: MERGE.md "Phase 2a as built".
+- **Merged buddies (phase 2b, Sean's worker, `src/rpz/buddies.ts`):** `buddies_snapshot` holds per challenge the
+  classes and each sharing rider's done list; each write rewrites only the writer's entry in D1, the whole row is
+  rebuilt only when missing or stale. **A migration there that adds, retires or changes a challenge's classes deletes
+  that challenge's `buddies_snapshot` row.** The buddies view sends done lists; the page drops the viewer's own done
+  classes. Friend search matches the start of a name; RSVP names follow visibility. Shapes: MERGE.md "Phase 2b as built".
 - **Free plan limits**: 100k requests/day, 10 ms CPU/request, D1 5M reads / 100k writes per day.
 
 ## Session rules

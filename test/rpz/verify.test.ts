@@ -57,7 +57,7 @@ describe('verify by sync', () => {
     expect(r.json.ok).toBe(true);
     expect(r.json.data.verify).toMatchObject({ status: 'new' });
     expect(r.json.data.me.rider).toMatchObject({ verified: true, pelotonUsername: 'SpinZalot', pelotonUserId: PID });
-    expect(r.json.data.report).toMatch(/^SpinZalot: .*\n[\s\S]*Verified/);
+    expect(r.json.data.report).toMatch(/^SpinZalot: .*\n[\s\S]*Synced from Peloton account SpinZalot/);
     const x = (await row(ME))!;
     expect(x).toMatchObject({ u: 'SpinZalot', pid: PID });
     expect(x.v).toMatch(/^2\d{3}-/);
@@ -66,18 +66,28 @@ describe('verify by sync', () => {
     expect((await row(ME))!.v).toBe(x.v);
   });
 
-  it('one Peloton id belongs to one account', async () => {
-    const before = await row(BUDDY);
-    const r = await sync(BUDDY, { pelotonUserId: PID, pelotonUsername: 'TheFinder' });
-    expect(r.json.ok).toBe(false);
-    expect(r.json.error).toMatch(/already verified on another RPZ Challenges account\. Sign in the way you did before/);
-    expect(await row(BUDDY)).toEqual(before);
+  it('one Peloton id, one account: a newer sync takes it, and the other account loses its id and check', async () => {
+    // Two accounts with the same Peloton name (say one signed in with Google, one with Discord, before linking).
+    const A = 'google:444', B = 'discord:555', TWIN = 'e'.repeat(32);
+    await e.RPZ_DB.prepare(`insert into riders (rider_id,email,peloton_username,discord_name,buddy_opt_in,status,visibility,challenge_view)
+      values (?,'','Twin','',0,'Active','Nobody',''),(?,'','twin','',0,'Active','Nobody','')`).bind(A, B).run();
+    expect((await sync(A, { pelotonUserId: TWIN, pelotonUsername: 'Twin' })).json.data.verify.status).toBe('new');
+    const r = await sync(B, { pelotonUserId: TWIN, pelotonUsername: 'Twin' });
+    expect(r.json.ok).toBe(true);
+    expect(r.json.data.me.rider).toMatchObject({ verified: true, pelotonUserId: TWIN, pelotonUsername: 'Twin' });
+    expect(r.json.data.verify.notice).toMatch(/Another RPZ Challenges account had synced from this Peloton account before.*link them/);
+    expect(await row(B)).toMatchObject({ pid: TWIN });
+    expect(await row(A)).toMatchObject({ u: 'Twin', pid: null, v: null });   // keeps its name and rides, loses the check
+    // A forged sync can't lock the real rider out: the next sync from the real account takes it back.
+    expect((await sync(A, { pelotonUserId: TWIN, pelotonUsername: 'Twin' })).json.data.verify.status).toBe('new');
+    expect(await row(A)).toMatchObject({ pid: TWIN });
+    expect(await row(B)).toMatchObject({ pid: null, v: null });
   });
 
   it('a verified rider is checked by Peloton id, not name', async () => {
     const r = await sync(ME, { pelotonUserId: OTHER_PID, pelotonUsername: 'SpinZalot' });
     expect(r.json.ok).toBe(false);
-    expect(r.json.error).toMatch(/not the one verified for SpinZalot/);
+    expect(r.json.error).toMatch(/not the Peloton account SpinZalot syncs from\. Nothing was synced\./);
   });
 
   it('keeps the old name when another account holds the new one', async () => {

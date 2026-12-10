@@ -94,6 +94,24 @@ describe('saved Peloton power', () => {
     expect(await ask('bad name!')).toEqual({ on: false });
   });
 
+  it('with the Peloton user id (Rides Sync v7+), the account synced from it answers, whatever the name', async () => {
+    const PID = 'c'.repeat(32), OTHER = 'd'.repeat(32);
+    const ask = async (u: string, pid: string) =>
+      (await rpzApi().request('/power-on?u=' + encodeURIComponent(u) + '&pid=' + pid, {}, e)).json();
+    expect(await ask('spinzalot', PID)).toEqual({ on: true, fresh: false });   // not synced yet: the name decides
+    await e.RPZ_DB.prepare('update riders set peloton_user_id = ? where rider_id = ?').bind(PID, ME).run();
+    try {
+      expect(await ask('RenamedOnPeloton', PID)).toEqual({ on: true, fresh: false });   // the id wins over a new name
+      expect(await ask('TheFinder', PID)).toEqual({ on: true, fresh: false });
+      // My name from another Peloton account: my account is synced from PID, so it doesn't answer for OTHER.
+      expect(await ask('spinzalot', OTHER)).toEqual({ on: false });
+      expect(await ask('spinzalot', 'not-hex')).toEqual({ on: true, fresh: false });   // a bad id is ignored: name
+      expect(await ask('bad name!', PID)).toEqual({ on: true, fresh: false });
+    } finally {
+      await e.RPZ_DB.prepare('update riders set peloton_user_id = null where rider_id = ?').bind(ME).run();
+    }
+  });
+
   it('turning saving off deletes every saved ride at once; on again is fresh', async () => {
     await setPowerSave(e.RPZ_DB, ME, false);
     expect(await count()).toBe(0);

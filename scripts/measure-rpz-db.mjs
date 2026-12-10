@@ -7,6 +7,9 @@
 //   node scripts/measure-rpz-db.mjs --worker <Sean's worker dir> [--riders 300] [--rides 300]
 //        [--cw 250] [--p60 150] [--plan] [--json out.json]
 //
+// Routes that exist on Sean's worker are measured there instead, from their own queries: `npm run measure:rows --
+// --rpz` (its seed adds a 10-class fourth challenge and 15 type rules). This script is for draft SQL.
+//
 // --rides is matched rides per rider (completions rows), --cw / --p60 the CW-PZ and PZ60Plus class counts
 // (P29 is 9 weeks x 4 days). Synthetic data only: no rider data is read or written anywhere but the
 // temporary directory.
