@@ -148,7 +148,9 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   first and costs none; the page caches each graph for the session. A 429 shows "Strava is busy… try again in 15
   minutes".
 - **Max HR** comes from Peloton via `&mhr=` (device-only); field names `customized_max_heart_rate` /
-  `default_max_heart_rate` not yet confirmed live.
+  `default_max_heart_rate` (confirmed live Dec 11). Stored per device (`rpzMaxHr`, `rpzMaxHrFrom` peloton/me); a typed
+  Max wins. The FTP and Max boxes save only in-range values (FTP 50-600, Max 120-230) and an empty box clears the
+  stored one, so the ride's FTP or Peloton's Max comes back (redditpz ffaec75; it used to save each keystroke).
 - **Hand marks (gray ✓):** one `toggleManual` for both kinds. Programs: long-press a grid day (`toggleManual(week, slot)`).
   Library: the circle before each class in a list, or long-press its title (`toggleManualClass(id)`); both go through
   `setManual()` (optimistic, celebrates, rolls back). Ride-matched (green) classes can't be marked. Other riders'
