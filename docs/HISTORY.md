@@ -121,8 +121,8 @@ docs/target/SOURDOUGH.md; current phase status is in MERGE.md.
 ### MR C1 (front end, part 1)
 - [x] **C1 built (Dec 11):** on `claude/rpz-c1-front-end-core` (**b4ed7bfb**, on 40a1d971, !60's merge); `check` and
       `test:all` pass locally on the identical tree (1,774 pool, 168 Node tests; the pushed tree downloaded and diffed:
-      identical). MR text in `merge/mr-c1-front-end-core.md`; **not opened** (Jim's
-      go). `/mr-ready` found: "never synced" read from the newest matched ride; the whole-history ask for riders
+      identical). MR text in `merge/mr-c1-front-end-core.md`; **MR !61 opened Dec 11**
+      (Jim's go). `/mr-ready` found: "never synced" read from the newest matched ride; the whole-history ask for riders
       between programs (beta behaviour); the handoff dropped before the sync went through; a crafted link could tie
       a not-yet-synced account to another Peloton id (now a one-tap question); signed-out Settings closed; the
       result card unstyled on /programs. Every `if` in rpz.js broken once: 141 of 141 caught (the first pass's 5 misses: a `/me`-failure bug, two untested paths, a stub flaw). As built: docs/target/ROUTES.md "MR C1 as built".

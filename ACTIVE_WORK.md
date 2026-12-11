@@ -15,7 +15,7 @@ Every MR to Sean's worker runs `/mr-ready` before its MR text (docs/DECISIONS.md
 
 ## Next
 
-- **C1** · built Dec 11 (MERGE.md "Phase status"); open the MR on Jim's go, then refresh the merge board
+- **C1** · MR !61 opened Dec 11: Sean's review (MERGE.md "Phase status")
 - **C2** · Progress pages (Dec 13-15): Program page Option B, Challenges, grid, hand marks, `site_program`, forwarding
 
 Full schedule: FEATURES.md.
@@ -42,7 +42,7 @@ Full schedule: FEATURES.md.
 
 ## Done this week
 
-- Dec 11: C1 built (shared script, Settings, sync in parts, handoff with a first-sync question, Help, Privacy);
+- Dec 11: MR C1 (!61) opened (shared script, Settings, sync in parts, handoff with a first-sync question, Help, Privacy);
   docs/target/SOURDOUGH.md split into ROUTES, DATA, COSTS
 - Dec 11: Settings and Help outline approved (MERGE.md 3. UI); device types added to FEATURES.md (16)
 - Dec 11: Beta fix live: every rider can connect Strava (redditpz 6e023a3); a refused connect shows no number

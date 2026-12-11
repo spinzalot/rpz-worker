@@ -168,7 +168,7 @@ Contents: §1 At a glance · §3 Routes and response shapes · §5 Synced from P
   around `Env`; no key id on sealed tokens. Review nits not in #61: traces past the ride's end carry the last reading
   as a flat tail; revoke failures aren't logged. Who builds them: ask Sean (ACTIVE_WORK.md).
 
-### MR C1 as built (front end core, part 1; `claude/rpz-c1-front-end-core` at b4ed7bfb, not opened yet)
+### MR C1 as built (front end core, part 1; `claude/rpz-c1-front-end-core` at b4ed7bfb, MR !61 opened Dec 11)
 - **New route shape:** `GET /profile?progress=0` → `{profile}` only (Settings and the handoff show no progress), one
   round trip, **56 rows** for the 300-ride rider (with `?challenge=CW-PZ`: 1,358). Any other `progress` value, or
   `progress` with `challenge`, is 400 with no round trip.

@@ -1,7 +1,7 @@
 <!-- MR description for Sean's repo, branch claude/rpz-c1-front-end-core → main (commit b4ed7bfb on 40a1d971, !60's merge).
      The pushed tree was downloaded and diffed against the tested one: identical.
      Title: "RPZ: front end, part 1 (shared script, Settings, sync in parts, Help, Privacy)"
-     MR C1 of the Dec 10 schedule (C split in two, Jim Dec 11). NOT OPENED: waiting for Jim's go.
+     MR C1 of the Dec 10 schedule (C split in two, Jim Dec 11). Opened as MR !61 on Dec 11 (Jim's go).
      `check` and `test:all` passed locally on the identical tree (Dec 11, Node 22: 1,774 pool tests, 168 Node tests,
      script tests). Figures: `npm run measure:rows -- --rpz`,
      2026-12-11. Every condition in public/js/rpz.js was broken once by a script (each `if` negated) and the client
