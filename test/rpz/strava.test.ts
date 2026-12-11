@@ -31,6 +31,17 @@ describe('strava', () => {
     expect((await apiMe(e.RPZ_DB, ME, user)).rider!.strava).toEqual({ connected: true, name: 'Jim S', ftp: 250 });
   });
 
+  it('a refused connect or refresh never shows Strava\'s message or a number', async () => {
+    const refuse = (async () => json({ message: 'Bad Request', errors: [{ resource: 'Application', field: 'limit', code: 'exceeded 999 athletes' }] }, 403)) as unknown as typeof fetch;
+    const err = await stravaConnect(e.RPZ_DB, senv, ME, 'abcdef123456', refuse).then(() => new Error('connected'), (x: Error) => x);
+    expect(err.message).toBe("Strava couldn't connect right now. Try again later.");
+    const expired = { ...(await link())!, expires_at: 0 };
+    const err2 = await stravaPower(e.RPZ_DB, senv, expired, 1_763_000_000, 45, refuse).then(() => new Error('drawn'), (x: Error) => x);
+    expect(err2.message).toMatch(/^Strava couldn't sign you in right now/);
+    for (const m of [err.message, err2.message]) expect(m).not.toMatch(/\d|Bad Request|limit/i);
+    expect((await link())!.access).toBe('A1');   // the stored sign-in is untouched
+  });
+
   it('refreshes an expiring sign-in, then returns power on a 1-second grid', async () => {
     await e.RPZ_DB.prepare('update strava_links set expires_at = 0 where rider_id = ?').bind(ME).run();
     const rodeAt = 1_763_000_000;

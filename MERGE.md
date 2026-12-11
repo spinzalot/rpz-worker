@@ -24,6 +24,8 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 
 ## Working in Sean's repo
 
+- **Before any MR text:** run `/mr-ready` (`.claude/skills/mr-ready/`): reviewer pass, failure table, break every
+  condition, check every claim, outside-service checklist. Why: !60 (docs/DECISIONS.md, Dec 11).
 - **Sean's code**: don't share outside his repo without asking; his AGENTS.md rules apply to MRs.
 - **Sean's repo** is private: never write its address or owner in this public repo. Cloud sessions find where it
   is and how to reach it (GitLab API, not git) in the RPZ Challenges environment's description (get_environment). Work only
@@ -48,6 +50,21 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - Port check: `node --experimental-strip-types scripts/compare-match-port.ts <Sean's worker dir> [files]` compares this
   repo's match.ts/dates.ts with the merged copies on random input (exit 1 on any difference). Rerun after editing either.
 
+## Merge board
+
+A private page for Jim: https://claude.ai/artifact/MST2qu1tkTdJvVbuTS4xk6 (slug
+`a58468fc-74cd-4c3f-bbb4-8b4f22d12fc7`). It shows the A-G timeline by state, what waits on Jim and on others, the
+MRs with GitLab links, and the Claude sessions with their open questions. It links to Sean's repo, so it stays
+private (never copy its data into these public repos).
+- **Data:** the page's `<script type="application/json" id="data">` block; the HTML and script never change on a
+  refresh. States: `done` (merged), `review` (MR open), `active` (being built), `blocked` (waits on Jim), `later`.
+- **Daily refresh:** scheduled task "RPZ merge board daily refresh", 4:04am Central. It wakes the session that built
+  the board (session_01PV8gH6YVVjWi3prMX97J1n), because a fresh session has no rpz-worker clone, no session list
+  and no edit_version (tested Dec 11). It reads GitLab MRs and issues, ACTIVE_WORK.md and FEATURES.md on main, and
+  the session list, then rewrites only the data block. Edit or pause it at claude.ai/code/routines.
+- **End of session (CLAUDE.md step 6):** when an MR, blocker or session question changed, do the same refresh by
+  hand: read_artifact, change only the data block, edit_version.
+
 ## Phase status
 
 | Phase | Holds | State | Details |
@@ -58,7 +75,7 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 | 2b Social | Buddies (entry updates), friends, group ride | **!56 merged Dec 9** (cb362faf) | SOURDOUGH §3, §4; `merge/mr-02b-buddies-friends-group-ride.md` |
 | 2b follow-ups | Snapshot size guard, RSVP retention, friend picker | **!57 merged Dec 9** (9008c0f7) | SOURDOUGH §3; `merge/mr-02c-2b-followups.md` |
 | A (2c-2) | Synced from Peloton (server) | **!59 merged Dec 10** (37c53812) | SOURDOUGH §3, §5; `merge/mr-2c2-synced-from-peloton.md` |
-| B (2c) | Strava Connect + port checklist | **!60 opened Dec 10**, waiting on Sean | SOURDOUGH §3; `merge/mr-2c-strava.md`; port checklist below |
+| B (2c) | Strava Connect + port checklist | **!60 merged Dec 11** (40a1d971) with Sean's fix 1a24774a; follow-ups in his issue #61 | SOURDOUGH §3; `merge/mr-2c-strava.md`; port checklist below |
 | C, D (3a, 3b) | Front end on Sean's site | Scheduled Dec 13-17 | Below |
 | E | User migration | Scheduled Dec 18-20 | Below; "Data migration" |
 | F, G | Program 30 classes; polish | Scheduled ~Dec 28; Dec 21-Jan 3 | FEATURES.md |

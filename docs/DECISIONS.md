@@ -140,6 +140,16 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
 - **Dec 10** · Jim · [merge] Test Strava end to end on staging with a separate test Strava app before Dec 20 (the
   Dec 9 plan's idea). Why: otherwise Strava on sourdoughrides.com is first tried on move day. Production still gets
   only Jim's app on Dec 20. Replaces: "Still open" in the entry above. Plan lives in: MERGE.md "Strava test on staging".
+- **Dec 11** · Jim · [process][merge] Every MR to Sean's worker runs `/mr-ready` before its MR text is drafted:
+  a reviewer pass (`/code-review high`, `/security-review`, or Sean's `/review-mr` if he shares it), a failure
+  table for each outside call, every condition broken, every written claim checked, an outside-service checklist.
+  Why: Sean's review of !60 found 10 suggestions and 3 nits after our 27 chosen breaks all passed. They fell into
+  four kinds: outside failures mapped to the wrong outcome (a 429 read as "full", a refused refresh as 502, a
+  key change as a 500); conditions we never broke (the bare-403 check); written claims no test held ("+2 rows",
+  "disconnect 503s"); outside-service habits (state tied to the session, a per-rider limit on a shared quota,
+  revokes in waitUntil). A skill, not CLAUDE.md, because it is needed only before an MR, so it costs nothing at
+  startup. Rule lives in: `.claude/skills/mr-ready/SKILL.md`; triggered from MERGE.md "Working in Sean's repo" and
+  the C-G prompts.
 - **Dec 11** · Jim · [ui][merge] Settings and Help outline approved (all suggestions Q1-Q7): Sync set-up moves into
   Settings › Syncing (long-press ↻ opens it); Ride notes join Settings › Classes, renamed 🧠 Tips and ℹ️ Background;
   FTP and Max heart rate also in Settings › Graphs (per device); Feedback is a form posting to Discord, in Help;

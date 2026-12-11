@@ -5,7 +5,7 @@
 
 @ACTIVE_WORK.md
 
-Today's work is in ACTIVE_WORK.md (imported above). This file: what the project is, where to read next, the rules
+Today's work: ACTIVE_WORK.md (imported above). This file: what the project is, where to read next, the rules
 for every task.
 
 ## What the project is
@@ -44,8 +44,8 @@ PROMPTS.md holds Jim's session starters; edit it, don't read it for context.
 - Validate input before any DB work; user-facing errors are `throw new UserError('…')`.
 - Per-rider responses `Cache-Control: no-store`; no logging on success.
 - Measure rows read/written and ms for any query change; Sean's budget is ~3 ms CPU per request.
-- Tests: every new action gets a test **through `app.request`** (the real route), not only the handler.
-- **New action not in `ACTIONS` → "Unknown request."** (bit us on feedback).
+- Tests: every new action gets a test **through `app.request`** (the real route).
+- **New action not in `ACTIONS` → "Unknown request."**.
 - **Never sort with SQL ORDER BY on completions by rider**: it walks the whole history; sort in JS.
 - **Free plan limits**: 100k requests/day, 10 ms CPU/request, D1 5M reads / 100k writes per day.
 - **Changing `tools/peloton-sync.js`?** Follow docs/beta/OPERATIONS.md "Releasing Rides Sync" (two builds, a
@@ -61,13 +61,13 @@ PROMPTS.md holds Jim's session starters; edit it, don't read it for context.
 
 - Worker install: `npm ci` from Greenflagged (`.npmrc`). Cloud sessions use the **RPZ Challenges** environment,
   which holds the greenflagged.dev token (Default has none: 403).
-- Worker: `npm test` (all), `npx tsc --noEmit -p .`. Deploy = push to `main`. More: docs/beta/OPERATIONS.md.
+- Worker: `npm test`, `npx tsc --noEmit -p .`. Deploy = push to `main`. More: docs/beta/OPERATIONS.md.
 
 ## End of session
 
-1. One feature per session. If something else comes up, add it to FEATURES.md instead.
-2. Plan briefly before code; show only changed code, not whole files.
-3. Run the tests that cover the change; check the deploy.
+1. One feature per session; anything else that comes up goes to FEATURES.md.
+2. Plan briefly before code; show only changed code.
+3. Run the tests covering the change; check the deploy.
 4. Update the docs, each fact in its one home, then commit and push:
    - status, next step, waiting on, open questions → ACTIVE_WORK.md (first; keep it under 3 KB)
    - new or finished feature → FEATURES.md (+ docs/HISTORY.md) · merge progress → MERGE.md
@@ -76,3 +76,4 @@ PROMPTS.md holds Jim's session starters; edit it, don't read it for context.
    - this file changes only when a rule applies to every task.
 5. Commits: redditpz as `spinzalot <spinzalot88@gmail.com>`; end every commit with the Co-Authored-By and
    Claude-Session lines (MRs in Sean's repo: Co-Authored-By only, see MERGE.md).
+6. MR or blocker changed → refresh the merge board (MERGE.md).

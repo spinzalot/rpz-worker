@@ -109,6 +109,14 @@ docs/target/SOURDOUGH.md; current phase status is in MERGE.md.
       identical tree (1,756 pool, 163 Node tests; the pushed tree downloaded and diffed: identical). MR text in
       `merge/mr-2c-strava.md`. **MR !60 opened Dec 11** (Jim's go). 27 rules broken once each, every one caught (two tests fixed on the way). As built, below. Admin views and
       feedback moved to D; the port checklist is below.
+- [x] **!60 review and merge (Dec 11):** Sean reviewed 1938ddcc with `/review-mr` (Dec 11, 00:51 UTC): approve with
+      fixes, nothing blocking; sealing, the cap guard, the refresh compare-and-swap and `/delete`'s order held under
+      his mutation checks. He fixed the refusal mapping himself in **1a24774a** (only Strava's athlete limit is
+      `strava-full`; a refused refresh or an unopenable token answers 409; a failed callback write revokes; disconnect
+      503s before the unlink when Strava isn't set up; power prefers an activity with power; README cost and date
+      corrected; 70 test lines) and **merged it Dec 11, 01:15 UTC as 40a1d971**. The rest went to **issue #61**
+      (state binding, per-account throttle, revoke in waitUntil, non-unique athlete id, small items). Lessons:
+      `/mr-ready` (docs/DECISIONS.md, Dec 11).
 
 ### Moving 2b onto main (Dec 8): what the move found
 - **Move onto main (Dec 8) found:** the figures are unchanged; settings and hand marks were always measured as the
