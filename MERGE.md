@@ -90,8 +90,9 @@ only person outside Jim who may open it, so an edit's "outside guests" notice is
 | 2b follow-ups | Snapshot size guard, RSVP retention, friend picker | **!57 merged Dec 9** (9008c0f7) | ROUTES §3; `merge/mr-02c-2b-followups.md` |
 | A (2c-2) | Synced from Peloton (server) | **!59 merged Dec 10** (37c53812) | ROUTES §3, §5; `merge/mr-2c2-synced-from-peloton.md` |
 | B (2c) | Strava Connect + port checklist | **!60 merged Dec 11** (40a1d971) with Sean's fix 1a24774a; follow-ups in his issue #61 | ROUTES §3; `merge/mr-2c-strava.md`; port checklist below |
-| C1 (3a part 1) | Shared script, Settings, sync in parts, handoff, Help, Privacy | **Built Dec 11** on `claude/rpz-c1-front-end-core` (b4ed7bfb); **MR !61 opened Dec 11**; Sean's review Dec 11: 2 blockers (reload after a failed handoff can't retry; an unverified link can store a forged Peloton id) fixed by Sean in 79ea945d; non-blocking left: file-sync cutoff from the newest ride sent, corrupt payload `final`, permanent 409s not kept, `PART_CHARS` in UTF-8 bytes, `sessionStorage` failure message, failed profile shows sign-in; text in `merge/mr-c1-front-end-core.md` | ROUTES "MR C1 as built" |
-| C2, D (3a part 2, 3b) | Progress pages; social, graphs | Scheduled Dec 13-17 | Below |
+| C1 (3a part 1) | Shared script, Settings, sync in parts, handoff, Help, Privacy | **Built Dec 11** on `claude/rpz-c1-front-end-core` (b4ed7bfb); **MR !61 opened Dec 11**; Sean's review Dec 11: 2 blockers (reload after a failed handoff can't retry; an unverified link can store a forged Peloton id) fixed by Sean in 79ea945d; the 6 non-blocking findings are fixed in C2's first commit (caa71e0c); text in `merge/mr-c1-front-end-core.md` | ROUTES "MR C1 as built" |
+| C2 (3a part 2) | Program pages (Option B), `/challenges` pages, hand marks, `site_program` (0006), `GET /profile?program=` / `?challengePage=`, forwarding | **Built Dec 11** on `claude/rpz-c2-progress-pages` (caa71e0c, 8de37afa, 337abf6f; on !61's 79ea945d); check and test:all pass, pushed tree identical; `/mr-ready` done (81/81 breaks). **MR text and MR: wait on Jim's go** | ROUTES "MR C2 as built" |
+| D (3b) | Social, graphs | Scheduled Dec 16-17 | Below |
 | E | User migration | Scheduled Dec 18-20 | Below; "Data migration" |
 | F, G | Program 30 classes; polish | Scheduled ~Dec 28; Dec 21-Jan 3 | FEATURES.md |
 
@@ -120,8 +121,8 @@ for a short test window instead (docs/DECISIONS.md Dec 11).
 
 ### 3. UI (MRs C and D)
 - [x] Mockup agreed with Sean (Dec 5; answers in docs/DECISIONS.md): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
-- [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right; library Challenges on
-      their own `/challenges` and `/challenges/<id>` pages, no calendar (Jim, Dec 11)
+- [x] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right; library Challenges on
+      their own `/challenges` and `/challenges/<id>` pages, no calendar (Jim, Dec 11): C2, built Dec 11, MR not opened
 - [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections. The beta's two Progress page
       switches (Saturday ride card, 📈 Recent rides; both shown by default, per device) go **inside Settings › Classes**
       with its other switches, not in a section of their own (Jim, Dec 8). Classes then holds: show retired classes
@@ -220,7 +221,7 @@ for a short test window instead (docs/DECISIONS.md Dec 11).
    (feature flag / read-only banner on the beta).
 2. Transform (script, in this repo `scripts/merge-export.*`): build rider_id→account_id (UUID) via
    Sean's `identities`, rewrite it in every rider table (both columns of `friends`), drop email, drop
-   usage/admin/feedback tables.
+   usage/admin/feedback tables. Set `challenges.site_program` for each Program (its page's friendly name, C2).
 3. Import into Sean's `RPZ_DB` staging, verify counts and spot-check 3 riders' progress, then prod.
 - **Saved power from before Rides Sync v6:** skip (or delete) `power_traces` rows saved before Dec 7, 2026: their
   readings are Peloton's every_n=5 values, about 5% high. At most 5 per rider, and they roll off as riders sync

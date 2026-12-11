@@ -198,6 +198,44 @@ Contents: §1 At a glance · §3 Routes and response shapes · §5 Synced from P
   Strava outcomes (`#rpz=strava-*`) and Help H4-H6 → D; Program and Challenges pages, forwarding to the last viewed
   page → C2.
 
+### MR C2 as built (progress pages; `claude/rpz-c2-progress-pages`, 3 commits on !61's 79ea945d, pushed Dec 11; MR not opened)
+- **Commits:** caa71e0c the 6 non-blocking !61 findings (each with a test); 8de37afa migration 0006 and
+  `GET /profile?program=`; 337abf6f the pages, review fixes, README, Help, Privacy. If Sean squashes !61, rebase.
+- **New route shapes:** `GET /profile?program=<friendlyName>` and `GET /profile?challengePage=<id>` → `{profile}` or
+  `{profile, challengeId, progress}` (progress as `/progress/:id?retired=1`), one round trip, followed or not; no
+  `progress` when nothing Active matches or the rider hasn't joined. Bad name (0 or 100+ characters, control
+  characters), bad id, or either with `challenge`, `progress` or the other: 400, no round trip. Profile challenges
+  gain `sitePage` (`""` when unlinked); progress `challenge` gains `sitePage`.
+- **Program page** (`/program/:friendlyName`), flag on only; flag off is byte for byte as before (Sean's parity
+  tests). Navbar with ☰; head loader (`PROGRAM_LOADER`, `src/rpz/assets.ts`) loads rpz.js for a browser with
+  `rpzName` or a handoff, and holds the space (`html.rpz-in`, compact header) only on pages listed in `rpzPages`
+  (the profile's `sitePage`s, written by the script); `onerror` lets it go. Page data in
+  `<script type="application/json" id="rpz-page">`: `{page, next, rides:[{n,id,d,w,t,m,i,a,g,z,notes}]}`. A
+  guarded second `DB` trip (`programZonesQuery`) for the zone strips; failure → no strips, still 200. Option B:
+  card, calendar (✓ ✓² gray ✓ ↺ 🔥, ✓ week, today's ring, strips, Zones switch), pane (Next ride first, Back to the
+  next ride), lists (Ridden/Aired, Show done), Graph and Timer to `/ride/:id[/timer]`, Peloton link; ✓ Mark done /
+  Undo mark buttons (`POST /manual`) on unridden classes. Split view from 900 px or a sideways phone ≥ 640 px.
+  `html.rpz-b` hides Sean's Next Ride card and schedule once progress is drawn.
+- **Challenges pages:** `/challenges` (Active library challenges, class counts; `page` cache, RPZ_DB then DB) and
+  `/challenges/:id` (classes newest first without retired or Other, strips and mini graphs from a guarded third trip,
+  `degraded` → not cached; `page` cache; a Program with `site_program` → 302 to its page; unknown/Retired/bad id →
+  404). Signed in: card + list, marks, hand marks; no calendar. ☰ gains "Challenges" after Programs.
+- **Forwarding:** a page with progress stores `rpzLastPage`; `/programs` with a handoff goes there
+  (`location.replace`), and the page syncs after its progress loads, then reloads it. Stays on `/programs` when the
+  tab can't keep the rides (`memPz`) or the last forward never reached a page that ran the script (`rpzFwd` still
+  set), which also drops `rpzLastPage`. A page no challenge links to clears it.
+- **Settings › Classes switches applied** (retired, programs, tips, background); celebrate stays the sync's.
+- **`measure:rows`:** `EXTRA_TRIPS` (the guarded later batches) beside Sean's core `SCENARIOS`, checked against the
+  pages by `test/rpz-progress-pages.test.ts`; RPZ scenarios for `?program=` and `?challengePage=`.
+- **For the MR text (Jim's go):** `/code-review high` found 9 (3 important: a stuck handoff after a gone page, a
+  class listed twice counted twice, the join prompt on unlinked pages); all fixed with tests. `/security-review`
+  couldn't run (cwd not a repo); hand pass found nothing (every inserted string `esc()`, ids `encodeURIComponent`,
+  `scriptJson`, forwarding limited to `/program/…` and `/challenges/<id>`). Breaks: 81 of 81 caught (12 on the
+  findings, 69 on the rest; first pass missed 9, each now tested). No outside service is called: no failure table
+  rows beyond D1 (guarded trips covered above). README cache table now also lists `/settings`, `/help`, `/privacy`.
+- **Left for later:** Graph ⚡ and buddies on these pages → D; "My programs" ☰ item and the pinned program → G;
+  `site_program` values → E (data move) and F.
+
 ## §5 Synced from Peloton on Sean's side
 
 The beta's rules: docs/beta/ARCHITECTURE.md "Synced from Peloton". Sean's answers (Dec 10) and the design (Dec 9):

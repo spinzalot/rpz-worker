@@ -127,6 +127,14 @@ docs/target/SOURDOUGH.md; current phase status is in MERGE.md.
       a not-yet-synced account to another Peloton id (now a one-tap question); signed-out Settings closed; the
       result card unstyled on /programs. Every `if` in rpz.js broken once: 141 of 141 caught (the first pass's 5 misses: a `/me`-failure bug, two untested paths, a stub flaw). As built: docs/target/ROUTES.md "MR C1 as built".
 
+### MR C2 (front end, part 2)
+- [x] **C2 built (Dec 11):** on `claude/rpz-c2-progress-pages`, three commits on !61's 79ea945d: **caa71e0c** (the 6
+      non-blocking !61 findings), **8de37afa** (0006 `site_program`, `GET /profile?program=`), **337abf6f** (pages,
+      review fixes, docs). `check` and `test:all` pass (1,813 pool, 168 Node tests); pushed tree diffed: identical.
+      `/code-review high` found 9 (3 important), all fixed with tests; breaks 81 of 81 caught. Checked in Chromium as
+      iPhone, iPhone sideways, Pixel and desktop. MR text and MR wait on Jim's go. As built: docs/target/ROUTES.md
+      "MR C2 as built".
+
 ### Moving 2b onto main (Dec 8): what the move found
 - **Move onto main (Dec 8) found:** the figures are unchanged; settings and hand marks were always measured as the
   1,000-ride rider (the old text said 300); join under a taken name is 957; the friend search's `q.length < 2`

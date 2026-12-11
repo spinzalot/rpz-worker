@@ -15,10 +15,10 @@ Every MR to Sean's worker runs `/mr-ready` before its MR text (docs/DECISIONS.md
 
 ## Next
 
-- **C1** · MR !61: Sean reviewed Dec 11 and fixed both blockers himself (79ea945d); 6 non-blocking suggestions
-  open (MERGE.md "Phase status"); waiting on his merge
-- **C2** · Progress pages: plan agreed Dec 11 (PROMPTS.md C, DECISIONS "C2 plan"); build in a fresh session on
-  !61's branch, first commit = the 6 !61 findings
+- **C1** · MR !61: Sean fixed both blockers (79ea945d); waiting on his merge. Its 6 non-blocking findings are
+  C2's first commit
+- **C2** · Progress pages built and pushed (`claude/rpz-c2-progress-pages`, 337abf6f; ROUTES "MR C2 as built");
+  next: Jim's go → MR text (`merge/mr-c2-progress-pages.md`, notes in ROUTES), then open the MR
 
 Full schedule: FEATURES.md.
 
@@ -39,6 +39,8 @@ Full schedule: FEATURES.md.
 
 ## Done this week
 
+- Dec 11: C2 built: Program pages with progress (Option B), `/challenges` pages, hand marks, `site_program` (0006),
+  forwarding; 81/81 breaks caught; pushed, MR not opened
 - Dec 11: Max HR from Peloton confirmed (laptop sync). Beta fix: deleting Max/FTP no longer saves a stray
   digit, empty clears (redditpz ffaec75, on main Dec 11)
 - Dec 11: MR C1 (!61) opened (shared script, Settings, sync in parts, handoff with a first-sync question, Help, Privacy);

@@ -54,6 +54,11 @@ Contents: §2 Data: tables and identity · §4 Buddies snapshot as built
 - `friends` refuses a row listing yourself (`CHECK (account_id <> friend_id)`); the data move drops any.
 - 0/1 CHECKs on `hidden_by_default`, `retired`, `power_save`.
 - Sean added `account_roles` (`admin` role, granted by hand; gated `/rpz/admin`), for Jim's admin access.
+- **C2 (Dec 11): `challenges.site_program`** (`migrations-rpz/0006_challenges_site_program.sql`), nullable TEXT, no
+  index, not UNIQUE: the friendly name of the Program page a challenge belongs to (`/program/<name>`). Two Active
+  rows naming one page: the first by id wins. **The data move (E) sets it for each Program** (P25 → `rpz-25` and so
+  on, checked against Sean's `custom_program.friendly_name`); library challenges stay null. Production needs 0006
+  before `RPZ_SIGNIN` is on: the profile reads it.
 
 ## §4 Buddies snapshot as built
 

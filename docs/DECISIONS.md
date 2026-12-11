@@ -198,3 +198,11 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
   built in a fresh session. Why: visitors can browse like Sean's program pages; forwarding already returns riders to
   their program; one of the findings (parts measured in characters, not bytes) can drop rides. Plan lives in:
   PROMPTS.md C.
+- **Dec 11** · Claude (C2 build) · [merge][ui] C2 as built differs from the plan in: hand marks are a ✓ Mark done /
+  Undo mark button on a class (not long-press on a tile: iOS Safari fires no contextmenu); the zone strips are a
+  guarded second DB trip whenever the flag is on (the page can't tell who is signed in: the session cookie is
+  `/rpz`-scoped); challenge pages ask `GET /profile?challengePage=` (one trip whether followed or not, instead of a
+  second request); `/challenges/<id>` of a Program with a page redirects to it; ☰ gets "Challenges"; a done week is a
+  ✓ by the week number and a row border, not the mockup's outline; the loader holds the space only on pages a
+  challenge links to (`rpzPages`), so Sean's other programs don't jump; forwarding stops after one forward that
+  never reached a page that ran the script (`rpzFwd`). Why: each came from testing on phones or the code review.

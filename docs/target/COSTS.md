@@ -39,3 +39,12 @@ figures: the MR texts in `merge/`.
   View CPU (parse, filter, send; Node 22, method in the MR text): 0.8 ms at 210 sharing riders, 2.5–3 ms at 700
   (405 KB row, 335 KB answer). The earlier 1.6 ms / 240 KB didn't reproduce. Near the 3 ms average ceiling at 700:
   well past that on one challenge, split the row or cache the view.
+
+### C2: progress pages (Dec 11)
+- `measure:rows -- --rpz` (300-ride rider): `GET /profile?program=rpz-29` 267 rows (36-class program; challenge 3,
+  classes 75, rides 130, hand marks 3; `challenges` scanned per statement, 4 rows); `?challengePage=PZ60Plus` 832
+  (150 classes, hidden by default; before C2 that page needed `?challenge=` plus `/progress/:id`, two requests);
+  for comparison `?challenge=CW-PZ` 1,358, `?progress=0` 56. One round trip each.
+- `measure:rows` (core, local copy of production): the program page's zones trip 275 rows (`rpz-25`, index seeks
+  only); `/challenges/:id`'s zones and mini graphs for 250 classes 3,145 rows (1,895 + 1,250; the only SCAN is the
+  `json_each` list), once per 4 h per edge location since the page is cached.
