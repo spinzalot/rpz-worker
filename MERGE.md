@@ -98,9 +98,52 @@ Each phase's full record (branches, commits, Sean's fix-ups, issues): docs/HISTO
       Sean's MR: `peloton-sync.js` also runs as the "Rides Sync" Apple Shortcut (Run JavaScript on Webpage), so its
       `completion()` handling (call it at once when defined, then keep working in the page) must stay; both builds
       come from the one file.
-- [ ] Settings and Help outline (Dec 12, no MR): once Jim approves it, it is saved here so MR C builds to it.
-      Draft published Dec 10 for Jim to mark up: https://claude.ai/artifact/GFJ129TAdrh3XjqpM7A2u7 (codes T, S, H,
-      M, Q; 8 open questions Q1-Q8).
+- [x] Settings and Help outline (no MR): approved by Jim Dec 11 (Q1-Q7 as suggested; Q8 no Android issues from Foof
+      yet). Full page with every beta setting (T1-T23) and the codes below:
+      https://claude.ai/artifact/GFJ129TAdrh3XjqpM7A2u7. MR C builds to this outline:
+    - **Settings: five sections**, one open at a time, each closed row summing up what's set, a `?` per section
+      opening its Help task, "this device only" written in the line itself:
+        1. **Syncing** ("Get my rides in"): this device's Rides Sync set-up only (iPhone/iPad Add the Shortcut;
+           Android Copy the bookmark + steps; computer drag ⤓), "Another device?" shows the other two; last sync
+           (date, new rides, Rides Sync or file); one "Read my whole history" button (iPhone/iPad: copies the link
+           for Safari); workouts file backup, "Send full history" reworded "Resend every ride in the file (rarely
+           needed)". The beta's separate Sync panel goes; **long-press ↻ opens Settings › Syncing**, tap ↻ still syncs.
+        2. **Classes** ("What I see on Progress"): programs and challenges I follow (same chooser as the header
+           menu, account); show retired classes I've done (off); show Peloton program rides (on); **Notes on
+           classes**: 🧠 Tips, ℹ️ Background (both on; renamed from Recommendations and Info), ⚠️ warnings always on;
+           🎉 celebrate (on); 🚴 Saturday ride card (on); 📈 Recent rides (on). All but the chooser per device.
+        3. **Buddies and friends**: who can see me (Everyone / Friends / Just me, one line each on what it shows);
+           friends (chips with ✕, search to add, blue check shown); Discord ID "so Buddy posts can ping you" with
+           the "How do I find it?" steps.
+        4. **Graphs** ("My power on ride graphs"): From Peloton "Keep my last 5 rides' power, heart rate and
+           cadence" (off; off deletes them; points to Syncing if Rides Sync isn't set up); From Strava connect /
+           disconnect (no "pending" text); **FTP and Max heart rate also here** (still per device, same values as
+           the graph popup). The popup's HR / RPM / Smooth / Tall / Private switches stay in the popup only.
+        5. **Account**: Peloton username + blue check status; sign-in methods; sign out; **Delete my account**
+           (revokes Strava); link to /privacy.
+      Not in rider Settings: Feedback (Help's last topic: a form posting to the Discord channel, as MR D ports it);
+      Admin (its own admin page, MR D).
+    - **Help: by task**, each with its hidden search words and "If it doesn't work" lines instead of a
+      Troubleshooting topic: H0 What's new (first, one entry per day) · H1 Get started (sign in, Peloton username
+      exactly, first sync, RPZ in the ☰ menu, Home Screen) · H2 Get your rides in · H3 Track your progress
+      (Programs vs Challenges, choose, tiles, class lists, hand marks, celebrations, notes) · H4 Find ride buddies ·
+      H5 Saturday ride · H6 Graphs (incl. Recent rides) · H7 Your data (short, links /privacy, delete account) ·
+      H8 Something wrong? (feedback). The beta's Settings, Troubleshooting and Credits topics go.
+    - **H2 by device** (Help shows the rider's own device first, the others under "Another device?"):
+        - iPhone/iPad, Shortcut only: once, Settings app › Apps › Shortcuts › Advanced › Allow Running Scripts,
+          then Add the Rides Sync shortcut (optional: first in Share via Edit Actions); each time, Safari on
+          members.onepeloton.com › ☰ (or •••) › Share › Rides Sync (Allow the first time). If it doesn't work:
+          Allow Running Scripts; Peloton app opens → copy the link into Safari; file backup via ↻ › Files.
+        - Android, Chrome bookmark: once, Copy the bookmark, bookmark any page (⋮ › ☆), ⋮ › Bookmarks › ⋮ › Edit,
+          name Rides Sync, paste the URL (or Chrome bookmark sync from a computer); each time, on
+          members.onepeloton.com tap the address bar, type Rides Sync, tap the bookmark in the suggestions (the
+          bookmarks list doesn't run it on Android). File backup: delete the old file first (⋮ › Downloads), then
+          ↻ › Downloads. Keep ↻ on the plain file picker and the finger-lift tap (beta fixes Dec 2-3).
+        - Computers: drag ⤓ Rides Sync to the bookmarks bar (Ctrl/⌘+Shift+B), click it on members.onepeloton.com;
+          file backup in Chrome/Edge: ask where to save, Replace, allow access "on every visit".
+    - **Goes away**: the iPhone/iPad bookmark steps; the "Peloton Download" iPhone Chrome shortcut; "pending
+      Strava expansion"; Timer Sync in RPZ; the old Buddies tab and "Beta" labels; the privacy line on pre-November
+      emails; "message spinzalot" to delete data (now Account › Delete my account).
 - Help, Privacy and What's new on Sean's site follow the rules in redditpz/CLAUDE.md "Keep Help and Privacy in step
   with the app", adapted to his /help and /privacy.
 

@@ -13,7 +13,7 @@ Beta freeze from Dec 11: fixes only; new work goes to Sean's site. Session start
 |---|---|---|---|---|
 | A | Dec 10 ✓ (!59 merged Dec 10) | 2c-2 Synced from Peloton (server) | `riders.peloton_user_id` + partial unique index; sync id/name rules, newer sync wins; `synced` on every rider list; add-friend rule (one synced holder → no picker); `/power-on` by id, username kept; tests through real routes; measure:rows | M |
 | B | Dec 11-12 (!60 opened Dec 10, waiting on Sean) | 2c Strava Connect | connect/disconnect, AES-GCM encrypted tokens, 999-athlete cap (no number shown to riders), Strava graph routes, `strava_links` mapping; port checklist of every beta action (ported / later / dropped) | M |
-| — | Dec 12 | No MR: Settings and Help outline | A fresh Settings layout and task-based Help (Android and iPhone steps) for Jim to mark up; C builds to it | S |
+| — | Dec 11 ✓ (approved, MERGE.md 3. UI) | No MR: Settings and Help outline | A fresh Settings layout and task-based Help (Android and iPhone steps) for Jim to mark up; C builds to it | S |
 | C | Dec 13-15 | Phase 3a: front end, core | Programs/Challenges pages (Option B), progress grid, class lists, hand marks; Sync panel by device (iPhone/iPad Shortcut only, Android bookmark typed in the address bar + CSV, computers drag the bookmark, CSV everywhere); full sync in chunks (9); Settings › Classes switches; join; Help/Privacy to the outline | L |
 | D | Dec 16-17 | Phase 3b: social, graphs, beta parity | buddies, friends with the picker, blue check, Saturday ride, Graph ⚡ (Saved power, Strava), Recent rides, Max HR, admin views via Sean's roles, feedback to Discord; Strava tested end to end on staging with a test Strava app (MERGE.md \"Strava test on staging\") | L |
 | E | Dec 18-20 | User migration | import script in Sean's repo (code only; the export never goes into git); staging dry run Dec 18-19; Dec 20 Sean runs it on prod, `RPZ_SIGNIN` on; beta read-only with a banner; Rides Sync VERSION 8 (sourdoughrides addresses) + new Shortcut link; tester-only opening (`RPZ_SIGNIN` testers, invite link, waves) and a trial import into production before testers start, run again at cutover (MERGE.md \"Data move\") | M |
@@ -45,6 +45,7 @@ Attached to the schedule items where it fits (from the Dec 10 docs reorganizatio
 | 12 | Strava capacity | Strava raised the app to 999 (Dec 2026); ask for more when connects reach 900 | Connect count (D's admin view) | S |
 | 13 | Program Designer | Admin tool to draft 6/9-week programs (TSS ramp, recency, instructors) | Sean's per-class data, after merge | L |
 | 14 | Early-bird Saturday ride | Second group ride slot | Demand | S |
+| 16 | Device types | Note the kind of device each sign-in comes from (iPhone/iPad, Android, computer; from the browser at sign-in, one write, no extra round trip) and show admins how many riders use each, to guide Help and sync testing. Privacy page names it when it ships | Sign-in on Sean's site, admin page (D) | S |
 
 ## Deferred
 

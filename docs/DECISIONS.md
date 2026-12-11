@@ -140,3 +140,9 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
 - **Dec 10** · Jim · [merge] Test Strava end to end on staging with a separate test Strava app before Dec 20 (the
   Dec 9 plan's idea). Why: otherwise Strava on sourdoughrides.com is first tried on move day. Production still gets
   only Jim's app on Dec 20. Replaces: "Still open" in the entry above. Plan lives in: MERGE.md "Strava test on staging".
+- **Dec 11** · Jim · [ui][merge] Settings and Help outline approved (all suggestions Q1-Q7): Sync set-up moves into
+  Settings › Syncing (long-press ↻ opens it); Ride notes join Settings › Classes, renamed 🧠 Tips and ℹ️ Background;
+  FTP and Max heart rate also in Settings › Graphs (per device); Feedback is a form posting to Discord, in Help;
+  Help drops the iPhone "Peloton Download" shortcut; Help adds "Track your progress" and "Something wrong?" to the
+  five tasks. Why: one place per task, settings riders couldn't find from Settings. Foof: no further Android
+  issues yet. Plan lives in: MERGE.md "3. UI".
