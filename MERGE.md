@@ -68,7 +68,8 @@ docs/target/ is read by section, never whole. Sections keep the old SOURDOUGH.md
 A private page for Jim: https://claude.ai/artifact/MST2qu1tkTdJvVbuTS4xk6 (slug
 `a58468fc-74cd-4c3f-bbb4-8b4f22d12fc7`). It shows the A-G timeline by state, what waits on Jim and on others, the
 MRs with GitLab links, and the Claude sessions with their open questions. It links to Sean's repo, so it stays
-private (never copy its data into these public repos).
+private (never copy its data into these public repos). Shared with **Sean** as an invited guest (Jim, Dec 11): the
+only person outside Jim who may open it, so an edit's "outside guests" notice is expected; anyone else is not.
 - **Data:** the page's `<script type="application/json" id="data">` block; the HTML and script never change on a
   refresh. States: `done` (merged), `review` (MR open), `active` (being built), `blocked` (waits on Jim), `later`.
 - **Daily refresh:** scheduled task "RPZ merge board daily refresh", 4:04am Central. It wakes the session that built
