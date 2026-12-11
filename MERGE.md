@@ -195,6 +195,8 @@ for a short test window instead (docs/DECISIONS.md Dec 11).
     production Dec 18-19** behind the `testers` gate (after the trial import; they test Rides Sync v8 and the new
     Shortcut for real), then **everyone on Dec 20** (`RPZ_SIGNIN` on, beta read-only). Ask Sean where the flag lives
     so it can change without a deploy.
+    Build the gate to outlast Dec 20: after launch the same role and switch let Jim show new features to a few
+    testers ("Open plans": tinkering with testers).
 - [ ] **Trial import into production** (added to E by Jim, Dec 10; plan from Dec 9, unchanged):
     - **Validation needs data:** run the phase 4 import as a trial on production RPZ_DB before validators start (all
     beta riders, so buddies aren't empty), then again at cutover for what changed since; rides and hand marks are
@@ -285,3 +287,26 @@ unverified holder:
    and skip `name_lost` ones.
 Questions: allow claimed duplicates at all, or only after an admin looks? Forced rename vs automatic suffix for the
 loser? Should friends who listed the loser be told?
+
+### Tinkering with testers (after launch; proposal, not agreed: Jim, Dec 11)
+Goal: after the merge, Jim tries new features with a small group of beta testers on sourdoughrides.com
+(FEATURES.md 17). Rejected: a long-lived preview or tinker branch. A branch build deploys to staging, whose RPZ_DB
+has only test accounts, so testers would have no real data; pointing it at production RPZ_DB runs unreviewed code
+on real riders' data; and the branch drifts from `main` until it lands as one large MR behind everyone else's.
+Proposal: test on `main`, not on a branch.
+1. **Testers:** keep E's `tester` role in `account_roles` (granted by hand) after Dec 20, kept in the session at
+   sign-in so checking it costs no read.
+2. **A switch per feature:** `off` / `testers` / `on`, checked in the route (off or not a tester → "Unknown
+   request.", nothing written) and in the UI (no button or menu item).
+3. **Small MRs**, each through `/mr-ready`, merged as soon as Sean approves, switched off. Conflicts stay small.
+4. **Release** = switch to `on`; **rollback** = `off`. Delete the switch and its checks in the next MR after a
+   feature is on for everyone, so they don't pile up.
+Limits: schema changes must be additive (new tables, columns that may be empty) so switched-off code can sit next to
+them; a rename or reshape is its own planned MR. Rides Sync and the Shortcut can't be gated by a server switch
+alone: the script asks the server what it may do, or testers get a separate build. Early experiments: a short-lived
+branch Jim tries alone on staging, brought into an MR (switched off) once worth showing testers.
+Questions for Sean (raise with MR E's tester gate):
+- Where do the switches live so they change without a deploy: a `[vars]` entry, a KV key, or a small RPZ_DB table
+  (a read per request unless cached)?
+- Is a lasting `tester` role fine, or should testers be a list per feature?
+- Is he fine merging code that is switched off, and with Jim switching features on himself or only through him?

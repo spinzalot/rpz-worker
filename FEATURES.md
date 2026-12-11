@@ -48,6 +48,7 @@ Attached to the schedule items where it fits (from the Dec 10 docs reorganizatio
 | 14 | Early-bird Saturday ride | Second group ride slot | Demand | S |
 | 15 | Strava follow-ups (Sean's issue #61) | State bound to the session, per-account throttle, revoke in waitUntil, one athlete on two accounts, small items (docs/target/ROUTES.md "Strava as built") | Sean says who builds them | S-M |
 | 16 | Device types | Note the kind of device each sign-in comes from (iPhone/iPad, Android, computer; from the browser at sign-in, one write, no extra round trip) and show admins how many riders use each, to guide Help and sync testing. Privacy page names it when it ships | Sign-in on Sean's site, admin page (D) | S |
+| 17 | Tinkering with testers (after launch) | Try new features on sourdoughrides.com with a small tester group, without a long-lived preview branch: small MRs merged to Sean's `main`, each feature behind its own switch (`off` / `testers` / `on`) checked in its route and its UI; release = switching it on, rollback = off. Keeps E's `testers` gate and `tester` role past Dec 20. Plan and questions for Sean: MERGE.md "Open plans" | Sean agrees (MERGE.md questions); E's tester gate | M (set-up), then S per feature |
 
 ## Deferred
 
