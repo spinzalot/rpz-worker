@@ -49,20 +49,21 @@ Start with a short plan. Save the approved outline into MERGE.md "Phases to come
 end-of-session steps in CLAUDE.md.
 ```
 
-## C. Merge phase 3a: front end, core, Dec 13-15
+## C. Merge phase 3a: front end, core (C1 built Dec 11; C2 Dec 13-15)
+C1 (shared script, Settings, sync in parts, Help, Privacy) is built: MERGE.md "Phase status". C2:
 ```
-Merge MR C. Read MERGE.md, then docs/target/ROUTES.md §3 and docs/DECISIONS.md Dec 5 (mockup answers) and
-Dec 8 (UI phase); redditpz/CLAUDE.md applies. This is MR C of the Dec 10 schedule.
-Goal: a rider on sourdoughrides.com can sign in, sync, and see their progress the way the beta shows it.
+Merge MR C2. Read MERGE.md, then docs/target/ROUTES.md §3 ("MR C1 as built" first) and docs/DECISIONS.md Dec 5
+(mockup answers), Dec 8 (UI phase) and Dec 11 (C split); redditpz/CLAUDE.md applies. C1 must be merged first
+(or build C2 on its branch).
+Goal: a rider on sourdoughrides.com sees their progress the way the beta shows it.
 In scope: Programs and Challenges pages matching the mockup Sean approved
 (https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM; Option B, top bar on program pages, DECISIONS Dec 5);
-progress grid, class lists, hand marks (gray ✓), join; full sync in parts (500 rides a request, only the last
-part records it); Settings, Help and Privacy built to the outline Jim approved Dec 11 (MERGE.md "Phases to come",
-3. UI): Settings › Syncing by device (no separate Sync panel; long-press ↻ opens it), Settings › Classes with the
-notes switches, Help by task with sync steps per device. Mobile first (iPhone Safari and Android Chrome).
+progress grid, class lists, hand marks (gray ✓), C1's Classes switches applied; `challenges.site_program`
+(nullable, Sean's friendly name; a migrations-rpz migration); Rides Sync landing on /programs forwards to the last
+viewed program or challenge page; where library Challenges live (ACTIVE_WORK.md open question: ask if still open).
+Mobile first (iPhone Safari and Android Chrome).
 Out of scope: buddies, friends, group ride, graphs, admin (MR D); data move; Rides Sync's addresses (MR E).
-Files: Sean's worker/src/app.tsx, worker/src/rpz/pages.tsx, public assets; redditpz/index.html and help.html
-(reference).
+Files: Sean's worker/src/rpz/ (pages, a new progress page), public/js/rpz.js; redditpz/index.html (reference).
 Start with a short plan before any code. Ask me anything the docs don't settle; don't guess.
 Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Follow the
 end-of-session steps in CLAUDE.md, and draft the MR text, but don't open the MR until I say so.

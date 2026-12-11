@@ -58,7 +58,7 @@ docs/target/ is read by section, never whole. Sections keep the old SOURDOUGH.md
 |---|---|
 | A Synced from Peloton | ROUTES §1, §3 (sync, friends), §5; COSTS §6 |
 | B Strava | ROUTES §1, §3 (route mapping, conventions); DATA §2 (`strava_links`, encryption); COSTS §6 |
-| C Front end, core | ROUTES §3 (2a shapes, Synced from Peloton as built), "Phases to come" below |
+| C1, C2 Front end, core | ROUTES §3 (2a shapes, Synced from Peloton as built, MR C1 as built), "Phases to come" below |
 | D Social, graphs | ROUTES §3 (2b shapes, follow-ups, picker, Synced from Peloton, Strava as built); DATA §4; "Strava test on staging" below |
 | E User migration | DATA §2, §4; ROUTES §3 (Synced from Peloton and Strava as built: columns, `sealToken`), §5 |
 | F Program 30 | DATA §4 (the snapshot delete rule) |
@@ -89,7 +89,8 @@ private (never copy its data into these public repos).
 | 2b follow-ups | Snapshot size guard, RSVP retention, friend picker | **!57 merged Dec 9** (9008c0f7) | ROUTES §3; `merge/mr-02c-2b-followups.md` |
 | A (2c-2) | Synced from Peloton (server) | **!59 merged Dec 10** (37c53812) | ROUTES §3, §5; `merge/mr-2c2-synced-from-peloton.md` |
 | B (2c) | Strava Connect + port checklist | **!60 merged Dec 11** (40a1d971) with Sean's fix 1a24774a; follow-ups in his issue #61 | ROUTES §3; `merge/mr-2c-strava.md`; port checklist below |
-| C, D (3a, 3b) | Front end on Sean's site | Scheduled Dec 13-17 | Below |
+| C1 (3a part 1) | Shared script, Settings, sync in parts, handoff, Help, Privacy | **Built Dec 11** on `claude/rpz-c1-front-end-core` (b4ed7bfb); MR text drafted (`merge/mr-c1-front-end-core.md`), not opened (Jim's go) | ROUTES "MR C1 as built" |
+| C2, D (3a part 2, 3b) | Progress pages; social, graphs | Scheduled Dec 13-17 | Below |
 | E | User migration | Scheduled Dec 18-20 | Below; "Data migration" |
 | F, G | Program 30 classes; polish | Scheduled ~Dec 28; Dec 21-Jan 3 | FEATURES.md |
 

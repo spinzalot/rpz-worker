@@ -156,3 +156,17 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
   Help drops the iPhone "Peloton Download" shortcut; Help adds "Track your progress" and "Something wrong?" to the
   five tasks. Why: one place per task, settings riders couldn't find from Settings. Foof: no further Android
   issues yet. Plan lives in: MERGE.md "3. UI".
+- **Dec 11** · Jim · [merge][ui] MR C is two MRs: **C1** (shared script `public/js/rpz.js`, sync in parts, join,
+  Settings › Syncing, Classes and Account, Help, Privacy) and **C2** (Program page Option B, Challenges pages,
+  grid, lists, hand marks). Rides Sync lands on the fixed page `/programs#pz=…` (a small inline loader there loads
+  the script only for a handoff); from C2 it forwards to the last viewed program or challenge page. Sean's programs
+  get a nullable `challenges.site_program` (his friendly name; a `migrations-rpz` migration in C2) to link a
+  Program to its page. Why: one reviewable MR a day; a fixed landing address Rides Sync never has to change; the
+  link column keeps Sean's names out of the rider tables. Plan lives in: MERGE.md "Phase status"; docs/target/ROUTES.md "MR C1 as built".
+- **Dec 11** · Claude (C1 review) · [ui][privacy] The client script is one static, versioned file (`?v=` = first 12 hex
+  of its SHA-256, cached a year), not inline per page. A Rides Sync handoff asks whether to sync from Peloton account X
+  once, before the first sync that would tie the account to a Peloton id (anyone can link to `/programs#pz=…`); the
+  rides stay in the tab until the sync goes through. The whole-history ask compares Rides Sync's cutoff with the last
+  sync, not the newest matched ride (the beta asked riders between programs every time). Why: one billed request
+  per browser per version; a crafted link could otherwise tie a not-yet-synced account to someone else's Peloton id.
+  Rule lives in: Sean's README "RPZ pages"; docs/target/ROUTES.md "MR C1 as built".

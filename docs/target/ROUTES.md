@@ -168,6 +168,36 @@ Contents: §1 At a glance · §3 Routes and response shapes · §5 Synced from P
   around `Env`; no key id on sealed tokens. Review nits not in #61: traces past the ride's end carry the last reading
   as a flat tail; revoke failures aren't logged. Who builds them: ask Sean (ACTIVE_WORK.md).
 
+### MR C1 as built (front end core, part 1; `claude/rpz-c1-front-end-core` at b4ed7bfb, not opened yet)
+- **New route shape:** `GET /profile?progress=0` → `{profile}` only (Settings and the handoff show no progress), one
+  round trip, **56 rows** for the 300-ride rider (with `?challenge=CW-PZ`: 1,358). Any other `progress` value, or
+  `progress` with `challenge`, is 400 with no round trip.
+- **One script for every RPZ page:** `public/js/rpz.js` (plain JS, about 55 KB, 18 KB gzip), loaded as
+  `/js/rpz.js?v=<first 12 hex of its SHA-256>` (`RPZ_JS_VERSION` in `src/rpz/assets.ts`; a test fails with the right
+  value after an edit), `Cache-Control: public, max-age=31536000, immutable` in `public/_headers`: one billed request
+  per browser per version. `/settings` and `/help` load it; `/programs` gets an inline loader (`HANDOFF_LOADER`,
+  appended by `rpzMenu` with the flag on) that loads it only when the address has `#pz=`. The cached pages are unchanged
+  for everyone else.
+- **Handoff:** the hash is moved to `sessionStorage.rpzPz` at once (address cleaned); it stays until the sync goes
+  through, a refusal (4xx other than 401/409/429), or a damaged link. Signed out → "Sign in" card to `/settings#account`;
+  not joined → Account; `/me` failing with a profile still syncs (the profile decides). Before the first sync that would set `peloton_user_id`, a one-tap "Sync from Peloton account
+  X?" (anyone can link to the page). Whole history asked when the rider never synced, a shown challenge owes one, a
+  refreshed challenge needs older rides, or Rides Sync's `from` is after the last sync (`lastSync`, not
+  `lastRideAt`, which counts matched rides only).
+- **Parts:** at most 500 rides and 100 KB a part, each with an explicit `full`, `from` and the Peloton id and name;
+  stops at the first error; per-challenge counts merged across parts, the later part winning.
+- **↻:** tap (touch: lift within 500 ms and 12 px; mouse: click) syncs a workouts file (first time on a page other
+  than Settings: opens Settings › Syncing); hold 500 ms or right-click opens Settings › Syncing.
+- **Settings:** three `<details name="rpz-set">` sections, one open at a time, a summary line each and a `?` to its
+  Help topic: Syncing (`h-rides`), Classes (`h-progress`), Account (`h-start`); `#syncing`, `#classes`, `#account`
+  open one; signed out or not joined opens Account. Classes switches are per device (`localStorage.rpzPrefs`:
+  retired, programs, tips, background, celebrate); they take effect on C2's pages.
+- **Help:** `h-new`, `h-start`, `h-rides` (per-device blocks, the rider's first, the rest under "Another device?"),
+  `h-progress`, `h-data`, `h-wrong`; search over text and `data-k`. **Privacy** rewritten for RPZ (dated Dec 11).
+- **Left for later:** Rides Sync constants (`RIDES_SYNC_SHORTCUT`, `_BOOKMARK`, version 8) → E; Buddies, Graphs,
+  Strava outcomes (`#rpz=strava-*`) and Help H4-H6 → D; Program and Challenges pages, forwarding to the last viewed
+  page → C2.
+
 ## §5 Synced from Peloton on Sean's side
 
 The beta's rules: docs/beta/ARCHITECTURE.md "Synced from Peloton". Sean's answers (Dec 10) and the design (Dec 9):
