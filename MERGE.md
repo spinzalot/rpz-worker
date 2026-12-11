@@ -248,14 +248,25 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - [x] **2c Strava Connect (MR B, Dec 11):** built on `claude/rpz-strava` (**4c100b3b** + **1938ddcc**, comments and
       README only: Strava's limit is 999; on 37c53812, !59's merge); `check` and `test:all` pass locally on the
       identical tree (1,756 pool, 163 Node tests; the pushed tree downloaded and diffed: identical). MR text in
-      `merge/mr-2c-strava.md`. **MR !60 opened Dec 11** (Jim's go). 27 rules broken once each, every one caught (two tests fixed on the way). As built, below. Admin views and
+      `merge/mr-2c-strava.md`. **MR !60 opened Dec 11** (Jim's go), **merged Dec 11 (40a1d971)** after Sean's review ("approve with fixes"; sealing, cap
+      guard, refresh compare-and-swap and `/delete` order each confirmed by mutation). His fix commit **1a24774a**: only
+      Strava's athlete limit (`errors[].field == "limit"`) is `strava-full` (a 429 or other 403 is `failed`); a refused
+      refresh or a token that won't open (key changed) answers 409 "Connect Strava again"; a callback whose write throws
+      revokes the new token; disconnect answers 503 before the unlink when Strava isn't set up; power prefers an activity
+      with watts. Follow-ups in his **issue #61** (state bound to the session, per-account throttle on Strava GETs,
+      revoke via `waitUntil`, one athlete on two accounts, `limit(500)` without ORDER BY, `Env` cast, no key id). 27 rules broken once each, every one caught (two tests fixed on the way). As built, below. Admin views and
       feedback moved to D; the port checklist is below.
 **Strava as built (Dec 11, MR B), for the UI phase and the data move:**
 - Jim's choices (Dec 11): the cap is **999** on the server (`STRAVA_MAX_ATHLETES`, nobody exempt), **Strava's own
-  limit for Jim's app (raised to 999)**; a refusal from Strava comes back as `strava-full` too. **No number is shown
+  limit for Jim's app (raised to 999)**; Strava's own athlete-limit refusal comes back as `strava-full` too (other refusals are `failed`, Sean's 1a24774a). **No number is shown
   to riders.** Jim watches the count and asks Strava for more at **900**, then raises `STRAVA_MAX_ATHLETES` with it; connect is a **server round trip**
   with a state cookie (like Discord); Jim's Strava app's callback domain moves to sourdoughrides.com **at the user
-  move (Dec 20)**, with `STRAVA_CLIENT_ID = "298650"` set then (empty until then: the Strava routes answer 503);
+  move (Dec 20)**, with `STRAVA_CLIENT_ID = "298650"` set then (empty until then in production: the Strava routes answer 503);
+  **staging tests with a separate Strava test app** (Jim, Dec 11): after !60's merge, set on **staging only**
+  `STRAVA_CLIENT_ID` = the test app's id and the secrets `STRAVA_CLIENT_SECRET` (test app's) and `STRAVA_TOKEN_KEY`
+  (its own key, not production's); the test app's callback domain is the staging host. No code change: `baseUrl`
+  gives staging's callback. Production stays empty until Dec 20, then Jim's app 298650; the test app never goes to
+  production, and tokens sealed on staging don't open in production;
   **account delete revokes** the app's Strava access (best effort).
 - Routes (`src/rpz/strava-api.ts`, client and queries `src/rpz/strava.ts`): `GET /strava/start?mobile=1` (302 to
   Strava; `mobile=1` uses `/oauth/mobile/authorize`, the page sends it on touch devices as the beta did),
@@ -281,7 +292,7 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   `scripts/bench-strava-traces.ts` in Sean's repo.
 
 **Port checklist: every beta action (Dec 11)** (`ACTIONS` in `src/rpz/api.ts`, plus `GET /power-on`). Ported = on
-Sean's worker, merged unless marked B (MR !60, open). Nothing is unaccounted for.
+Sean's worker, all merged (B = MR !60, merged Dec 11). Nothing is unaccounted for.
 
 | Beta action | Status | On Sean's worker |
 |---|---|---|

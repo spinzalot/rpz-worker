@@ -199,11 +199,13 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
   `riders.peloton_user_id` + `synced_on` (beta `verified_on`), rule `pelotonCheck` in `riders.ts`; sync answers
   `peloton: {status, notice}`; lists carry `synced`; friend search answers `[{username, synced}]`; picker choices
   `{id, joined, rides, synced}`; snapshot entries carry `s`. Shapes: MERGE.md "Synced from Peloton as built".
-- **Merged Strava (MR B, Sean's worker, Dec 11; branch `claude/rpz-strava`, MR !60 open):** `src/rpz/strava.ts`
+- **Merged Strava (MR B, Sean's worker, Dec 11; branch `claude/rpz-strava`, MR !60 merged Dec 11, 40a1d971):** `src/rpz/strava.ts`
   + `strava-api.ts`; tokens sealed AES-GCM (secret `STRAVA_TOKEN_KEY`, random IV, account id + column as associated
   data; the data move seals the beta's with `sealToken`); connect = `GET /strava/start` → Strava → `/strava/callback`
   (state cookie) → `/settings#rpz=strava-<outcome>`; cap `STRAVA_MAX_ATHLETES` 999; `/delete` and disconnect revoke
-  at Strava. `STRAVA_CLIENT_ID` stays empty (routes 503) until the Strava app's callback domain moves on Dec 20.
+  at Strava. `STRAVA_CLIENT_ID` stays empty in production (routes 503) until the Strava app's callback domain moves on Dec 20;
+  staging uses a separate Strava test app (its own id, secret and `STRAVA_TOKEN_KEY`; never in production). Sean's
+  review fixes in 1a24774a (only Strava's athlete limit = full; refused refresh = 409); follow-ups in his issue #61.
   Shapes and the beta-action port checklist: MERGE.md "Strava as built".
 - **Free plan limits**: 100k requests/day, 10 ms CPU/request, D1 5M reads / 100k writes per day.
 
