@@ -15,7 +15,8 @@ Every MR to Sean's worker runs `/mr-ready` before its MR text (docs/DECISIONS.md
 
 ## Next
 
-- **C1** · MR !61 opened Dec 11: Sean's review (MERGE.md "Phase status")
+- **C1** · MR !61: Sean reviewed Dec 11 and fixed both blockers himself (79ea945d); 6 non-blocking suggestions
+  open (MERGE.md "Phase status"); waiting on his merge
 - **C2** · Progress pages (Dec 13-15): Program page Option B, Challenges, grid, hand marks, `site_program`, forwarding
 
 Full schedule: FEATURES.md.
