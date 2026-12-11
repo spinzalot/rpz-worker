@@ -58,9 +58,10 @@ MRs with GitLab links, and the Claude sessions with their open questions. It lin
 private (never copy its data into these public repos).
 - **Data:** the page's `<script type="application/json" id="data">` block; the HTML and script never change on a
   refresh. States: `done` (merged), `review` (MR open), `active` (being built), `blocked` (waits on Jim), `later`.
-- **Daily refresh:** scheduled task "RPZ merge board daily refresh", 4:04am Central, a fresh session in the RPZ
-  Challenges environment. It reads GitLab MRs and issues, ACTIVE_WORK.md and FEATURES.md on main, and the session
-  list, then rewrites only the data block (edit_version). Edit or pause it at claude.ai/code/routines.
+- **Daily refresh:** scheduled task "RPZ merge board daily refresh", 4:04am Central. It wakes the session that built
+  the board (session_01PV8gH6YVVjWi3prMX97J1n), because a fresh session has no rpz-worker clone, no session list
+  and no edit_version (tested Dec 11). It reads GitLab MRs and issues, ACTIVE_WORK.md and FEATURES.md on main, and
+  the session list, then rewrites only the data block. Edit or pause it at claude.ai/code/routines.
 - **End of session (CLAUDE.md step 6):** when an MR, blocker or session question changed, do the same refresh by
   hand: read_artifact, change only the data block, edit_version.
 
