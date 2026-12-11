@@ -50,6 +50,20 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - Port check: `node --experimental-strip-types scripts/compare-match-port.ts <Sean's worker dir> [files]` compares this
   repo's match.ts/dates.ts with the merged copies on random input (exit 1 on any difference). Rerun after editing either.
 
+## Merge board
+
+A private page for Jim: https://claude.ai/artifact/MST2qu1tkTdJvVbuTS4xk6 (slug
+`a58468fc-74cd-4c3f-bbb4-8b4f22d12fc7`). It shows the A-G timeline by state, what waits on Jim and on others, the
+MRs with GitLab links, and the Claude sessions with their open questions. It links to Sean's repo, so it stays
+private (never copy its data into these public repos).
+- **Data:** the page's `<script type="application/json" id="data">` block; the HTML and script never change on a
+  refresh. States: `done` (merged), `review` (MR open), `active` (being built), `blocked` (waits on Jim), `later`.
+- **Daily refresh:** scheduled task "RPZ merge board daily refresh", 4:04am Central, a fresh session in the RPZ
+  Challenges environment. It reads GitLab MRs and issues, ACTIVE_WORK.md and FEATURES.md on main, and the session
+  list, then rewrites only the data block (edit_version). Edit or pause it at claude.ai/code/routines.
+- **End of session (CLAUDE.md step 6):** when an MR, blocker or session question changed, do the same refresh by
+  hand: read_artifact, change only the data block, edit_version.
+
 ## Phase status
 
 | Phase | Holds | State | Details |

@@ -10,6 +10,7 @@ sourdoughrides.com on Sun Dec 20; Program 30 starts Mon Jan 4, 2027.
 
 ## Now
 
+Merge board: https://claude.ai/artifact/MST2qu1tkTdJvVbuTS4xk6 (MERGE.md "Merge board").
 Every MR to Sean's worker runs `/mr-ready` before its MR text (docs/DECISIONS.md).
 
 ## Next
@@ -39,11 +40,11 @@ Full schedule: FEATURES.md.
 
 ## Done this week
 
+- Dec 11: Merge board (private page) with a daily refresh task
 - Dec 11: Beta fix live: every rider can connect Strava (redditpz 6e023a3); a refused connect shows no number
 - Dec 11: MR B (!60, Strava) merged (Sean's fix 1a24774a); `/mr-ready` added
-- Dec 10: MR A (!59, Synced from Peloton on Sean's worker) merged; MR B (!60, Strava) opened
+- Dec 10: MR A (!59, Synced from Peloton) merged; MR B (!60) opened
 - Dec 10: Synced from Peloton live in the beta with Sean's Dec 10 rules (Rides Sync v7, Dec 10 Shortcut link)
 - Dec 10: MR schedule A-G agreed; beta freeze from Dec 11
-- Dec 10: docs reorganized into layers (CLAUDE.md + this file always loaded; docs/ for reference)
+- Dec 10: docs reorganized into layers
 - Dec 9: !56 (buddies, friends, group ride) and !57 (2b follow-ups) merged
-- Dec 8: !54 (rider routes) and !55 (rows-read scenarios) merged
