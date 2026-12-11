@@ -63,6 +63,7 @@ notes switches, Help by task with sync steps per device. Mobile first (iPhone Sa
 Out of scope: buddies, friends, group ride, graphs, admin (MR D); data move; Rides Sync's addresses (MR E).
 Files: Sean's worker/src/app.tsx, worker/src/rpz/pages.tsx, public assets; redditpz/index.html and help.html
 (reference).
+First do the SOURDOUGH.md split (FEATURES.md "Docs upkeep").
 Start with a short plan before any code. Ask me anything the docs don't settle; don't guess.
 Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Follow the
 end-of-session steps in CLAUDE.md, and draft the MR text, but don't open the MR until I say so.
