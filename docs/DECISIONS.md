@@ -192,3 +192,9 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
   second, paid Strava account; the callback domain only matters to new connects, so beta riders already connected
   keep working. Staging disconnect/delete also end that athlete's beta connection; E's dry run refreshes only Jim's
   token. Replaces: Dec 10 "separate test Strava app". Plan lives in: MERGE.md "Strava test on staging".
+- **Dec 11** · Jim · [merge][ui] C2 plan: signed-out visitors on `/challenges` pages see the class lists without
+  progress (pages cached for everyone); the mockup's "My programs" ☰ item and pinned program on /programs wait for
+  G; the 6 non-blocking findings of Sean's !61 review are C2's first commit, listed apart in the MR text; C2 is
+  built in a fresh session. Why: visitors can browse like Sean's program pages; forwarding already returns riders to
+  their program; one of the findings (parts measured in characters, not bytes) can drop rides. Plan lives in:
+  PROMPTS.md C.

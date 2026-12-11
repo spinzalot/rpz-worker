@@ -17,7 +17,8 @@ Every MR to Sean's worker runs `/mr-ready` before its MR text (docs/DECISIONS.md
 
 - **C1** · MR !61: Sean reviewed Dec 11 and fixed both blockers himself (79ea945d); 6 non-blocking suggestions
   open (MERGE.md "Phase status"); waiting on his merge
-- **C2** · Progress pages (Dec 13-15): Program page Option B, Challenges, grid, hand marks, `site_program`, forwarding
+- **C2** · Progress pages: plan agreed Dec 11 (PROMPTS.md C, DECISIONS "C2 plan"); build in a fresh session on
+  !61's branch, first commit = the 6 !61 findings
 
 Full schedule: FEATURES.md.
 

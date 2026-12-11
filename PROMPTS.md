@@ -64,8 +64,25 @@ viewed program or challenge page; library Challenges on their own `/challenges` 
 for Feature 11 (DECISIONS Dec 11).
 Mobile first (iPhone Safari and Android Chrome).
 Out of scope: buddies, friends, group ride, graphs, admin (MR D); data move; Rides Sync's addresses (MR E).
-Files: Sean's worker/src/rpz/ (pages, a new progress page), public/js/rpz.js; redditpz/index.html (reference).
-Start with a short plan before any code. Ask me anything the docs don't settle; don't guess.
+Files: Sean's worker/src/rpz/ (pages, a new progress page), public/js/rpz.js; redditpz/index.html (reference);
+Sean's src/views/program-page.tsx (the page Option B plugs into).
+Plan agreed Dec 11 (docs/DECISIONS.md "C2 plan"); build to it, show me only what changes from it:
+1. First commit: the 6 non-blocking findings of Sean's !61 review (MERGE.md "Phase status"), each with a test,
+   listed apart in the MR text.
+2. Migration 0006: nullable `challenges.site_program` (no index: small table, row count in the MR).
+3. `GET /profile?program=<friendlyName>`: profile + that program's progress in one round trip (no progress when
+   no challenge links to the page).
+4. `/program/:friendlyName`, flag on only (flag off: identical bytes, Sean's parity tests): ☰ top bar; a small
+   loader fetches rpz.js only for signed-in riders (the menu's localStorage marker); compact header, space held;
+   split view (tiles left, Option B pane and lists right) on computers and sideways phones, one column upright;
+   ✓ ✓² ↺ gray ✓ 🔥, today's ring, zone strips + Zones; Next ride first, Ridden/Aired, Show done; Graph and
+   Timer to Sean's /ride/:id pages, Peloton link (Graph ⚡ is D); Settings › Classes switches applied.
+5. `/challenges` and `/challenges/<id>`: cached for everyone; signed out see the class lists, signed in add
+   progress and hand marks; no calendar; thin for Feature 11.
+6. Forwarding: after a Rides Sync handoff on /programs, go to the last program or challenge page viewed on that
+   device.
+Not in C2 (G): a "My programs" ☰ item and the rider's program pinned on /programs (mockup section 1).
+C2 builds on !61's branch at 79ea945d or later; if Sean squashes !61, rebase onto his main.
 Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Follow the
 end-of-session steps in CLAUDE.md, and draft the MR text, but don't open the MR until I say so.
 Run `/mr-ready` before drafting the MR text.
