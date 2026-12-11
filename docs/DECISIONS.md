@@ -170,3 +170,10 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
   sync, not the newest matched ride (the beta asked riders between programs every time). Why: one billed request
   per browser per version; a crafted link could otherwise tie a not-yet-synced account to someone else's Peloton id.
   Rule lives in: Sean's README "RPZ pages"; docs/target/ROUTES.md "MR C1 as built".
+- **Dec 11** · Jim · [ui][merge] Library Challenges get their own pages in C2: `/challenges` (the list) and
+  `/challenges/<id>` (one challenge: tiles, class list, hand marks; no calendar, which only Programs have). Kept thin
+  so Feature 11 (challenges defined by a rule/filter instead of a hand list) can swap the class source later without
+  moving any address. Why: filter challenges carry more than the tiles (the rule in words, a list that grows as classes
+  air) and may become many, which a picker on one tile page doesn't scale to. Still open for Feature 11: a Challenge as
+  a saved search on Sean's class browse page, with progress on top (decide with Sean then). Rule lives in: MERGE.md
+  "3. UI"; FEATURES.md C2 and 11.

@@ -60,7 +60,8 @@ In scope: Programs and Challenges pages matching the mockup Sean approved
 (https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM; Option B, top bar on program pages, DECISIONS Dec 5);
 progress grid, class lists, hand marks (gray ✓), C1's Classes switches applied; `challenges.site_program`
 (nullable, Sean's friendly name; a migrations-rpz migration); Rides Sync landing on /programs forwards to the last
-viewed program or challenge page; where library Challenges live (ACTIVE_WORK.md open question: ask if still open).
+viewed program or challenge page; library Challenges on their own `/challenges` and `/challenges/<id>` pages, kept thin
+for Feature 11 (DECISIONS Dec 11).
 Mobile first (iPhone Safari and Android Chrome).
 Out of scope: buddies, friends, group ride, graphs, admin (MR D); data move; Rides Sync's addresses (MR E).
 Files: Sean's worker/src/rpz/ (pages, a new progress page), public/js/rpz.js; redditpz/index.html (reference).

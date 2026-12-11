@@ -115,7 +115,8 @@ Each phase's full record (branches, commits, Sean's fix-ups, issues): docs/HISTO
 
 ### 3. UI (MRs C and D)
 - [x] Mockup agreed with Sean (Dec 5; answers in docs/DECISIONS.md): https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM
-- [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right
+- [ ] Program/Challenge pages in Sean's menu, built to that mockup with **Option B** on the right; library Challenges on
+      their own `/challenges` and `/challenges/<id>` pages, no calendar (Jim, Dec 11)
 - [ ] Progress grid, buddies, group ride card, Graph ⚡ overlay, settings sections. The beta's two Progress page
       switches (Saturday ride card, 📈 Recent rides; both shown by default, per device) go **inside Settings › Classes**
       with its other switches, not in a section of their own (Jim, Dec 8). Classes then holds: show retired classes
