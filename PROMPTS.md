@@ -34,7 +34,7 @@ Start with a short plan before any code. Follow the end-of-session steps in CLAU
 
 Every merge prompt ends with the same limits, written out in full so each one pastes on its own.
 
-## Settings and Help outline (no MR), Dec 12
+## Settings and Help outline (no MR): done Dec 11, approved outline in MERGE.md 3. UI
 ```
 Settings and Help outline. Read MERGE.md "Phases to come" (3. UI); redditpz/CLAUDE.md applies.
 Goal: before the front end moves to Sean's site, a cleaner Settings layout and task-based Help that I mark up.
@@ -56,10 +56,10 @@ Dec 8 (UI phase); redditpz/CLAUDE.md applies. This is MR C of the Dec 10 schedul
 Goal: a rider on sourdoughrides.com can sign in, sync, and see their progress the way the beta shows it.
 In scope: Programs and Challenges pages matching the mockup Sean approved
 (https://claude.ai/artifact/NVFC4D5j2gurEE73gvX1oM; Option B, top bar on program pages, DECISIONS Dec 5);
-progress grid, class lists, hand marks (gray ✓), join; the Sync panel by device (iPhone/iPad: the Shortcut only;
-Android: the bookmark typed in the address bar, plus CSV; computers: drag the bookmark; CSV backup everywhere);
-full sync in parts (500 rides a request, only the last part records it); Settings › Classes switches; Settings,
-Help and Privacy to the outline in MERGE.md "Phases to come". Mobile first (iPhone Safari and Android Chrome).
+progress grid, class lists, hand marks (gray ✓), join; full sync in parts (500 rides a request, only the last
+part records it); Settings, Help and Privacy built to the outline Jim approved Dec 11 (MERGE.md "Phases to come",
+3. UI): Settings › Syncing by device (no separate Sync panel; long-press ↻ opens it), Settings › Classes with the
+notes switches, Help by task with sync steps per device. Mobile first (iPhone Safari and Android Chrome).
 Out of scope: buddies, friends, group ride, graphs, admin (MR D); data move; Rides Sync's addresses (MR E).
 Files: Sean's worker/src/app.tsx, worker/src/rpz/pages.tsx, public assets; redditpz/index.html and help.html
 (reference).
