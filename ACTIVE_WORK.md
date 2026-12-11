@@ -34,9 +34,7 @@ Full schedule: FEATURES.md.
 
 ## Open questions
 
-- E: dates for the tester waves (the Dec 9 notes had ~Dec 21 / ~Dec 28 / Jan 4, before the move date became Dec 20). (Jim)
-- Name reclaim (MERGE.md "Open plans"): allow claimed duplicates at all, or only after an admin looks? Forced
-  rename or automatic suffix for the loser? Tell friends who listed the loser? (Jim)
+- None.
 
 ## Done this week
 

@@ -177,3 +177,13 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
   air) and may become many, which a picker on one tile page doesn't scale to. Still open for Feature 11: a Challenge as
   a saved search on Sean's class browse page, with progress on top (decide with Sean then). Rule lives in: MERGE.md
   "3. UI"; FEATURES.md C2 and 11.
+- **Dec 11** · Jim · [merge] Tester waves for E: **validators on production Dec 18-19** behind the `testers` gate
+  (`RPZ_SIGNIN` testers, invite link, roles by hand), after a trial import into production; **everyone on Dec 20**
+  (`RPZ_SIGNIN` on, the import run again, beta read-only). Why: the move date became Dec 20, so the Dec 9 waves
+  (~Dec 21 / ~Dec 28 / Jan 4) would leave beta riders nowhere to sync; production (not staging) so validators test
+  Rides Sync v8 and the new Shortcut for real. Cost: E builds the gate; the import must be safe to run twice.
+  Replaces: the Dec 9 wave dates. Rule lives in: MERGE.md "4. Data move".
+- **Dec 11** · Jim · [identity] Name reclaim is not built: leave shared names as built on Sean's site (shared names
+  allowed, Dec 7; the newer Rides Sync sync wins the id and the check, Dec 10). Why: nobody can be locked out there,
+  and the beta (frozen) has no duplicates to carry over. Revisit at the first real case. Plan lives in: MERGE.md
+  "Open plans"; FEATURES.md 2.

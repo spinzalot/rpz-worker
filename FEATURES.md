@@ -17,7 +17,7 @@ Beta freeze from Dec 11: fixes only; new work goes to Sean's site. Session start
 | C1 | Dec 11 ✓ (!61 opened Dec 11) | Phase 3a part 1: front end, core | shared `public/js/rpz.js` (versioned, cached a year); Settings › Syncing by device (long-press ↻ opens it), Classes (follow + per-device notes switches), Account (sign-in, join); full sync in parts (9); Rides Sync handoff on `/programs`; Help by task; Privacy; `GET /profile?progress=0` | L |
 | C2 | Dec 13-15 | Phase 3a part 2: progress pages | Program page Option B (top bar), Challenges pages, progress grid, class lists, hand marks (gray ✓); `challenges.site_program` migration; Challenges on their own `/challenges` and `/challenges/<id>` pages (DECISIONS Dec 11); Rides Sync forwards to the last viewed page | L |
 | D | Dec 16-17 | Phase 3b: social, graphs, beta parity | buddies, friends with the picker, blue check, Saturday ride, Graph ⚡ (Saved power, Strava), Recent rides, Max HR, admin views via Sean's roles, feedback to Discord; Strava tested end to end on staging with a test Strava app (MERGE.md \"Strava test on staging\") | L |
-| E | Dec 18-20 | User migration | import script in Sean's repo (code only; the export never goes into git); staging dry run Dec 18-19; Dec 20 Sean runs it on prod, `RPZ_SIGNIN` on; beta read-only with a banner; Rides Sync VERSION 8 (sourdoughrides addresses) + new Shortcut link; tester-only opening (`RPZ_SIGNIN` testers, invite link, waves) and a trial import into production before testers start, run again at cutover (MERGE.md \"Data move\") | M |
+| E | Dec 18-20 | User migration | import script in Sean's repo (code only; the export never goes into git); staging dry run Dec 18-19; Dec 20 Sean runs it on prod, `RPZ_SIGNIN` on; beta read-only with a banner; Rides Sync VERSION 8 (sourdoughrides addresses) + new Shortcut link; tester-only opening (`RPZ_SIGNIN` testers, invite link): validators on production Dec 18-19, everyone Dec 20; a trial import into production before validators start, run again at cutover (MERGE.md \"Data move\") | M |
 | G | Dec 21-Jan 3 | Polish (small MRs) | Settings/Help wording from riders, Android tuning with Foof, migration fallout | S each |
 | F | ~Dec 28 | Program 30 classes | migration in `migrations-rpz/` that also deletes P30's `buddies_snapshot` row; can ride in G | S |
 
@@ -40,7 +40,7 @@ Attached to the schedule items where it fits (from the Dec 10 docs reorganizatio
 | # | Feature | Goal | Depends on | Size |
 |---|---|---|---|---|
 | 1 | Browser tests: keep them current | Add a section or script per rider-facing change (start from `harness.py`, list it in `run_all.py`) | — | S |
-| 2 | Name reclaim (owner vs a holder without the check) | Plan in MERGE.md "Open plans"; build only after Jim's OK | Jim's answers | M |
+| 2 | Name reclaim (owner vs a holder without the check) | Not built (Jim, Dec 11: leave as built); revisit at the first real case. Plan in MERGE.md "Open plans" | A real case | M |
 | 10 | Timer `#at=` MR | Late joiners start the Sean timer where the group is | Sean deploys `#at=` | S |
 | 11 | Library challenges as filters | Define a challenge by instructor/type/length instead of a class list (e.g. all of Denis's PZ rides); plugs into C2's `/challenges/<id>` pages; consider a Challenge as a saved search on Sean's class browse page (DECISIONS Dec 11) | Sean's DB copy | M |
 | 12 | Strava capacity | Strava raised the app to 999 (Dec 2026); ask for more when connects reach 900 | Connect count (D's admin view) | S |

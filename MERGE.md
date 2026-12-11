@@ -182,13 +182,14 @@ Each phase's full record (branches, commits, Sean's fix-ups, issues): docs/HISTO
 ### 4. Data move (MR E)
 - [ ] Export/transform script + dry run on staging
 - [ ] Count and spot-check
-- [ ] **Tester-only opening** (added to E by Jim, Dec 10; plan from Dec 9, unchanged):
+- [ ] **Tester-only opening** (added to E by Jim, Dec 10; plan from Dec 9; dates set by Jim, Dec 11):
     - **Validator gate:** `RPZ_SIGNIN` gains `testers` (between `off` and `on`): rider routes answer only accounts with a
     `tester` (or `admin`) role in `account_roles`, others 409 "not open yet" with nothing written; an invite link
     (`?rpz=<code>`) sets a cookie that shows the RPZ menu and sign-in. Keep the role in the session at sign-in so the
-    check costs no read. Jim grants roles by hand. Waves: validators (~Dec 21), all imported beta riders (~Dec 28),
-    everyone (Jan 4). Ask Sean where the flag lives so it can change without a deploy.
-    The waves' dates come from before the Dec 10 schedule moved riders to Dec 20: set them in E's plan.
+    check costs no read. Jim grants roles by hand. Waves (Jim, Dec 11): **validators on
+    production Dec 18-19** behind the `testers` gate (after the trial import; they test Rides Sync v8 and the new
+    Shortcut for real), then **everyone on Dec 20** (`RPZ_SIGNIN` on, beta read-only). Ask Sean where the flag lives
+    so it can change without a deploy.
 - [ ] **Trial import into production** (added to E by Jim, Dec 10; plan from Dec 9, unchanged):
     - **Validation needs data:** run the phase 4 import as a trial on production RPZ_DB before validators start (all
     beta riders, so buddies aren't empty), then again at cutover for what changed since; rides and hand marks are
@@ -262,7 +263,11 @@ Sean's worker, merged unless marked B (MR !60, open). Nothing is unaccounted for
 
 ## Open plans
 
-### Synced from Peloton: name reclaim (not built, needs Jim's OK)
+### Synced from Peloton: name reclaim (not built: Jim, Dec 11, leave it as built)
+**Decided Dec 11:** not built. Sean's site already allows shared names (Dec 7) and the newer Rides Sync sync wins the
+Peloton id and the check (Dec 10), so nobody is locked out; the beta is frozen and its data has no duplicates.
+Revisit when an admin sees a real case (D's admin view could list names held by more than one account). The plan
+below is kept for that day; it was written for the beta, where `join` refused a held name.
 Today `join` refuses a name another account holds. Proposal for when the real owner is locked out by an
 unverified holder:
 1. `join` with a name held only by accounts **without the check** succeeds, flagged (`riders.name_claim = 1`); a

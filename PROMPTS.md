@@ -101,7 +101,7 @@ steps; staging dry run Dec 18-19; the Dec 20 run book for Sean (import on prod, 
 redditpz: a read-only switch and a banner pointing to sourdoughrides.com; Rides Sync VERSION 8 pointed at
 sourdoughrides.com (bookmarklet and Shortcut rebuilt; I re-share the Shortcut and give you the new link);
 announcement drafts (Discord, Reddit). Also the tester-only opening and the trial import into production
-(MERGE.md "4. Data move"): propose the wave dates first.
+(MERGE.md "4. Data move"): validators on production Dec 18-19, everyone Dec 20 (Jim, Dec 11).
 Out of scope: schema or API changes beyond what the import needs; new features.
 Start with a short plan before any code. Ask me anything the docs don't settle; don't guess.
 Run the checks in each repo; push to Sean's repo with the commits API only after they pass. Follow the
