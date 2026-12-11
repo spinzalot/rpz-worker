@@ -39,7 +39,7 @@ Full schedule: FEATURES.md.
 ## Done this week
 
 - Dec 11: Max HR from Peloton confirmed (laptop sync). Beta fix: deleting Max/FTP no longer saves a stray
-  digit, empty clears (redditpz ffaec75, on the branch until merged to main)
+  digit, empty clears (redditpz ffaec75, on main Dec 11)
 - Dec 11: MR C1 (!61) opened (shared script, Settings, sync in parts, handoff with a first-sync question, Help, Privacy);
   docs/target/SOURDOUGH.md split into ROUTES, DATA, COSTS
 - Dec 11: Settings and Help outline approved (MERGE.md 3. UI); device types added to FEATURES.md (16)
