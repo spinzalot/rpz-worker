@@ -3,7 +3,7 @@
 The reference for the **current beta** (spinzalot.github.io/redditpz + rpz-worker): how it fits together, where
 code lives, the D1 schema, the API, and how each feature behaves. The beta is frozen from Dec 11 (fixes only); this
 file is also what merge MRs A-E port from. Rules for every task are in CLAUDE.md; deploys, secrets and the Rides
-Sync release steps in docs/beta/OPERATIONS.md; Sean's side in docs/target/SOURDOUGH.md.
+Sync release steps in docs/beta/OPERATIONS.md; Sean's side in docs/target/ (ROUTES.md, DATA.md, COSTS.md).
 
 **Read by section** (grep the heading). Contents: How the pieces fit · Repo layout · Database schema · API ·
 How features behave (Sync, Rides Sync, Saved power, Synced from Peloton, Hand marks, Strava, Max HR, Progress page

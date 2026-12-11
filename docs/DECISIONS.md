@@ -5,7 +5,7 @@ the reason. Search it (grep a date, tag or word); never loaded at startup.
 
 Rules for this file:
 - Newest last. Never change an old entry's decision: add a new entry that says what it replaces.
-- The rule that results from a decision lives in CLAUDE.md, docs/beta/ARCHITECTURE.md, docs/target/SOURDOUGH.md
+- The rule that results from a decision lives in CLAUDE.md, docs/beta/ARCHITECTURE.md, docs/target/ (ROUTES, DATA, COSTS)
   or MERGE.md; the entry here keeps the date, who and why.
 - Open questions live in ACTIVE_WORK.md until answered; then they become an entry here.
 - Entries up to Dec 10, 2026 are the old MERGE.md log, word for word, so their references point to where things

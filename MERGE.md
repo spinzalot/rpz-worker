@@ -1,8 +1,8 @@
 # Merge program: RPZ Challenges → sourdoughrides.com
 
 How the beta moves into Sean's sourdoughrides.com: the goal, how we work in his repo, where each phase stands, and
-the plan for the phases still to come. The target system itself (table and route mapping, response shapes,
-buddies snapshot, figures) is in docs/target/SOURDOUGH.md; decisions and their reasons in docs/DECISIONS.md; the
+the plan for the phases still to come. The target system itself is in docs/target/: ROUTES.md (at a glance, route mapping,
+response shapes, Synced from Peloton), DATA.md (tables, identity, buddies snapshot), COSTS.md (figures); decisions and their reasons in docs/DECISIONS.md; the
 phase-by-phase record in docs/HISTORY.md; dates and sizes in FEATURES.md "Merge schedule"; today's state in
 ACTIVE_WORK.md.
 
@@ -41,7 +41,7 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   tables are there) or Cloudflare's Deployments page. Its Cloudflare preview builds have shown Failed more than once
   (08baeb36, cf9e0a0) without blocking a merge.
 - **A migration in `migrations-rpz/` that adds, retires or changes a challenge's classes must delete that
-  challenge's `buddies_snapshot` row** (docs/target/SOURDOUGH.md §4).
+  challenge's `buddies_snapshot` row** (docs/target/DATA.md §4).
 - Merge cost figures for routes on Sean's worker: in his `worker/`, `npm run measure:rows -- --rpz [--riders 50,300,1000]
   [--only <text>] [--plan] [--sql "…"]` seeds a throwaway local RPZ_DB per rider count and prints rows read/written and
   plans for every RPZ route (scenarios in `scripts/lib/measure-rpz.ts`, pinned by `test/measure-rpz.test.ts`; ~30 s).
@@ -49,6 +49,19 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
   [--plan]` (this repo; also prints the buddies snapshot size; needs `npm ci` in Sean's worker first).
 - Port check: `node --experimental-strip-types scripts/compare-match-port.ts <Sean's worker dir> [files]` compares this
   repo's match.ts/dates.ts with the merged copies on random input (exit 1 on any difference). Rerun after editing either.
+
+## Target docs: reading map
+
+docs/target/ is read by section, never whole. Sections keep the old SOURDOUGH.md numbers.
+
+| MR | Read |
+|---|---|
+| A Synced from Peloton | ROUTES §1, §3 (sync, friends), §5; COSTS §6 |
+| B Strava | ROUTES §1, §3 (route mapping, conventions); DATA §2 (`strava_links`, encryption); COSTS §6 |
+| C Front end, core | ROUTES §3 (2a shapes, Synced from Peloton as built), "Phases to come" below |
+| D Social, graphs | ROUTES §3 (2b shapes, follow-ups, picker, Synced from Peloton, Strava as built); DATA §4; "Strava test on staging" below |
+| E User migration | DATA §2, §4; ROUTES §3 (Synced from Peloton and Strava as built: columns, `sealToken`), §5 |
+| F Program 30 | DATA §4 (the snapshot delete rule) |
 
 ## Merge board
 
@@ -69,13 +82,13 @@ private (never copy its data into these public repos).
 
 | Phase | Holds | State | Details |
 |---|---|---|---|
-| 1 Schema | Rider tables in `RPZ_DB` (`migrations-rpz/0003_challenges.sql`, `0004_riders.sql`) | **!53 merged Dec 7** with Sean's review changes | SOURDOUGH §2; `merge/mr-01-rider-tables.md` |
-| 2a Rider routes | Profile, join, settings, challenge view, progress, sync in 500-ride parts, hand marks, saved power, `/power-on` | **!54 merged Dec 8** (bdb1e4de), live on staging | SOURDOUGH §3; `merge/mr-02a-rider-routes.md` |
-| 2a follow-up | RPZ scenarios in `npm run measure:rows` | **!55 merged Dec 8** (2d6cf035) | SOURDOUGH §6; `merge/mr-02a1-rpz-measure-rows.md` |
-| 2b Social | Buddies (entry updates), friends, group ride | **!56 merged Dec 9** (cb362faf) | SOURDOUGH §3, §4; `merge/mr-02b-buddies-friends-group-ride.md` |
-| 2b follow-ups | Snapshot size guard, RSVP retention, friend picker | **!57 merged Dec 9** (9008c0f7) | SOURDOUGH §3; `merge/mr-02c-2b-followups.md` |
-| A (2c-2) | Synced from Peloton (server) | **!59 merged Dec 10** (37c53812) | SOURDOUGH §3, §5; `merge/mr-2c2-synced-from-peloton.md` |
-| B (2c) | Strava Connect + port checklist | **!60 merged Dec 11** (40a1d971) with Sean's fix 1a24774a; follow-ups in his issue #61 | SOURDOUGH §3; `merge/mr-2c-strava.md`; port checklist below |
+| 1 Schema | Rider tables in `RPZ_DB` (`migrations-rpz/0003_challenges.sql`, `0004_riders.sql`) | **!53 merged Dec 7** with Sean's review changes | DATA §2; `merge/mr-01-rider-tables.md` |
+| 2a Rider routes | Profile, join, settings, challenge view, progress, sync in 500-ride parts, hand marks, saved power, `/power-on` | **!54 merged Dec 8** (bdb1e4de), live on staging | ROUTES §3; `merge/mr-02a-rider-routes.md` |
+| 2a follow-up | RPZ scenarios in `npm run measure:rows` | **!55 merged Dec 8** (2d6cf035) | COSTS §6; `merge/mr-02a1-rpz-measure-rows.md` |
+| 2b Social | Buddies (entry updates), friends, group ride | **!56 merged Dec 9** (cb362faf) | ROUTES §3, DATA §4; `merge/mr-02b-buddies-friends-group-ride.md` |
+| 2b follow-ups | Snapshot size guard, RSVP retention, friend picker | **!57 merged Dec 9** (9008c0f7) | ROUTES §3; `merge/mr-02c-2b-followups.md` |
+| A (2c-2) | Synced from Peloton (server) | **!59 merged Dec 10** (37c53812) | ROUTES §3, §5; `merge/mr-2c2-synced-from-peloton.md` |
+| B (2c) | Strava Connect + port checklist | **!60 merged Dec 11** (40a1d971) with Sean's fix 1a24774a; follow-ups in his issue #61 | ROUTES §3; `merge/mr-2c-strava.md`; port checklist below |
 | C, D (3a, 3b) | Front end on Sean's site | Scheduled Dec 13-17 | Below |
 | E | User migration | Scheduled Dec 18-20 | Below; "Data migration" |
 | F, G | Program 30 classes; polish | Scheduled ~Dec 28; Dec 21-Jan 3 | FEATURES.md |
@@ -208,7 +221,7 @@ Each phase's full record (branches, commits, Sean's fix-ups, issues): docs/HISTO
 - **Rollback:** keep the beta running read-only for 2 weeks; if the merged site fails, switch the
   beta back to read-write and point riders back (no data written on Sean's side is lost: re-export).
 - Table mapping, identity rules and Sean's data rules (ISO `added_on`, NOCASE usernames, encrypted Strava tokens,
-  no self-friend rows): docs/target/SOURDOUGH.md §2. Synced-from-Peloton columns: SOURDOUGH §5.
+  no self-friend rows): docs/target/DATA.md §2. Synced-from-Peloton columns: docs/target/ROUTES.md §5.
 
 ## Port checklist
 

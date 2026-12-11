@@ -29,7 +29,7 @@ class's target-zone graph. It is free. Two tracks:
 |---|---|
 | What's current, blockers | ACTIVE_WORK.md (already loaded) |
 | Choosing or planning work | FEATURES.md |
-| Sean's repo, any merge MR, the data move | MERGE.md, then the docs/target/SOURDOUGH.md sections its reading map names |
+| Sean's repo, any merge MR, the data move | MERGE.md, then the docs/target/ sections its reading map names |
 | Beta worker: schema, API, sync, matching, Synced from Peloton, power | docs/beta/ARCHITECTURE.md (by section) |
 | Deploys, secrets, Rides Sync release and Shortcut link, limits | docs/beta/OPERATIONS.md |
 | "Why did we decide X?" | docs/DECISIONS.md (grep) |
@@ -71,7 +71,7 @@ PROMPTS.md holds Jim's session starters; edit it, don't read it for context.
 4. Update the docs, each fact in its one home, then commit and push:
    - status, next step, waiting on, open questions → ACTIVE_WORK.md (first; keep it under 3 KB)
    - new or finished feature → FEATURES.md (+ docs/HISTORY.md) · merge progress → MERGE.md
-   - built on Sean's side → docs/target/SOURDOUGH.md · a decision and its reason → docs/DECISIONS.md
+   - built on Sean's side → docs/target/ (ROUTES, DATA or COSTS) · a decision and its reason → docs/DECISIONS.md
    - beta behaviour, schema, API → docs/beta/ARCHITECTURE.md · procedure, version, link → docs/beta/OPERATIONS.md
    - this file changes only when a rule applies to every task.
 5. Commits: redditpz as `spinzalot <spinzalot88@gmail.com>`; end every commit with the Co-Authored-By and

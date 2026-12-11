@@ -51,7 +51,7 @@ end-of-session steps in CLAUDE.md.
 
 ## C. Merge phase 3a: front end, core, Dec 13-15
 ```
-Merge MR C. Read MERGE.md, then docs/target/SOURDOUGH.md §3 and docs/DECISIONS.md Dec 5 (mockup answers) and
+Merge MR C. Read MERGE.md, then docs/target/ROUTES.md §3 and docs/DECISIONS.md Dec 5 (mockup answers) and
 Dec 8 (UI phase); redditpz/CLAUDE.md applies. This is MR C of the Dec 10 schedule.
 Goal: a rider on sourdoughrides.com can sign in, sync, and see their progress the way the beta shows it.
 In scope: Programs and Challenges pages matching the mockup Sean approved
@@ -63,7 +63,6 @@ notes switches, Help by task with sync steps per device. Mobile first (iPhone Sa
 Out of scope: buddies, friends, group ride, graphs, admin (MR D); data move; Rides Sync's addresses (MR E).
 Files: Sean's worker/src/app.tsx, worker/src/rpz/pages.tsx, public assets; redditpz/index.html and help.html
 (reference).
-First do the SOURDOUGH.md split (FEATURES.md "Docs upkeep").
 Start with a short plan before any code. Ask me anything the docs don't settle; don't guess.
 Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Follow the
 end-of-session steps in CLAUDE.md, and draft the MR text, but don't open the MR until I say so.
@@ -72,13 +71,13 @@ Run `/mr-ready` before drafting the MR text.
 
 ## D. Merge phase 3b: social, graphs, beta parity, Dec 16-17
 ```
-Merge MR D. Read MERGE.md, then docs/target/SOURDOUGH.md §3 and §4; redditpz/CLAUDE.md applies.
+Merge MR D. Read MERGE.md, then docs/target/ROUTES.md §3 and DATA.md §4; redditpz/CLAUDE.md applies.
 This is MR D of the Dec 10 schedule.
 Goal: everything else a beta rider uses works on sourdoughrides.com, so the Dec 20 move loses nothing.
 In scope: buddies ("Also needs it"), friends with search and the picker, the blue check ("synced from this
 Peloton account"), the Saturday group ride card (countdown, RSVPs, Discord links), Graph ⚡ (Saved power and
 Strava), Recent rides, Max HR; Jim's admin views (sign-ups and methods, who has connected Strava) behind Sean's
-account_roles admin role and /rpz/admin; feedback to a Discord channel (SOURDOUGH §2). Close every "coming in D" line
+account_roles admin role and /rpz/admin; feedback to a Discord channel (docs/target/DATA.md §2). Close every "coming in D" line
 on MR B's port checklist. Help topics for each, to the outline.
 Out of scope: data move, new features the beta doesn't have.
 Files: Sean's worker/src/app.tsx, worker/src/rpz/*, public assets; redditpz/index.html (reference).
@@ -90,7 +89,7 @@ Run `/mr-ready` before drafting the MR text.
 
 ## E. User migration, Dec 18-20
 ```
-Merge MR E. Read MERGE.md ("Data migration", "Phases to come"), then docs/target/SOURDOUGH.md §2, §4, §5, and
+Merge MR E. Read MERGE.md ("Data migration", "Phases to come"), then docs/target/DATA.md §2, §4, ROUTES.md §5, and
 docs/beta/OPERATIONS.md "Releasing Rides Sync". This is MR E of the Dec 10 schedule.
 Goal: beta riders move to sourdoughrides.com on Sun Dec 20 with no re-sync.
 In scope: an import script in Sean's repo (code only: the export never goes into git or chat) that maps rider_id
@@ -110,7 +109,7 @@ Run `/mr-ready` before drafting the MR text.
 
 ## G. Polish after the move, Dec 21-Jan 3 (one per session)
 ```
-Merge MR G. Read MERGE.md, then the docs/target/SOURDOUGH.md section for the area.
+Merge MR G. Read MERGE.md, then the docs/target/ section for the area (MERGE.md "Target docs: reading map").
 This is MR G of the Dec 10 schedule: one small fix per MR.
 Goal: <one of: Settings/Help wording from riders' questions | Android tuning with Foof | migration fallout> —
 I'll paste the riders' reports.
@@ -123,7 +122,7 @@ Run `/mr-ready` before drafting the MR text.
 
 ## F. Program 30 classes on Sean's worker, ~Dec 28
 ```
-Merge MR F. Read MERGE.md, then docs/target/SOURDOUGH.md §4 and docs/beta/ARCHITECTURE.md "Database schema"
+Merge MR F. Read MERGE.md, then docs/target/DATA.md §4 and docs/beta/ARCHITECTURE.md "Database schema"
 (how the beta builds class keys).
 This is MR F of the Dec 10 schedule.
 Goal: Program 30 (9 weeks, starts Mon Jan 4, 2027) is the current Program on sourdoughrides.com on Jan 4.
@@ -154,7 +153,7 @@ Follow the end-of-session steps in CLAUDE.md.
 
 ## Feature 11: Library challenges as filters
 ```
-Feature 11. Read docs/beta/ARCHITECTURE.md "Database schema" and "Sync", and docs/target/SOURDOUGH.md §2.
+Feature 11. Read docs/beta/ARCHITECTURE.md "Database schema" and "Sync", and docs/target/DATA.md §2.
 Goal: define a library Challenge by rules (instructor, type, length, date range) instead of a hand
 list, e.g. "all of Denis's PZ rides", tested against a copy of Sean's class data.
 In scope: challenge definition format, how classes get materialized (and added_on/full_owed), admin flow.
@@ -166,7 +165,7 @@ Follow the end-of-session steps in CLAUDE.md.
 
 ## Feature 12: Strava capacity
 ```
-Feature 12. Read docs/beta/ARCHITECTURE.md "Hand marks, Strava, Max HR" and docs/target/SOURDOUGH.md §2 (Strava).
+Feature 12. Read docs/beta/ARCHITECTURE.md "Hand marks, Strava, Max HR" and docs/target/DATA.md §2 and ROUTES.md "Strava as built".
 Goal: when Strava connects reach 900, ask Strava to raise Jim's app above its 999 athletes (MR B kept Jim's app,
 moving its callback domain to sourdoughrides.com on Dec 20).
 In scope: the application text, screenshots list, privacy/brand checks.
@@ -177,7 +176,7 @@ Follow the end-of-session steps in CLAUDE.md.
 
 ## Feature 13: Program Designer
 ```
-Feature 13. Read MERGE.md and docs/target/SOURDOUGH.md §1.
+Feature 13. Read MERGE.md and docs/target/ROUTES.md §1.
 Goal: an admin tool that drafts a 6/9-week program (TSS ramp, class types, instructor/language mix,
 recency vs past programs) with locked slots and alternatives, exporting a Program and Reddit post text.
 In scope: design and a first working draft against Sean's per-class data.

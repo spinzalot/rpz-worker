@@ -23,9 +23,9 @@ Beta freeze from Dec 11: fixes only; new work goes to Sean's site. Session start
 ### Docs upkeep
 
 Attached to the schedule items where it fits (from the Dec 10 docs reorganization):
-- **C** (first, before building): split docs/target/SOURDOUGH.md into `DATA.md` (§2, §4), `ROUTES.md` (§1, §3, §5)
-  and `COSTS.md` (§6) under docs/target/: it is past its 18 KB split point now that A and B are in. Update the
-  reading map, MERGE.md links and the C-F prompts in the same commit. Also: if sessions read redditpz/index.html
+- **C** ✓ Dec 11: docs/target/SOURDOUGH.md split into `ROUTES.md` (§1, §3, §5), `DATA.md` (§2, §4) and `COSTS.md`
+  (§6); the reading map moved to MERGE.md "Target docs: reading map"; SOURDOUGH.md is a pointer for old references.
+  ROUTES.md is already 18 KB: split §3 by MR (as built) when C's routes land. Also: if sessions read redditpz/index.html
   whole (about 70k tokens) despite redditpz/CLAUDE.md's rule, add a PreToolUse hook that refuses a Read of
   index.html or help.html without a line range.
 - **E** (with Rides Sync v8): move docs/beta/OPERATIONS.md "Releasing Rides Sync" into its own `docs/RIDES_SYNC.md`,
@@ -45,7 +45,7 @@ Attached to the schedule items where it fits (from the Dec 10 docs reorganizatio
 | 12 | Strava capacity | Strava raised the app to 999 (Dec 2026); ask for more when connects reach 900 | Connect count (D's admin view) | S |
 | 13 | Program Designer | Admin tool to draft 6/9-week programs (TSS ramp, recency, instructors) | Sean's per-class data, after merge | L |
 | 14 | Early-bird Saturday ride | Second group ride slot | Demand | S |
-| 15 | Strava follow-ups (Sean's issue #61) | State bound to the session, per-account throttle, revoke in waitUntil, one athlete on two accounts, small items (docs/target/SOURDOUGH.md "Strava as built") | Sean says who builds them | S-M |
+| 15 | Strava follow-ups (Sean's issue #61) | State bound to the session, per-account throttle, revoke in waitUntil, one athlete on two accounts, small items (docs/target/ROUTES.md "Strava as built") | Sean says who builds them | S-M |
 | 16 | Device types | Note the kind of device each sign-in comes from (iPhone/iPad, Android, computer; from the browser at sign-in, one write, no extra round trip) and show admins how many riders use each, to guide Help and sync testing. Privacy page names it when it ships | Sign-in on Sean's site, admin page (D) | S |
 
 ## Deferred

@@ -31,6 +31,6 @@ Pushing to `main` tests, migrates and deploys (Cloudflare Workers Builds).
 | [PROMPTS.md](PROMPTS.md) | Session starters |
 | [docs/beta/ARCHITECTURE.md](docs/beta/ARCHITECTURE.md) | The beta: layout, schema, API, how features behave |
 | [docs/beta/OPERATIONS.md](docs/beta/OPERATIONS.md) | Deploys, secrets, Rides Sync releases |
-| [docs/target/SOURDOUGH.md](docs/target/SOURDOUGH.md) | The target system on sourdoughrides.com |
+| [docs/target/](docs/target/) | The target system on sourdoughrides.com: ROUTES.md, DATA.md, COSTS.md |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions and their reasons |
 | [docs/HISTORY.md](docs/HISTORY.md) | What happened when; [merge/](merge/) holds the MR texts |

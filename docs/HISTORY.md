@@ -5,7 +5,7 @@ were later replaced, and where the project came from.
 
 **Search, don't read whole** (grep an MR number, commit id, date or feature name).
 **Not current:** replaced statements appear here on purpose. Today's rules live in CLAUDE.md,
-docs/beta/ARCHITECTURE.md, docs/target/SOURDOUGH.md and MERGE.md; reasons in docs/DECISIONS.md.
+docs/beta/ARCHITECTURE.md, docs/target/ and MERGE.md; reasons in docs/DECISIONS.md.
 Text moved here word for word keeps its old references: "above", "below" and "in MERGE.md" point to the
 old MERGE.md, whose parts now live in docs/target/SOURDOUGH.md, docs/DECISIONS.md and here.
 Other history: MR texts in `merge/`, finished session prompts in docs/PROMPTS_ARCHIVE.md.
