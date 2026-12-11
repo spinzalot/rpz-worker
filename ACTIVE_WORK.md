@@ -33,14 +33,13 @@ Full schedule: FEATURES.md.
 
 ## Open questions
 
-- Beta Strava: reword a refused connect (strava.ts token()) so no number shows? Not urgent (docs/beta/ARCHITECTURE.md). (Jim)
 - E: dates for the tester waves (the Dec 9 notes had ~Dec 21 / ~Dec 28 / Jan 4, before the move date became Dec 20). (Jim)
 - Name reclaim (MERGE.md "Open plans"): allow claimed duplicates at all, or only after an admin looks? Forced
   rename or automatic suffix for the loser? Tell friends who listed the loser? (Jim)
 
 ## Done this week
 
-- Dec 11: Beta fix live: every rider can connect Strava (redditpz 6e023a3)
+- Dec 11: Beta fix live: every rider can connect Strava (redditpz 6e023a3); a refused connect shows no number
 - Dec 11: MR B (!60, Strava) merged (Sean's fix 1a24774a); `/mr-ready` added
 - Dec 10: MR A (!59, Synced from Peloton on Sean's worker) merged; MR B (!60, Strava) opened
 - Dec 10: Synced from Peloton live in the beta with Sean's Dec 10 rules (Rides Sync v7, Dec 10 Shortcut link)

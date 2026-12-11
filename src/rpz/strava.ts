@@ -18,7 +18,10 @@ async function token(env: StravaEnv, params: Record<string, string>, fetcher: ty
     body: new URLSearchParams({ ...params, client_id: env.STRAVA_CLIENT_ID, client_secret: env.STRAVA_CLIENT_SECRET }),
   });
   const body = await res.json<Record<string, unknown>>().catch(() => ({} as Record<string, unknown>));
-  if (!res.ok) throw new UserError('Strava sign-in failed: ' + (body.message || res.status));
+  // Never pass Strava's own words on: a refusal at the app's athlete limit can name a number, and riders never see one.
+  if (!res.ok) throw new UserError(params.grant_type === 'authorization_code'
+    ? "Strava couldn't connect right now. Try again later."
+    : "Strava couldn't sign you in right now. Try again later, or connect Strava again in Settings ⚙.");
   return body as { access_token: string; refresh_token: string; expires_at: number; athlete?: { id: number; firstname?: string; lastname?: string } };
 }
 

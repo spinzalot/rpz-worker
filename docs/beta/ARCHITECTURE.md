@@ -140,8 +140,8 @@ Indexes that matter: `classes_by_key`, `classes_by_added`, `classes_by_air`, `cl
 ### Hand marks, Strava, Max HR
 - **Strava**: Jim's Strava app allows 999 athletes (raised Dec 2026); never show riders a limit or a number. At 900
   connects, ask Strava for more. Connect is open to every rider since Dec 11 (redditpz 6e023a3): no gate in the page
-  and no cap in the worker. If Strava refuses a connect, the page shows "Strava sign-in failed: " + Strava's own
-  message (strava.ts token()); not yet reworded to a plain no-number message (ACTIVE_WORK.md open question).
+  and no cap in the worker. A refused token call never passes Strava's words on (strava.ts token(), Dec 11):
+  connect → "Strava couldn't connect right now. Try again later."; refresh → "Strava couldn't sign you in right now…".
   App rate limits (shared by all riders; noted Dec 8): overall 600 / 15 min, 6,000 / day; reads (GETs) 300 / 15 min,
   3,000 / day. Cost in reads: Graph ⚡ from a class = 2 (activity search + streams); Recent rides = 1 per page of 10,
   graphing one = 1; Connect = 1. Token refreshes and deauthorize are POSTs (overall only). Saved Peloton power is used
