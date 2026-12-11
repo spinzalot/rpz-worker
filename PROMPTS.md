@@ -34,41 +34,6 @@ Start with a short plan before any code. Follow the end-of-session steps in CLAU
 
 Every merge prompt ends with the same limits, written out in full so each one pastes on its own.
 
-## Beta fix: Strava open to every rider (Strava raised the app to 999), Dec 11
-```
-Read docs/beta/ARCHITECTURE.md "Hand marks, Strava, Max HR"; redditpz/CLAUDE.md applies (Help/Privacy/What's new). This is a beta fix allowed under the Dec 11 freeze.
-Goal: Strava raised Jim's Strava app's limit from 10 to 999 athletes, so every beta rider can now connect Strava.
-Riders must never see a limit or a number (no "10", no "999", no "pending Strava expansion"). Jim watches the count
-and asks Strava for more at 900.
-In scope (redditpz):
-- Start from commit 7d0bd11 on redditpz branch claude/modest-pascal-ul86x9 (built Dec 8, never merged): it already
-  opens Connect for every rider, says "Strava off" in the summary, and updates tests/app_power.py, Help and What's
-  new. Cherry-pick it onto main and resolve the help.html conflict (its What's new entry is dated Tue, Dec 8: move
-  it under today's date). Then check it against every point below and finish what it misses (its h-graphs data-k
-  still has "strava limit, strava seats").
-- index.html renderStrava(): drop `pending` (Connect grayed out for non-admins) and its "Pending Strava expansion"
-  text; every signed-in rider gets the working Connect with Strava button. The Settings › Graphs summary line
-  (updateSetSummaries, `sumGraphs`) says "Strava off" instead of "Strava pending" when not connected. Remove the
-  "10 riders" comment.
-- What happens if Strava ever refuses a connect (its limit reached): check how connectStrava's return path
-  (stravaConnect action) shows the error today; it must read as a plain "Strava couldn't connect right now, try
-  again later" kind of message with no number. Ask me before changing worker code for it.
-- help.html: the Graphs topic (h-graphs) and Settings topic: no "pending", no limit; data-k drops "pending, strava
-  expansion, strava limit, 10 riders" and keeps words riders search for (strava, connect strava). New What's new
-  entry under today's date (move `open` to it): every rider can now connect Strava. Older What's new entries stay
-  as they were (history).
-- tests/app_power.py asserts the grayed-out button and "Pending Strava expansion": update it to check every rider
-  (admin or not) gets an enabled Connect button and no limit text; run python3 tests/run_all.py.
-- grep both repos' rider-facing files (index.html, help.html, privacy.html) for "10 riders", "pending", "expansion",
-  "limit" near Strava; nothing may remain. privacy.html changes only if it mentions the limit.
-- rpz-worker: no server cap exists in the beta (check src/rpz/strava.ts and api.ts stravaConnect to confirm);
-  admin Strava list stays as is.
-Out of scope: Sean's worker (MR !60 already has the 999 cap and no rider-facing number), the merged UI.
-Plan briefly first. Commit redditpz as spinzalot <spinzalot88@gmail.com>, push to main only after I say so (it
-deploys the live beta in ~1 min); then follow the end-of-session steps in CLAUDE.md (the Strava line in docs/beta/ARCHITECTURE.md says this
-fix is not done yet).
-```
-
 ## Settings and Help outline (no MR), Dec 12
 ```
 Settings and Help outline. Read MERGE.md "Phases to come" (3. UI); redditpz/CLAUDE.md applies.
