@@ -15,8 +15,8 @@ Every MR to Sean's worker runs `/mr-ready` before its MR text (docs/DECISIONS.md
 
 ## Next
 
-- **C1** · MR !61: Sean fixed both blockers (79ea945d); waiting on his merge. Its 6 non-blocking findings are
-  C2's first commit
+- **C1** · MR !61: Sean's re-review (Dec 11) found 2 more blockers; he fixed both (f61948ab); waiting on his
+  merge. His non-blocking findings: C2's first commit. C2 merges onto f61948ab (version hash only; tests pass)
 - **C2** · Progress pages built and pushed (`claude/rpz-c2-progress-pages`, 337abf6f; ROUTES "MR C2 as built");
   next: Jim's go → MR text (`merge/mr-c2-progress-pages.md`, notes in ROUTES), then open the MR
 

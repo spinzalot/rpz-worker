@@ -126,6 +126,10 @@ docs/target/SOURDOUGH.md; current phase status is in MERGE.md.
       between programs (beta behaviour); the handoff dropped before the sync went through; a crafted link could tie
       a not-yet-synced account to another Peloton id (now a one-tap question); signed-out Settings closed; the
       result card unstyled on /programs. Every `if` in rpz.js broken once: 141 of 141 caught (the first pass's 5 misses: a `/me`-failure bug, two untested paths, a stub flaw). As built: docs/target/ROUTES.md "MR C1 as built".
+- [x] **!61 re-review (Dec 11):** 2 blockers (Stop syncing dropped the id, so a rider who kept their old name was
+      refused every later sync; the page refused the take-back before the server could decide). Sean fixed both in
+      **f61948ab** (forget keeps `lost_peloton_user_id`; profile carries `lostPelotonUserId`). C2 merges onto it
+      with only the `RPZ_JS_VERSION` conflict.
 
 ### MR C2 (front end, part 2)
 - [x] **C2 built (Dec 11):** on `claude/rpz-c2-progress-pages`, three commits on !61's 79ea945d: **caa71e0c** (the 6
