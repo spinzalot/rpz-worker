@@ -35,7 +35,7 @@ Contents: §1 At a glance · §3 Routes and response shapes · §5 Synced from P
   `STRAVA_TOKEN_KEY`, random IV, account id + column as associated data; the data move seals the beta's with
   `sealToken`); connect = `GET /strava/start` → Strava → `/strava/callback` (state cookie) →
   `/settings#rpz=strava-<outcome>`; cap `STRAVA_MAX_ATHLETES` 999; `/delete` and disconnect revoke at Strava.
-  `STRAVA_CLIENT_ID` stays empty in production (routes 503) until Dec 20; staging gets a test app (MERGE.md).
+  `STRAVA_CLIENT_ID` stays empty in production (routes 503) until Dec 20; staging uses Jim's app in a test window (MERGE.md).
 
 ## §3 Routes and response shapes
 

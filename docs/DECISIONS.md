@@ -187,3 +187,8 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
   allowed, Dec 7; the newer Rides Sync sync wins the id and the check, Dec 10). Why: nobody can be locked out there,
   and the beta (frozen) has no duplicates to carry over. Revisit at the first real case. Plan lives in: MERGE.md
   "Open plans"; FEATURES.md 2.
+- **Dec 11** · Jim · [merge] No test Strava app: staging uses Jim's app (298650) for a short test window, with the
+  callback domain switched to the staging host and back to `spinzalot.github.io`. Why: a new developer app needs a
+  second, paid Strava account; the callback domain only matters to new connects, so beta riders already connected
+  keep working. Staging disconnect/delete also end that athlete's beta connection; E's dry run refreshes only Jim's
+  token. Replaces: Dec 10 "separate test Strava app". Plan lives in: MERGE.md "Strava test on staging".
