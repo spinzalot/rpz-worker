@@ -40,11 +40,11 @@ built · §5 Synced from Peloton on Sean's side · §6 Cost figures
 - **Synced from Peloton (MR A, !59, merged Dec 10):** `riders.peloton_user_id` + `synced_on` (beta `verified_on`),
   rule `pelotonCheck` in `riders.ts`; sync answers `peloton: {status, notice}`; lists carry `synced`; friend search
   answers `[{username, synced}]`; picker choices `{id, joined, rides, synced}`; snapshot entries carry `s`.
-- **Strava (MR B, !60, open):** `src/rpz/strava.ts` + `strava-api.ts`; tokens sealed AES-GCM (secret
+- **Strava (MR B, !60, merged Dec 11):** `src/rpz/strava.ts` + `strava-api.ts`; tokens sealed AES-GCM (secret
   `STRAVA_TOKEN_KEY`, random IV, account id + column as associated data; the data move seals the beta's with
   `sealToken`); connect = `GET /strava/start` → Strava → `/strava/callback` (state cookie) →
   `/settings#rpz=strava-<outcome>`; cap `STRAVA_MAX_ATHLETES` 999; `/delete` and disconnect revoke at Strava.
-  `STRAVA_CLIENT_ID` stays empty (routes 503) until the Strava app's callback domain moves on Dec 20.
+  `STRAVA_CLIENT_ID` stays empty in production (routes 503) until Dec 20; staging gets a test app (MERGE.md).
 
 ## §2 Data: tables and identity
 
@@ -178,7 +178,7 @@ built · §5 Synced from Peloton on Sean's side · §6 Cost figures
   1,000 riders ≈ 90k rows read plus ≈ 1.2M once.
 - `measure-rpz.ts` scenarios may have a `teardown` (puts back ids and names); `rows-read-d1.ts` records writes too.
 
-### Strava as built (MR B, !60, open)
+### Strava as built (MR B, !60, merged Dec 11 as 40a1d971)
 - Jim's choices (Dec 11): the cap is **999** on the server (`STRAVA_MAX_ATHLETES`, nobody exempt), **Strava's own
   limit for Jim's app (raised to 999)**; a refusal from Strava comes back as `strava-full` too. **No number is shown
   to riders.** Jim watches the count and asks Strava for more at **900**, then raises `STRAVA_MAX_ATHLETES` with it; connect is a **server round trip**
@@ -193,7 +193,13 @@ built · §5 Synced from Peloton on Sean's side · §6 Cost figures
   sport, power, hr, classId, classTitle, lengthMin}]}`), `GET /strava/activity/:id?len=` (was `rideTraces`' Strava
   part; `{id, ftp, watts, heartrate, cadences}`). Power answers `{id, name, start, avgWatts, cadence, hr, ftp, watts,
   heartrate, cadences}` as the beta did. Errors `{error}` with 409 (not connected, access removed), 404, 429, 502,
-  503 (not set up). Profile rider adds `strava: {connected, name?, ftp?}`.
+  503 (not set up, **disconnect included**: it answers 503 before the unlink). Profile rider adds `strava: {connected,
+  name?, ftp?}`.
+- **Strava's refusals (Sean's fix in !60, 1a24774a):** 401, a refresh Strava refuses (400/401) or a token that
+  won't open (key changed) → 409 "Connect Strava again"; 429 → 429; 404 → 404; others and timeouts (10 s) → 502.
+  On the code trade only Strava's athlete limit (`errors[].field` "limit", or a message naming athletes; never a
+  429, not any other 403) means `strava-full`; a 429 or a bad secret is `strava-failed`. A callback whose write
+  throws revokes the token it was just given. Power prefers an activity with power over a closer one without.
 - **The UI phase (D):** Settings › Graphs reads `profile.rider.strava`; Connect is a plain link to
   `/rpz/api/strava/start` (`?mobile=1` on touch); Settings reads `#rpz=strava-…` for the toast; `strava-full` gets a
   message with no number and no "pending expansion" wording (no count is sent: it would read every link on each
@@ -204,9 +210,16 @@ built · §5 Synced from Peloton on Sean's side · §6 Cost figures
   associated data); **the data move (E) seals the beta's plaintext tokens with `sealToken(key, account_id, column,
   token)`** for the new account id, and copies athlete id, name, FTP, expiry, `connected_on`. No key rotation: a new
   key means every rider reconnects.
-- Figures: profile and every route answering with it +2 rows (1,356 → 1,358); start 15, callback 29, disconnect 58,
+- Figures: profile and every route answering with it +2 rows (+1 for an account without a link; 1,356 → 1,358); start 15, callback 29, disconnect 58,
   power 5 (6 with a refresh), recent 37, activity 5. Traces CPU 0.7 ms (45 min) / 2.7 ms (4 h):
-  `scripts/bench-strava-traces.ts` in Sean's repo.
+  `scripts/bench-strava-traces.ts` in Sean's repo (measured Dec 10).
+- **Follow-ups (Sean's issue #61, open; none blocked the merge):** bind the OAuth state to the session (HMAC of the
+  session hash, or a `__Host-` cookie); a per-account throttle on the Strava GETs (the app's shared limit is about
+  100 per 15 min, 1,000 a day), or a short cache on `/recent`; revoke in `executionCtx.waitUntil` instead of making
+  disconnect and `/delete` wait (up to two calls at 10 s); `strava_links.athlete_id` isn't unique (one athlete on two
+  accounts: a disconnect revokes both); `recentClassesQuery` `limit(500)` with no ORDER BY; the `stravaCfg` cast
+  around `Env`; no key id on sealed tokens. Review nits not in #61: traces past the ride's end carry the last reading
+  as a flat tail; revoke failures aren't logged. Who builds them: ask Sean (ACTIVE_WORK.md).
 
 ## §4 Buddies snapshot as built
 

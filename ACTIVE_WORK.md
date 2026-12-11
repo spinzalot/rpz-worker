@@ -3,20 +3,18 @@
 <!-- Always loaded (imported by CLAUDE.md): keep under 3 KB. Update at the end of every session.
      Done items older than a week move to docs/HISTORY.md; answered questions become docs/DECISIONS.md entries. -->
 
-As of Thu Dec 10, 2026 (MR states checked on GitLab).
+As of Fri Dec 11, 2026 (MR states checked on GitLab).
 
 **Mode:** beta freeze from Dec 11: fixes only in the beta; new work goes to Sean's site. Riders move to
 sourdoughrides.com on Sun Dec 20; Program 30 starts Mon Jan 4, 2027.
 
 ## Now
 
-**B · MR 2c Strava Connect** on Sean's worker: **!60 opened Dec 10**, no action from Sean yet (branch
-`claude/rpz-strava`, 1938ddcc). Next step: answer Sean's review when it comes (MERGE.md, docs/target/SOURDOUGH.md §3
-"Strava as built", `merge/mr-2c-strava.md`).
+Beta fix: Strava open to every rider (PROMPTS.md; built Dec 8 as redditpz 7d0bd11, never merged: start from it).
+Every MR to Sean's worker now runs `/mr-ready` before its MR text (docs/DECISIONS.md, Dec 11).
 
 ## Next
 
-- Beta fix: Strava open to every rider (PROMPTS.md; built Dec 8 as redditpz 7d0bd11, never merged: start from it)
 - Settings and Help outline for Jim to mark up (Dec 12, no MR)
 - **C** · Front end, core (Dec 13-15); first split docs/target/SOURDOUGH.md (FEATURES.md "Docs upkeep")
 
@@ -26,8 +24,8 @@ Full schedule: FEATURES.md.
 
 | Feature | Goal | Waiting on | Size |
 |---|---|---|---|
-| MR B (!60) Strava Connect | Review and merge | Sean | — |
-| Strava test on staging | Test Strava app (callback = staging host); then staging vars/secrets after !60 | Jim, then Sean | S |
+| Strava test on staging | Jim makes the test Strava app (callback = staging host); then Sean sets the staging vars/secrets (!60 merged) | Jim, then Sean | S |
+| Strava follow-ups (#61) | Sean's issue from the !60 review (FEATURES.md 15) | Sean: who builds them | S-M |
 | Synced from Peloton: beta test | Beta riders update Rides Sync (Dec 10 Shortcut link is in) and sync; check blue checks and a real Peloton rename | Beta riders | S |
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Max HR from Peloton | Confirm Peloton's field names fill the Max box | Jim syncs with the v5 bookmark | S |
@@ -42,6 +40,7 @@ Full schedule: FEATURES.md.
 
 ## Done this week
 
+- Dec 11: MR B (!60, Strava) merged with Sean's fix 1a24774a; `/mr-ready` skill added
 - Dec 10: MR A (!59, Synced from Peloton on Sean's worker) merged; MR B (!60, Strava) opened
 - Dec 10: Synced from Peloton live in the beta with Sean's Dec 10 rules (Rides Sync v7, Dec 10 Shortcut link)
 - Dec 10: MR schedule A-G agreed; beta freeze from Dec 11

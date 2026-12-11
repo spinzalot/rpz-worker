@@ -101,6 +101,7 @@ Files: Sean's worker/src/app.tsx, worker/src/rpz/pages.tsx, public assets; reddi
 Start with a short plan before any code. Ask me anything the docs don't settle; don't guess.
 Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Follow the
 end-of-session steps in CLAUDE.md, and draft the MR text, but don't open the MR until I say so.
+Run `/mr-ready` before drafting the MR text.
 ```
 
 ## D. Merge phase 3b: social, graphs, beta parity, Dec 16-17
@@ -118,6 +119,7 @@ Files: Sean's worker/src/app.tsx, worker/src/rpz/*, public assets; redditpz/inde
 Start with a short plan before any code. Ask me anything the docs don't settle; don't guess.
 Run npm ci, npm run check, npm run test:all; push with the commits API only after they pass. Follow the
 end-of-session steps in CLAUDE.md, and draft the MR text, but don't open the MR until I say so.
+Run `/mr-ready` before drafting the MR text.
 ```
 
 ## E. User migration, Dec 18-20
@@ -137,6 +139,7 @@ Out of scope: schema or API changes beyond what the import needs; new features.
 Start with a short plan before any code. Ask me anything the docs don't settle; don't guess.
 Run the checks in each repo; push to Sean's repo with the commits API only after they pass. Follow the
 end-of-session steps in CLAUDE.md, and draft the MR text, but don't open the MR or push the beta switch until I say so.
+Run `/mr-ready` before drafting the MR text.
 ```
 
 ## G. Polish after the move, Dec 21-Jan 3 (one per session)
@@ -149,6 +152,7 @@ Out of scope: anything else; add it to FEATURES.md instead.
 Start with a short plan before any code. Run npm ci, npm run check, npm run test:all; push with the commits API
 only after they pass. Follow the end-of-session steps in CLAUDE.md, and draft the MR text, but don't open it
 until I say so.
+Run `/mr-ready` before drafting the MR text.
 ```
 
 ## F. Program 30 classes on Sean's worker, ~Dec 28
@@ -165,6 +169,7 @@ Out of scope: UI changes.
 Start with a short plan before any code. Run npm ci, npm run check, npm run test:all; push with the commits API
 only after they pass. Follow the end-of-session steps in CLAUDE.md, and draft the MR text, but don't open it
 until I say so.
+Run `/mr-ready` before drafting the MR text.
 ```
 
 ## Backlog
