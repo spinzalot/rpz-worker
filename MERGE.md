@@ -103,9 +103,9 @@ Each phase's full record (branches, commits, Sean's fix-ups, issues): docs/HISTO
 No test app: a new Strava developer app needs a second, paid Strava account. Staging uses **Jim's app** (298650)
 for a short test window instead (docs/DECISIONS.md Dec 11).
 - [ ] Sean sets **staging only**: `STRAVA_CLIENT_ID` = 298650 (`[vars]`), and the secrets `STRAVA_CLIENT_SECRET`
-      (Jim's app's) and `STRAVA_TOKEN_KEY` (a staging-only key, never production's). No code change: !60 builds the
+      (Jim's app's, sent privately) and `STRAVA_TOKEN_KEY` (Sean generates it; staging-only, never production's). No code change: !60 builds the
       redirect from `APP_BASE_URL` or the request's origin (`baseUrl` in `src/rpz/api.ts`).
-- [ ] Test window (with D's UI, Dec 16-17, or in E's dry run Dec 18-19): Jim sets the app's Authorization Callback
+- [ ] Test window (once Sean confirms staging is set; with D's UI, or at the latest in E's staging dry run): Jim sets the app's Authorization Callback
       Domain to the staging host (the RPZ Challenges environment's allowed host), runs the tests, then sets it back
       to `spinzalot.github.io` (the beta's connect returns to its own page, redditpz index.html `APP_URL`).
       During the window new beta connects fail; riders already connected keep working (refresh doesn't use the
