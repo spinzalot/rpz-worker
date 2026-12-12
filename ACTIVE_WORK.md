@@ -24,7 +24,7 @@ Full schedule: FEATURES.md.
 
 | Feature | Goal | Waiting on | Size |
 |---|---|---|---|
-| Strava test on staging | Sean sets staging to Jim's app (id, secret, staging key; no test app, MERGE.md); then a test window in D or E | Sean, then Jim | S |
+| Strava test on staging | Staging set to Jim's app (Sean, Dec 12; set-up check passes). Next: a test window with D's connect button, or E's dry run (MERGE.md) | Jim | S |
 | Strava follow-ups (#61) | Sean's issue from the !60 review (FEATURES.md 15) | Sean: who builds them | S-M |
 | Synced from Peloton: beta test | Beta riders update Rides Sync (Dec 10 Shortcut link is in) and sync; check blue checks and a real Peloton rename | Beta riders | S |
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
