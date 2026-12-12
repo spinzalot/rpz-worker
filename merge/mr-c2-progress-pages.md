@@ -1,83 +1,165 @@
-<!-- MR description for Sean's repo, branch claude/rpz-c2-progress-pages → main (4 commits on dd4f3a45, !61's merge).
+<!-- MR description for Sean's repo, branch claude/rpz-c2-progress-pages → main (6 commits on dd4f3a45, !61's merge).
      Title: "RPZ: front end, part 2 (progress on Program pages, Challenges pages, hand marks)"
-     MR C2 of the Dec 10 schedule. Pushed Dec 12 (876f4f53, 15908df2, 412dbafa, d714af2d); the pushed tree was
-     downloaded and diffed against the tested one: identical (494 files). `check` and `test:all` passed locally on
-     that tree (1,813 pool tests, 168 Node tests, script tests). Figures: `npm run measure:rows [-- --rpz]`,
-     measured Dec 11 and again Dec 12 on the rebased tree (unchanged). NOT OPENED: waits on Jim's go. -->
-Part 2 of the RPZ front end: a signed-in rider sees their progress on a Program's own page and on new Challenge
-pages, and can mark a class done by hand. It also clears what the two !61 reviews left open (first and last commit).
-Still behind `RPZ_SIGNIN`; with the flag off every page is byte for byte as before (your parity tests).
+     MR C2 of the Dec 10 schedule. Commits: 876f4f53, 15908df2, 412dbafa, d714af2d, 415a86e9, 87f98d4f.
+     `check` and `test:all` passed locally on the pushed tree (1,815 pool tests, 168 Node tests, script tests).
+     Figures: `npm run measure:rows [-- --rpz]`, Dec 12, unless dated. Written to his MR template
+     (.gitlab/merge_request_templates/Default.md): no line deleted. NOT OPENED: waits on Jim's go. -->
+## What and why
 
-Key: **Option B** is the Program page layout Jim chose (card, calendar, pane, lists); **C1** was !61, **D** is the
-social MR (buddies, Graph ⚡ on these pages), **E** the rider move (Dec 18-20).
+Part 2 of the RPZ front end: a signed-in rider sees their progress on a Program's page and on new Challenge pages,
+and can mark a class done by hand. It also fixes what both !61 reviews left open. Behind `RPZ_SIGNIN`; with the
+flag off every page is as before (your parity tests).
+
+Key: **Option B** is the Program page layout Jim chose (card, calendar, pane, lists). **D** is the social MR
+(buddies, Graph ⚡), **E** the rider move (Dec 18-20).
 
 ## Findings
 
-- **Program pages stay cached for everyone.** `/program/:friendlyName` gains the ☰ navbar and a head loader that
-  fetches `rpz.js` only for a browser that has signed in (`rpzName`) or holds a handoff; others make no request.
-  It holds space for progress only on pages the rider's challenges link to (`rpzPages`), so other visitors and
-  unlinked pages don't jump.
-- **Progress is one round trip:** `GET /profile?program=<friendlyName>` and `?challengePage=<id>` answer the profile
-  and that page's progress together: 267 rows for a 36-class program, 832 for a 150-class challenge (300-ride rider,
-  `measure:rows -- --rpz`, Dec 12). Bad input is 400 with no round trip.
-- **Zone strips come from a guarded second trip** on the `DB` side (275 rows for `rpz-25`, `measure:rows`, Dec 11); if it fails
-  the page has no strips and still answers 200. Challenge pages' strips and mini graphs: a third guarded trip
-  (3,145 rows for 250 classes, Dec 11); a failure marks the page `degraded`, so it isn't cached.
-- **Programs link to their challenge through a new nullable column**, `challenges.site_program` (migration 0006, no
-  index; values come with E and the Program 30 MR). A Program challenge with one opens its Program page
-  (`/challenges/:id` → 302).
-- **New `/challenges` and `/challenges/:id`:** active library challenges, classes newest first (no retired or
-  Other), cached for everyone (`page` policy); a signed-in rider gets the card, list and hand marks. Unknown,
-  retired or bad ids are 404. ☰ gains "Challenges" after Programs.
-- **Hand marks** (✓ Mark done / Undo mark) use the existing `POST /manual` on classes the rider hasn't ridden.
-- **Rides Sync lands back on the page the rider last viewed:** `/programs` with a handoff forwards to the last page
-  that drew progress (`location.replace`), which syncs after its progress loads. It stays on `/programs` when the tab
-  can't keep the rides or the last forward never reached a page that ran the script.
-- **Settings › Classes switches now apply** (retired classes, Peloton program rides, 🧠 Tips, ℹ️ Background).
-- **!61's first review, six suggestions** (first commit, each with a test): a workouts file's reach is its newest
-  ride (so a stale file no longer hides later rides); parts are sized in UTF-8 bytes; a corrupt compressed link is
-  "damaged"; a 409 lets the rides go; blocked `sessionStorage` keeps the handoff in the address; a failed profile
-  load shows the error, not Sign in.
-- **!61's re-review, the rest** (last commit): sign-out shows its error; Stop syncing retries rides the tab kept;
-  Delete clears this browser's `rpz*` keys, as its text says; "iPhone or iPad", no hard-coded Dec 20; Help no
-  longer says every page has the menu; Privacy adds Strava's 10-minute cookie, the call to Strava on delete, and
-  that Stop syncing keeps the Peloton id (your f61948ab keeps it as `lost_peloton_user_id`); README lines for the
-  kept-rides exception, `immutable` by path, and a forged id after a forget; `SYNC_MAX_*` moved to
-  `sync-limits.ts` so the Node test imports them (no `eval`); the loader's source-text test is gone.
-- **Not done from the reviews:** the deflate size cap (a bomb only freezes the tab that opened the link) and a CSP
-  nonce for the inline loaders (no CSP yet).
-- **Left for later:** Graph ⚡ and buddies on these pages (D); a "My programs" ☰ item (polish); `site_program`
-  values (E, Program 30).
+- **A Program page with the flag on costs a second, guarded trip for everyone:** the zone strips, 275 rows for
+  `rpz-25`. The page is `no-store` and can't tell who is signed in (no cookie read), so every view pays it.
+- **If that trip fails, the page still answers 200**, without strips.
+- **Progress is one more request, for signed-in riders only:** `GET /rpz/api/profile?program=` (267 rows) or
+  `?challengePage=` (832 rows), profile and progress in one round trip.
+- **Other visitors make no request:** the head loader fetches `rpz.js` only for a browser that has signed in
+  (`rpzName` in localStorage) or holds Rides Sync rides.
+- **New `/challenges` and `/challenges/:id` pages are cached for everyone** (`page`, 4 h at the edge); progress
+  loads in the browser.
+- **New nullable column `challenges.site_program`** (migration 0006, no index) links a Program challenge to its
+  page. Its values come with E. `/challenges/:id` for such a challenge redirects there (302).
+- **Hand marks reuse `POST /manual`** (unchanged).
+- **Rides Sync returns the rider to the last page that drew progress.** `/programs` forwards with
+  `location.replace`, and that page syncs.
+- **The forwarding falls back to `/programs`** when the tab can't keep the rides or the last forward never ran
+  the script.
+- **Not done from the reviews:**
+  - A size cap on decompressed links: a bomb only freezes the tab that opened it.
+  - A CSP nonce for the inline loaders: there is no CSP yet.
+
+### From !61's reviews
+
+| Review item | Fix (each with a test) |
+|---|---|
+| File sync cutoff | a workouts file reaches its newest ride, not now |
+| Parts sized in characters | sized in UTF-8 bytes |
+| Corrupt compressed link retried | let go as "damaged" |
+| 409 retried | let go |
+| `setItem` throws | the handoff stays in the address |
+| Profile load fails | the error, not Sign in |
+| Sign-out has no `.catch` | shows its error |
+| Forget calls `renderSettings()` | a kept handoff runs again |
+| "every setting" | Delete clears this browser's `rpz*` keys |
+| "IPhone", "Dec 20" | "iPhone or iPad"; no date |
+| Help: menu on every page | "the Programs list, Bingo and the timer have none" |
+| Privacy | `rpz_strava` cookie; Strava called on delete; Stop syncing keeps the id |
+| README | kept-rides exception; `immutable` by path; a forged id after a forget; "MR E sets them" |
+| `eval` in `rpz-client.test.ts` | `SYNC_MAX_*` in `src/rpz/sync-limits.ts`, imported |
+| Loader source-text test | removed |
 
 ## What
 
 | File | Change |
 |---|---|
-| `migrations-rpz/0006_challenges_site_program.sql` (new) | nullable `challenges.site_program` |
-| `src/rpz/progress-pages.tsx`, `progress-queries.ts` (new) | Program page progress, `/challenges` pages, their queries |
-| `src/rpz/rider-api.ts`, `riders.ts` | `?program=`, `?challengePage=`; `sitePage` on challenges |
-| `src/rpz/assets.ts` | `PROGRAM_LOADER`, `CHALLENGE_LOADER`; version |
+| `migrations-rpz/0006_challenges_site_program.sql` | new nullable column |
+| `src/rpz/progress-pages.tsx`, `progress-queries.ts` (new) | Program page data, `/challenges` pages, their queries |
+| `src/rpz/rider-api.ts`, `riders.ts` | `?program=`, `?challengePage=`; `sitePage` |
 | `src/rpz/sync-limits.ts` (new) | `SYNC_MAX_RIDES`, `SYNC_MAX_BODY` |
-| `src/pages/programs.tsx`, `src/views/program-page.tsx`, `src/rpz/menu.ts` | navbar, loader, ☰ "Challenges" (flag on) |
+| `src/pages/programs.tsx`, `src/views/program-page.tsx`, `src/rpz/menu.ts`, `assets.ts` | navbar, loaders, ☰ "Challenges" (flag on) |
 | `public/js/rpz.js` | progress, calendar, pane, lists, marks, forwarding; the review fixes |
 | `src/rpz/pages.tsx` | Help, What's new, Privacy |
-| `scripts/lib/measure-*.ts` | `?program=` / `?challengePage=` scenarios; `EXTRA_TRIPS` for the guarded trips |
-| `README.md`, `wrangler.toml` | routes, pages, cache table; the flag's page list and migration 0006 |
-| tests | `test/rpz-progress-pages.test.ts`, `scripts/test/rpz-progress-script.test.ts` (new); rider, sync, pages, settings, signin, cache-purge, measure, client |
+| `scripts/lib/measure-*.ts` | the new routes' scenarios; `EXTRA_TRIPS` for the guarded trips |
+| `README.md`, `wrangler.toml` | Pages, routes and cache tables; the flag's pages, migration 0006 |
+| tests | `test/rpz-progress-pages.test.ts`, `scripts/test/rpz-progress-script.test.ts` (new); others extended |
 
 ## What the tests pin
 
-- **Breaks:** each condition in the new code changed in turn by a script and the tests run: **87 of 87 caught**
-  (12 on the first review's fixes, 67 on the pages and queries, 8 on the re-review's). The first pass on the pages
-  missed 9; each is now tested.
-- **Reviewer pass:** our `/code-review` found 9 (3 important: a stuck handoff after a page that's gone, a class
-  listed twice counted twice, the join prompt on unlinked pages); all fixed with tests. Hand security pass: every
-  inserted string goes through `esc()`, ids through `encodeURIComponent`, page data through `scriptJson`;
-  forwarding only to `/program/…` and `/challenges/<id>`.
-- **No outside service is called**, so no failure table beyond D1: the guarded trips' failures are tested (no strips,
-  200; Challenge page `degraded`, not cached).
-- Flag off: Program pages, `/programs` and the menu byte for byte as before; `/challenges*` 404.
-- `measure:rows`: the new scenarios, and the guarded trips checked against the pages (`test/rpz-progress-pages.test.ts`).
-- Browsers (Chromium; iPhone, iPhone sideways, Pixel, desktop): card, calendar, pane and lists checked by eye, Dec 11.
+- **Breaks:** each condition in the new code changed in turn and the tests run: **90 of 90 caught.** The first
+  pass on the pages missed 9; each now has a test.
+- **Reviewer pass:** `/code-review` found 9 (3 important); all fixed with tests.
+- **Security pass by hand:** every inserted string goes through `esc()`; page data goes through `scriptJson`.
+  Forwarding goes only to `/program/…` and `/challenges/<id>`.
+- **Flag off:** Program pages, `/programs` and the menu unchanged; `/challenges*` 404 with no database trip.
+- **Measures:** every scenario is pinned to its route's batches (`measure-rpz.test.ts`, `rpz-progress-pages.test.ts`).
+
+## Failure table (the browser's calls to this worker; no outside service)
+
+| Their answer | Rider sees | Test |
+|---|---|---|
+| `?program=` / `?challengePage=` 5xx | "Couldn't load your progress" + Try again | progress: "a failed load" |
+| the same, no connection | the same | progress: "no connection for the progress" |
+| the same, 401 (signed out since) | the space goes; the menu forgets the name | progress: "signed out since" |
+| `POST /manual` fails | the server's message; the class stays as it was | progress: "a failed hand mark" |
+| zones trip throws (server) | the page without strips, 200 | pages: "zones trip fails" |
+| Challenge extras trip throws | the list without strips or graphs, not cached | pages: "without zones and graphs" |
+
+## Cost (worker/AGENTS.md, "The budget")
+
+- **Baseline:** not read (no dashboard access); the figures below are this MR's additions.
+- **Worker requests:**
+  - +1 per signed-in view of a Program or Challenge page (`/profile?program=` or `?challengePage=`).
+  - `rpz.js`: 1 per browser per version (cached a year).
+  - At 1,000 riders × 2 such views a day, about 60k a month (0.6% of 10M).
+- **CPU:**
+  - The Program page's flag-on work is 0.03 ms (36 rides) to 0.07 ms (100 rides), Node 22 warm; script below.
+  - Its HTML grows by 2.5 KB (CSS, loader) plus 9 KB of page data for 36 rides.
+  - The `/profile` variants reuse `?challenge=`'s profile and progress code.
+- **Queries:** one round trip each, except the guarded trips.
+
+  | Request (miss) | main | this MR |
+  |---|---:|---:|
+  | `/program/rpz-25`, flag on | 1 trip, 331 rows | 2 trips, 606 (+275 zones: index seeks only) |
+  | `/rpz/api/profile?program=rpz-29` (36 classes, 300-ride rider) | — | 267 |
+  | `/rpz/api/profile?challengePage=PZ60Plus` (150 classes) | — | 832 |
+  | `/challenges` | — | 419 (`RPZ_DB`) + the banner |
+  | `/challenges/CW-PZ` (250 classes) | — | 502 (`RPZ_DB`) + 3,145 guarded (`DB`) + the banner |
+
+  `/challenges` counts every class of the active library challenges once per cache miss (410 seeded).
+
+  At the request estimate above, about 33M rows a month (60k × (267 + 275)), 0.13% of 25B. Each signed-out view of
+  a Program page adds 275.
+- **Writes:** None new (hand marks are `POST /manual` as before). Index: none; migration 0006 adds a nullable column.
+- **Cache policy:**
+  - `/program/:friendlyName`: `no-store`, as on main.
+  - `/challenges` and `/challenges/:id`: `page` (edge 4 h); not cached when the extras trip fails; flag off: `not-found`.
+  - `/rpz/api/*`: `no-store`.
+- **Crons and queues:** None
+- **Logs:** None
+- **R2:** None
+- **New D1 database, R2 bucket or queue:** None
+- **New Cloudflare product, second Worker, or Workers Caching:** None
+- **New dependencies:** None
+
+CPU script (copy to `scripts/bench-program-page.ts`; esbuild comes with wrangler in `node_modules`):
+
+```ts
+import { programPageJson } from "../src/rpz/progress-pages.tsx";
+import { zonesById } from "../src/rpz/progress-queries.ts";
+const N = Number(process.argv[2] ?? 36);
+const rides = Array.from({ length: N }, (_, i) => ({
+  ride: { sortOrder: i + 1, externalId: (i + 1).toString(16).padStart(32, "0"), title: `45 min Power Zone Ride ${i}`,
+    durationSeconds: 2700, estimatedTss: 50, originalAirTime: "2025-03-04T17:00:00Z", instructorName: "Matt Wilpers",
+    miniGraphUrl: `https://i.example/m/${i}.png`, fullGraphPngUrl: `https://i.example/f/${i}.png` },
+  scheduledDate: { y: 2027, m: 1, d: 4 + (i % 28) }, weekNumber: 1 + Math.floor(i / 6) }));
+const rows = rides.flatMap((r) => [1, 2, 3, 4, 5, 6, 7].map((zone) => ({ external_id: r.ride.externalId, zone, total_seconds_in_zone: 300 })));
+const once = () => programPageJson("rpz-25", rides as never, rides[0] as never, new Map(), zonesById(rows));
+for (let i = 0; i < 2000; i++) once();
+const t0 = performance.now();
+for (let i = 0; i < 5000; i++) once();
+console.log(`${N} rides: ${((performance.now() - t0) / 5000).toFixed(3)} ms`);
+```
+
+Run: `npx esbuild scripts/bench-program-page.ts --bundle --platform=node --format=esm --outfile=/tmp/b.mjs && node /tmp/b.mjs 36`
+
+## Core site
+
+- [x] Query added to `/program/:friendlyName` (flag on): its plan and rows are above. The page goes from 1 round trip
+  and 331 rows to 2 and 606.
+- [x] It runs in its own guarded round trip; `test/rpz-progress-pages.test.ts` "still answers 200 when the zones
+  trip fails".
+
+## Checks
+
+- [x] `npm --prefix worker run check` and `npm --prefix worker run test:all` pass
+- [x] Each new route has a round-trip assertion and a bad-input test; README **Pages** table updated
+- [x] Nothing changed outside `worker/`
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

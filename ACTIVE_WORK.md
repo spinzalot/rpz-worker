@@ -16,7 +16,7 @@ Every MR to Sean's worker runs `/mr-ready` before its MR text (docs/DECISIONS.md
 ## Next
 
 - **C2** · Rebased onto main after !61 merged (Dec 11, dd4f3a45), plus a commit for both !61 reviews' remaining
-  suggestions: 4 commits, head d714af2d; `/mr-ready` done (87/87 breaks); MR text ready
+  suggestions: 6 commits, head 87f98d4f; `/mr-ready` done (90/90 breaks); MR text in Sean's template
   (`merge/mr-c2-progress-pages.md`). Next: Jim's go → open the MR
 
 Full schedule: FEATURES.md.

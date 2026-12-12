@@ -48,3 +48,8 @@ figures: the MR texts in `merge/`.
 - `measure:rows` (core, local copy of production): the program page's zones trip 275 rows (`rpz-25`, index seeks
   only); `/challenges/:id`'s zones and mini graphs for 250 classes 3,145 rows (1,895 + 1,250; the only SCAN is the
   `json_each` list), once per 4 h per edge location since the page is cached.
+- Dec 12 (`measure:rows -- --rpz`, new scenarios): `/challenges` 419 rows on `RPZ_DB` (counts every class of the
+  active library challenges, 410 seeded); `/challenges/CW-PZ` 502 (the challenge, its 250 classes). Program page
+  with the flag on: 331 → 606 rows, 1 → 2 trips, for every view (`no-store`, no cookie read). CPU of the flag-on
+  page data: 0.026 ms (36 rides), 0.069 ms (100), Node 22 warm (bench script in the MR text). HTML +2.5 KB static
+  + 9 KB data for 36 rides.
