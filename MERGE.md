@@ -294,8 +294,11 @@ Goal: after the merge, Jim tries new features with a small group of beta testers
 has only test accounts, so testers would have no real data; pointing it at production RPZ_DB runs unreviewed code
 on real riders' data; and the branch drifts from `main` until it lands as one large MR behind everyone else's.
 Proposal: test on `main`, not on a branch.
-1. **Testers:** keep E's `tester` role in `account_roles` (granted by hand) after Dec 20, kept in the session at
-   sign-in so checking it costs no read.
+1. **Testers:** admins choose them in Settings (Jim, Dec 12): a "Testers" section next to "Features", working
+   like the friends picker (search riders by name, add, remove). Adding a rider sets a tester flag on their record
+   in RPZ_DB: E's `tester` role in `account_roles`, kept after Dec 20 rather than granted by hand. The flag is
+   read into the session at sign-in, so checking it costs no read; features set to Test show only to flagged
+   riders. One flag for all features, not a list per feature.
 2. **A switch per feature:** `off` / `testers` / `on`, checked in the route (off or not a tester → "Unknown
    request.", nothing written) and in the UI (no button or menu item). **Jim sets them himself** (Jim, Dec 12):
    an admin-only "Features" section in Settings lists each switched feature with three chips (On / Test / Off).
@@ -310,5 +313,6 @@ alone: the script asks the server what it may do, or testers get a separate buil
 branch Jim tries alone on staging, brought into an MR (switched off) once worth showing testers.
 Questions for Sean (raise with MR E's tester gate):
 - The admin "Features" section with On / Test / Off chips and an RPZ_DB table behind it (Jim expects he'll agree)?
-- Is a lasting `tester` role fine, or should testers be a list per feature?
+- Admins setting the `tester` role from a picker in Settings: fine, or should the flag be a column on the rider's
+  account instead? (One flag for all features, not a list per feature.)
 - Is he fine merging code that is switched off?
