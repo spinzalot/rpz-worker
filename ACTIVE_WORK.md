@@ -39,7 +39,7 @@ Full schedule: FEATURES.md.
 
 ## Done this week
 
-- Dec 12: Privacy "Who sees what" reworded, Help to match (redditpz 0e9487c, session branch)
+- Dec 12: Privacy "Who sees what" reworded, Help to match (redditpz 0e9487c, on main)
 - Dec 12: testers plan parked on main (FEATURES 17: admin On/Test/Off chips + testers picker; raise with MR E)
 - Dec 11: Charlotte's 60 min PZE added to CW-PZ (migration 0023); Jim confirmed it in the beta Dec 12
 - Dec 11: Max HR from Peloton confirmed (laptop sync). Beta fix: deleting Max/FTP no longer saves a stray
