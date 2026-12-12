@@ -138,6 +138,11 @@ docs/target/SOURDOUGH.md; current phase status is in MERGE.md.
       `/code-review high` found 9 (3 important), all fixed with tests; breaks 81 of 81 caught. Checked in Chromium as
       iPhone, iPhone sideways, Pixel and desktop. MR text and MR wait on Jim's go. As built: docs/target/ROUTES.md
       "MR C2 as built".
+- [x] **C2 rebased (Dec 12)** onto main after !61's merge (dd4f3a45): **876f4f53**, **15908df2**, **412dbafa**,
+      and **d714af2d** (both !61 reviews' remaining suggestions: sign-out error, Stop syncing retries a kept
+      handoff, Delete clears this browser's `rpz*` keys, "iPhone", no Dec 20, Help/Privacy/README lines,
+      `sync-limits.ts`). Only conflict: `RPZ_JS_VERSION`. Pushed tree identical (494 files); breaks 87 of 87.
+      MR text: `merge/mr-c2-progress-pages.md`; opening waits on Jim's go.
 
 ### Moving 2b onto main (Dec 8): what the move found
 - **Move onto main (Dec 8) found:** the figures are unchanged; settings and hand marks were always measured as the

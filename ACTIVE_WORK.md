@@ -15,10 +15,9 @@ Every MR to Sean's worker runs `/mr-ready` before its MR text (docs/DECISIONS.md
 
 ## Next
 
-- **C1** · MR !61: Sean's re-review (Dec 11) found 2 more blockers; he fixed both (f61948ab); waiting on his
-  merge. His non-blocking findings: C2's first commit. C2 merges onto f61948ab (version hash only; tests pass)
-- **C2** · Progress pages built and pushed (`claude/rpz-c2-progress-pages`, 337abf6f; ROUTES "MR C2 as built");
-  next: Jim's go → MR text (`merge/mr-c2-progress-pages.md`, notes in ROUTES), then open the MR
+- **C2** · Rebased onto main after !61 merged (Dec 11, dd4f3a45), plus a commit for both !61 reviews' remaining
+  suggestions: 4 commits, head d714af2d; `/mr-ready` done (87/87 breaks); MR text ready
+  (`merge/mr-c2-progress-pages.md`). Next: Jim's go → open the MR
 
 Full schedule: FEATURES.md.
 
@@ -39,6 +38,7 @@ Full schedule: FEATURES.md.
 
 ## Done this week
 
+- Dec 11: MR C1 (!61) merged by Sean (dd4f3a45), with his fixes for both reviews' blockers (79ea945d, f61948ab)
 - Dec 11: C2 built: Program pages with progress (Option B), `/challenges` pages, hand marks, `site_program` (0006),
   forwarding; 81/81 breaks caught; pushed, MR not opened
 - Dec 11: Max HR from Peloton confirmed (laptop sync). Beta fix: deleting Max/FTP no longer saves a stray

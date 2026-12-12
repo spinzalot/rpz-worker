@@ -198,7 +198,9 @@ Contents: §1 At a glance · §3 Routes and response shapes · §5 Synced from P
   Strava outcomes (`#rpz=strava-*`) and Help H4-H6 → D; Program and Challenges pages, forwarding to the last viewed
   page → C2.
 
-### MR C2 as built (progress pages; `claude/rpz-c2-progress-pages`, 3 commits on !61's 79ea945d, pushed Dec 11; MR not opened)
+### MR C2 as built (progress pages; `claude/rpz-c2-progress-pages`, 4 commits on main dd4f3a45, rebased Dec 12; MR not opened)
+- **Rebased Dec 12** after !61 merged: 876f4f53 (6 findings), 15908df2 (0006, `?program=`), 412dbafa (pages),
+  d714af2d (the re-review's rest; `SYNC_MAX_*` now in `src/rpz/sync-limits.ts`). Commit ids below are pre-rebase.
 - **Commits:** caa71e0c the 6 non-blocking !61 findings (each with a test); 8de37afa migration 0006 and
   `GET /profile?program=`; 337abf6f the pages, review fixes, README, Help, Privacy. If Sean squashes !61, rebase.
 - **New route shapes:** `GET /profile?program=<friendlyName>` and `GET /profile?challengePage=<id>` → `{profile}` or
