@@ -51,6 +51,10 @@ As of Dec 10, 2026 (moved from FEATURES.md "Done"; how each feature behaves is i
   (Sean, Dec 10), `/power-on` by id; blue check "Synced from this Peloton account" in friends, friend search, buddies,
   group ride; Settings › Account shows the status (worker `verify.test.ts`, browser `tests/verified.py`)
 - Browser tests in `redditpz/tests/` share one helper (`harness.py`); `run_all.py` runs all eight (Dec 9: `verified`)
+- Dec 11 (from ACTIVE_WORK.md): MR C1 (!61) opened (shared script, Settings, sync in parts, handoff with a first-sync
+  question, Help, Privacy); docs/target/SOURDOUGH.md split into ROUTES, DATA, COSTS; Settings and Help outline approved
+  (MERGE.md 3. UI), device types added to FEATURES.md (16); beta fix: every rider can connect Strava (redditpz
+  6e023a3), a refused connect shows no number
 
 ## Merge timeline
 

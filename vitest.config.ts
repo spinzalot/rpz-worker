@@ -7,8 +7,9 @@ export default defineConfig({
     cloudflareTest(async () => ({
       wrangler: { configPath: './wrangler.toml' },
       miniflare: { bindings: { TEST_MIGRATIONS: await readD1Migrations(path.join(import.meta.dirname, 'migrations')),
+        TEST_PLANNER_MIGRATIONS: await readD1Migrations(path.join(import.meta.dirname, 'migrations-planner')),
         SESSION_SECRET: 'test-session-secret-at-least-32-characters', DISCORD_CLIENT_SECRET: 'test-discord-secret' } },
     })),
   ],
-  test: { setupFiles: ['./test/apply-migrations.ts'] },
+  test: { setupFiles: ['./test/apply-migrations.ts'], include: ['test/**/*.test.ts'] },   // scripts/*.test.mjs run under node --test
 });

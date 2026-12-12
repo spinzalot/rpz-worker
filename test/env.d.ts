@@ -10,6 +10,9 @@ declare namespace Cloudflare {
     DISCORD_CLIENT_ID: string;
     DISCORD_CLIENT_SECRET: string;
     DISCORD_REDIRECT_URI: string;
+    PLANNER_DB: D1Database;
+    PLANNER_ENABLED: string;
     TEST_MIGRATIONS: import('cloudflare:test').D1Migration[];
+    TEST_PLANNER_MIGRATIONS: import('cloudflare:test').D1Migration[];
   }
 }

@@ -26,7 +26,7 @@ Same setup as sourdoughrides.com (its `worker/README.md`), adapted to this repo.
 | Repository | `spinzalot/rpz-worker`, root directory `/` |
 | Production branch | `main` |
 | Build command (every branch) | `npm config set --location=user "//greenflagged.dev/npm/:_authToken" "$GREENFLAGGED_NPM_TOKEN" && npm ci --silent && npm run check && npm test` |
-| Deploy command (`main`) | `npm run db:migrate:remote && npx wrangler deploy` |
+| Deploy command (`main`) | `npm run db:migrate:remote && npx wrangler deploy` (migrates both `rpz` and, from Dec 12, `rpz-planner`: docs/planner/PLANNER.md) |
 | Preview builds (other branches) | on |
 | Preview command | `npx wrangler versions upload` (uploads a version, deploys nothing) |
 | Build variables | `GREENFLAGGED_NPM_TOKEN` (encrypted), `NODE_VERSION` = `22.17.0` |

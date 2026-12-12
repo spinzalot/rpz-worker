@@ -20,7 +20,9 @@ Riders use sourdoughrides.com for everything by **Program 30, Mon Jan 4, 2027**:
 - Beta riders' data (accounts, synced rides, friends, settings, saved power) carries over; no re-sync
   (Sean agreed Dec 5).
 - spinzalot.github.io/redditpz becomes a pointer to sourdoughrides.com; rpz-worker is retired after a
-  rollback window.
+  rollback window. **Except the RPZ Planner** (docs/planner/PLANNER.md): it lives in rpz-worker and signs in
+  through `/rpz/api`, so keep the Worker, its sign-in and `RPZ_ENABLED` on until the planner moves to
+  sourdoughrides (FEATURES.md 13c).
 
 ## Working in Sean's repo
 

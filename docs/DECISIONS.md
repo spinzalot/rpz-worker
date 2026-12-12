@@ -198,3 +198,15 @@ Tags: `[product] [privacy] [identity] [data] [cost] [ui] [merge] [process]`.
   built in a fresh session. Why: visitors can browse like Sean's program pages; forwarding already returns riders to
   their program; one of the findings (parts measured in characters, not bytes) can drop rides. Plan lives in:
   PROMPTS.md C.
+- **Dec 12** · Jim · [product][data][merge] The RPZ Planner's back end goes in rpz-worker as its own module
+  (`src/planner/`) with its own D1 (PLANNER_DB, `rpz-planner`), refreshed by hand from a copy of Sean's database;
+  its page in the public spinzalot/rpzplanner. Port only, no new features. Why: the designers need it before the
+  merge, and every planner data read sits behind one `/catalog` contract that Sean's own DB can serve later.
+  Real data loads only after Sean's OK to host it on Jim's account. Rule lives in: docs/planner/PLANNER.md.
+- **Dec 12** · Claude (Jim's plan OK) · [identity][cost] Planner access reuses RPZ Challenges' `rpz1.` session (sent as
+  `Authorization: Bearer`); the allowlist `planner_admins` is keyed by the session's `riderId`, so the check is one
+  HMAC plus one PLANNER_DB key read, no RPZ_DB read; a 403 shows the rider's own id so designers can send it to Jim.
+  The catalog's ETag and cache key are snapshot **plus loaded_at**, not the snapshot alone as HANDOFF.md suggested.
+  Why: a refresh can add a program without changing any class's `updated_at`, and the old tag would hide it. The
+  catalog is built as a string with the stored JSON columns spliced in (2.3 ms vs 6.4 ms to parse and re-serialize
+  1,500 classes). Rule lives in: docs/planner/PLANNER.md "API".

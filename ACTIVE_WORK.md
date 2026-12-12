@@ -19,6 +19,7 @@ Every MR to Sean's worker runs `/mr-ready` before its MR text (docs/DECISIONS.md
   open (MERGE.md "Phase status"); waiting on his merge
 - **C2** · Progress pages: plan agreed Dec 11 (PROMPTS.md C, DECISIONS "C2 plan"); build in a fresh session on
   !61's branch, first commit = the 6 !61 findings
+- **Planner** (FEATURES 13) · back end on `claude/youthful-euler-od7ahm`, not merged; next: front end in rpzplanner
 
 Full schedule: FEATURES.md.
 
@@ -31,6 +32,7 @@ Full schedule: FEATURES.md.
 | Synced from Peloton: beta test | Beta riders update Rides Sync (Dec 10 Shortcut link is in) and sync; check blue checks and a real Peloton rename | Beta riders | S |
 | Beta announcement | Open the beta to more RPZers (drafts ready: announcement + pinned how-to) | Blake's OK | S |
 | Sign-in on sourdoughrides.com | Live behind `RPZ_SIGNIN` in Sean's staging | Sean turns on prod at merge | — |
+| Planner live | Remote DB, merge, real data, 4 admin ids (docs/planner/PLANNER.md) | Sean's OK to host his data; Jim | S |
 | Phase 2a follow-ups | !54 (merged Dec 8). Left with Sean: per-visitor limit on `/power-on` (deferred), baseline figures, one 30+-ride sync on staging (25-ride insert vs D1's 100-value limit) | Sean | S |
 
 ## Open questions
@@ -39,6 +41,7 @@ Full schedule: FEATURES.md.
 
 ## Done this week
 
+- Dec 12: Planner back end built, tested locally (docs/planner/PLANNER.md)
 - Dec 12: Help: one "Syncing your rides" topic (Rides Sync per device, workouts file, Saved power; extras
   collapsed); Sync panel links point to it (redditpz a47340b, on main)
 - Dec 12: Privacy "Who sees what" reworded, Help to match (redditpz 0e9487c, on main)
@@ -46,7 +49,3 @@ Full schedule: FEATURES.md.
 - Dec 11: Charlotte's 60 min PZE added to CW-PZ (migration 0023); Jim confirmed it in the beta Dec 12
 - Dec 11: Max HR from Peloton confirmed (laptop sync). Beta fix: deleting Max/FTP no longer saves a stray
   digit, empty clears (redditpz ffaec75, on main Dec 11)
-- Dec 11: MR C1 (!61) opened (shared script, Settings, sync in parts, handoff with a first-sync question, Help, Privacy);
-  docs/target/SOURDOUGH.md split into ROUTES, DATA, COSTS
-- Dec 11: Settings and Help outline approved (MERGE.md 3. UI); device types added to FEATURES.md (16)
-- Dec 11: Beta fix live: every rider can connect Strava (redditpz 6e023a3); a refused connect shows no number

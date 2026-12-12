@@ -4,3 +4,12 @@ node_modules/
 *.log
 .local/
 rpz-d1-export.sql
+# RPZ Planner: never commit Sean's database, any extract of it, or SQL generated from it.
+*.db
+*.db-journal
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-*
+designer-data*.json
+planner-refresh/

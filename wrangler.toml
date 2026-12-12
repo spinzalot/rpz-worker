@@ -10,8 +10,17 @@ database_name = "rpz"
 database_id = "da700b4d-52c9-40c4-a214-c11f3d3b4ee0"
 migrations_dir = "migrations"
 
+# RPZ Planner (program designer): its own database, refreshed from a copy of Sean's (docs/planner/PLANNER.md).
+# database_id: placeholder until `npx wrangler d1 create rpz-planner` (ask Jim first); local dev and tests use it as is.
+[[d1_databases]]
+binding = "PLANNER_DB"
+database_name = "rpz-planner"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations-planner"
+
 [vars]
 RPZ_ENABLED = "true"
+PLANNER_ENABLED = "true"
 GOOGLE_CLIENT_ID = "971118752046-16hom4b3b76gqamdhhi7tjahdjb8ri59.apps.googleusercontent.com"
 # Comma-separated origins allowed to call the API from a browser (the GitHub Pages page, for now).
 ALLOWED_ORIGINS = "https://spinzalot.github.io"

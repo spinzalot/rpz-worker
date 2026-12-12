@@ -7,8 +7,11 @@
     "test": "vitest run",
     "check": "tsc --noEmit",
     "deploy": "wrangler deploy",
-    "db:migrate:local": "wrangler d1 migrations apply rpz --local",
-    "db:migrate:remote": "wrangler d1 migrations apply rpz --remote"
+    "db:migrate:local": "wrangler d1 migrations apply rpz --local && wrangler d1 migrations apply rpz-planner --local",
+    "db:migrate:remote": "wrangler d1 migrations apply rpz --remote && wrangler d1 migrations apply rpz-planner --remote",
+    "planner:refresh": "node scripts/refresh-planner.mjs",
+    "planner:fake-db": "node scripts/make-fake-planner-db.mjs",
+    "test:planner-refresh": "node --test scripts/refresh-planner.test.mjs"
   },
   "dependencies": {
     "hono": "4.13.18",

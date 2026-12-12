@@ -35,6 +35,7 @@ class's target-zone graph. It is free. Two tracks:
 | "Why did we decide X?" | docs/DECISIONS.md (grep) |
 | Old MRs, commit ids, what was done when | docs/HISTORY.md, `merge/`, docs/PROMPTS_ARCHIVE.md (grep) |
 | Front end (index.html, help.html, tests) | redditpz/CLAUDE.md (loaded when redditpz is attached) |
+| RPZ Planner (program designer) back end, its refresh | docs/planner/PLANNER.md |
 
 PROMPTS.md holds Jim's session starters; edit it, don't read it for context.
 
