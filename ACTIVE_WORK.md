@@ -40,8 +40,7 @@ Full schedule: FEATURES.md.
 
 - Dec 12: MR C2 (!63) opened: progress pages, both !61 reviews' rest, in Sean's MR template
 - Dec 11: MR C1 (!61) merged by Sean (dd4f3a45), with his fixes for both reviews' blockers (79ea945d, f61948ab)
-- Dec 11: C2 built: Program pages with progress (Option B), `/challenges` pages, hand marks, `site_program` (0006),
-  forwarding; 81/81 breaks caught; pushed, MR not opened
+- Dec 11: C2 built (Program pages with progress, `/challenges` pages, hand marks, forwarding)
 - Dec 11: Max HR from Peloton confirmed (laptop sync). Beta fix: deleting Max/FTP no longer saves a stray
   digit, empty clears (redditpz ffaec75, on main Dec 11)
 - Dec 11: MR C1 (!61) opened (shared script, Settings, sync in parts, handoff with a first-sync question, Help, Privacy);
