@@ -16,7 +16,8 @@ Every MR to Sean's worker runs `/mr-ready` before its MR text (docs/DECISIONS.md
 ## Next
 
 - **C2** · **MR !63 opened Dec 12** (head 87f98d4f, on main after !61; text `merge/mr-c2-progress-pages.md`).
-  Waiting on Sean's review
+  Waiting on Sean's review. Asked on !63 (Dec 12): at deploy, migration 0006 on staging and `P29` →
+  `rpz-29`, so Jim can try the tiles on staging
 
 Full schedule: FEATURES.md.
 
