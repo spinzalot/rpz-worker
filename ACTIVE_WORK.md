@@ -39,7 +39,8 @@ Full schedule: FEATURES.md.
 
 ## Done this week
 
-- Dec 11: Charlotte's 60 min PZE (aired Dec 11, 12:30 AM CT) added to CW-PZ (migration 0023, deploys with `main`)
+- Dec 12: testers plan parked on main (FEATURES 17: admin On/Test/Off chips + testers picker; raise with MR E)
+- Dec 11: Charlotte's 60 min PZE added to CW-PZ (migration 0023); Jim confirmed it in the beta Dec 12
 - Dec 11: Max HR from Peloton confirmed (laptop sync). Beta fix: deleting Max/FTP no longer saves a stray
   digit, empty clears (redditpz ffaec75, on main Dec 11)
 - Dec 11: MR C1 (!61) opened (shared script, Settings, sync in parts, handoff with a first-sync question, Help, Privacy);
