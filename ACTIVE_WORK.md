@@ -39,6 +39,8 @@ Full schedule: FEATURES.md.
 
 ## Done this week
 
+- Dec 12: Help: one "Syncing your rides" topic (Rides Sync per device, workouts file, Saved power; extras
+  collapsed); Sync panel links point to it (redditpz a47340b, on main)
 - Dec 12: Privacy "Who sees what" reworded, Help to match (redditpz 0e9487c, on main)
 - Dec 12: testers plan parked on main (FEATURES 17: admin On/Test/Off chips + testers picker; raise with MR E)
 - Dec 11: Charlotte's 60 min PZE added to CW-PZ (migration 0023); Jim confirmed it in the beta Dec 12
@@ -48,5 +50,3 @@ Full schedule: FEATURES.md.
   docs/target/SOURDOUGH.md split into ROUTES, DATA, COSTS
 - Dec 11: Settings and Help outline approved (MERGE.md 3. UI); device types added to FEATURES.md (16)
 - Dec 11: Beta fix live: every rider can connect Strava (redditpz 6e023a3); a refused connect shows no number
-- Dec 11: MR B (!60, Strava) merged (Sean's fix 1a24774a); `/mr-ready` added
-- Dec 10: MR A (!59) merged; Synced from Peloton live in the beta (Rides Sync v7); schedule A-G; docs in layers
