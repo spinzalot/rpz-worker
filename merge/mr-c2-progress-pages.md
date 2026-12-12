@@ -3,7 +3,7 @@
      MR C2 of the Dec 10 schedule. Commits: 876f4f53, 15908df2, 412dbafa, d714af2d, 415a86e9, 87f98d4f.
      `check` and `test:all` passed locally on the pushed tree (1,815 pool tests, 168 Node tests, script tests).
      Figures: `npm run measure:rows [-- --rpz]`, Dec 12, unless dated. Written to his MR template
-     (.gitlab/merge_request_templates/Default.md): no line deleted. NOT OPENED: waits on Jim's go. -->
+     (.gitlab/merge_request_templates/Default.md): no line deleted. Opened as MR !63 on Dec 12 (Jim's go). -->
 ## What and why
 
 Part 2 of the RPZ front end: a signed-in rider sees their progress on a Program's page and on new Challenge pages,
