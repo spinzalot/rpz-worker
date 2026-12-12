@@ -297,7 +297,10 @@ Proposal: test on `main`, not on a branch.
 1. **Testers:** keep E's `tester` role in `account_roles` (granted by hand) after Dec 20, kept in the session at
    sign-in so checking it costs no read.
 2. **A switch per feature:** `off` / `testers` / `on`, checked in the route (off or not a tester → "Unknown
-   request.", nothing written) and in the UI (no button or menu item).
+   request.", nothing written) and in the UI (no button or menu item). **Jim sets them himself** (Jim, Dec 12):
+   an admin-only "Features" section in Settings lists each switched feature with three chips (On / Test / Off).
+   The switches live in a small RPZ_DB table, so a change needs no deploy; the rider page reads them in the same
+   batch as the session, so they add no round trip.
 3. **Small MRs**, each through `/mr-ready`, merged as soon as Sean approves, switched off. Conflicts stay small.
 4. **Release** = switch to `on`; **rollback** = `off`. Delete the switch and its checks in the next MR after a
    feature is on for everyone, so they don't pile up.
@@ -306,7 +309,6 @@ them; a rename or reshape is its own planned MR. Rides Sync and the Shortcut can
 alone: the script asks the server what it may do, or testers get a separate build. Early experiments: a short-lived
 branch Jim tries alone on staging, brought into an MR (switched off) once worth showing testers.
 Questions for Sean (raise with MR E's tester gate):
-- Where do the switches live so they change without a deploy: a `[vars]` entry, a KV key, or a small RPZ_DB table
-  (a read per request unless cached)?
+- The admin "Features" section with On / Test / Off chips and an RPZ_DB table behind it (Jim expects he'll agree)?
 - Is a lasting `tester` role fine, or should testers be a list per feature?
-- Is he fine merging code that is switched off, and with Jim switching features on himself or only through him?
+- Is he fine merging code that is switched off?
